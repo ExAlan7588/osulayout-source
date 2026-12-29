@@ -28,8 +28,36 @@
     available() { return this.state.authenticated; }
     version() { return this.epoch; }
 
-    require() {
+    require(feature = 'lookup') {
       if (!this.available()) throw l10n.error(() => (l10n.t("access.log-in-with-osu-before-reading")));
+      const error = this.featureError(feature);
+      if (error) { this.denied?.(error); throw error; }
+    }
+
+    featureError(feature) {
+      if (this.state.restriction) {
+        const error = l10n.error(() => l10n.t('access.blocked-reason', [this.state.restriction.reason]));
+        error.code = 'account_restricted';
+        return error;
+      }
+      if (this.sitePolicy?.maintenance[feature]) {
+        const error = l10n.error(() => l10n.t('access.maintenance-reason', [this.sitePolicy.maintenance.reason]));
+        error.code = 'feature_maintenance';
+        return error;
+      }
+      return null;
+    }
+
+    restrict(restriction) {
+      if (!restriction || typeof restriction.reason !== 'string' || !restriction.reason.trim()) throw new Error('Invalid account restriction response.');
+      this.cancelRequests();
+      this.update({ ...this.state, restriction });
+    }
+
+    cancelRequests() {
+      this.epoch++;
+      for (const controller of this.pending) controller.abort();
+      this.pending.clear();
     }
 
     update(value) {
@@ -38,9 +66,7 @@
     }
 
     invalidate(message = '', broadcast = false) {
-      this.epoch++;
-      for (const controller of this.pending) controller.abort();
-      this.pending.clear();
+      this.cancelRequests();
       this.update({ authenticated: false, checking: false, message });
       if (broadcast) this.channel.postMessage('session_changed');
     }
@@ -52,7 +78,9 @@
       const error = l10n.error(() => (data.error + (retry ? l10n.t("access.wait-value-seconds", [retry]) : '')));
       error.status = response.status;
       error.code = data.code;
-      if (response.status === HTTP_UNAUTHORIZED || data.code === 'account_restricted') this.invalidate(error.message, this.available());
+      if (response.status === HTTP_UNAUTHORIZED) this.invalidate(error.message, this.available());
+      if (data.code === 'account_restricted') { this.restrict(data.restriction); this.denied?.(error); }
+      if (data.code === 'feature_maintenance') this.denied?.(error);
       throw error;
     }
 
@@ -86,7 +114,7 @@
     }
 
     async system(action, selection) {
-      this.require();
+      this.require('admin');
       if (!this.state.permissions?.systemSettings || !['status', 'check', 'review', 'install', 'rollback'].includes(action)) {
         throw l10n.error(() => l10n.t('system.not-authorized'));
       }
@@ -98,7 +126,7 @@
     }
 
     mergeChangelog({ selection, revision, entries }) {
-      this.require();
+      this.require('admin');
       if (!this.state.permissions?.systemSettings) throw l10n.error(() => l10n.t('system.not-authorized'));
       return this.siteRequest({
         path: '/api/admin/updates/changelog', method: 'POST',
@@ -109,7 +137,7 @@
 
     changelog(options) {
       if (options === undefined) return this.readChangelog();
-      this.require();
+      this.require('admin');
       if (!this.state.permissions?.changelog) throw new Error('此帳號沒有更新紀錄管理權限。');
       return this.siteRequest({
         path: '/api/admin/changelog', method: 'POST',
@@ -118,11 +146,40 @@
       });
     }
 
+    cloudSync({ method = 'GET', revision, snapshot } = {}) {
+      this.require('sync');
+      return this.siteRequest({
+        path: '/api/cloud-sync', method,
+        headers: { 'X-CSRF-Token': this.state.csrfToken, 'Content-Type': 'application/json' },
+        body: method === 'GET' ? undefined : JSON.stringify({ revision, snapshot }),
+      });
+    }
+
     async readChangelog() {
       const response = await fetch('/api/changelog', {
         credentials: 'omit', cache: 'no-store', headers: { Accept: 'application/json' },
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
+      const value = await response.json();
+      if (!response.ok) throw new Error(value.error);
+      return value;
+    }
+
+    operations({ name, query = {}, value } = {}) {
+      this.require('admin');
+      if (!this.state.permissions?.operations) throw l10n.error(() => l10n.t('system.not-authorized'));
+      if (!['overview', 'audit', 'usage', 'settings', 'templates', 'accounts', 'cloud', 'cache'].includes(name)) throw new Error('Invalid administration operation.');
+      const params = new URLSearchParams(Object.entries(query).filter(([, item]) => item !== '' && item !== null && item !== undefined));
+      return this.siteRequest({ path: '/api/admin/operations/' + name + (params.size ? '?' + params : ''),
+        method: value === undefined ? 'GET' : 'POST',
+        headers: { 'X-CSRF-Token': this.state.csrfToken, 'Content-Type': 'application/json' },
+        body: value === undefined ? undefined : JSON.stringify(value) });
+    }
+
+    async publicContent(name) {
+      if (!['site-status', 'official-templates'].includes(name)) throw new Error('Invalid public content path.');
+      const response = await fetch('/api/' + name, { credentials: 'omit', cache: 'no-store',
+        headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
       const value = await response.json();
       if (!response.ok) throw new Error(value.error);
       return value;
@@ -149,6 +206,8 @@
       if (typeof value.authenticated !== 'boolean') throw l10n.error(() => (l10n.t("access.invalid-login-status-data")));
       if (!value.authenticated) return this.invalidate();
       validateSessionUser(value);
+      if (value.restriction !== null && (!value.restriction || typeof value.restriction.reason !== 'string')) throw new Error('Invalid account restriction response.');
+      if (JSON.stringify(value.restriction) !== JSON.stringify(this.state.restriction ?? null)) this.cancelRequests();
       if (Object.hasOwn(value.user, 'coverUrl')) global.OsuAccountProfile.coverUrl(value.user.coverUrl);
       const changed = value.csrfToken !== this.lastCsrf;
       this.lastCsrf = value.csrfToken;

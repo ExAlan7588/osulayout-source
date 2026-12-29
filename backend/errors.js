@@ -14,6 +14,7 @@ class HttpError extends Error {
     this.code = details.code ?? 'request_failed';
     this.retryAfter = details.retryAfter;
     this.userId = details.userId;
+    this.restriction = details.restriction;
   }
 }
 

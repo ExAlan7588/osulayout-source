@@ -32,8 +32,8 @@
   }
 
   class MastheadMotion {
-    constructor({ document, environment, random }) {
-      Object.assign(this, { document, environment, random });
+    constructor({ document, environment, random, preferences }) {
+      Object.assign(this, { document, environment, random, preferences });
       this.layers = Object.freeze(LAYERS.map(layer => this.layer(layer)));
       this.scatter();
       this.preference = environment.matchMedia('(prefers-reduced-motion: reduce)');
@@ -47,6 +47,7 @@
       environment.addEventListener('wheel', event => this.wheel(event), { passive: true });
       environment.addEventListener('resize', () => this.scatter());
       this.preference.addEventListener('change', () => this.sync());
+      preferences.onChange((next, previous) => { if (next.motion !== previous.motion) this.sync(); });
       document.addEventListener('visibilitychange', () => this.sync());
       this.sync();
     }
@@ -80,7 +81,7 @@
     }
 
     wheel(event) {
-      if (event.ctrlKey || !event.deltaY || this.preference.matches || this.document.hidden) return;
+      if (event.ctrlKey || !event.deltaY || this.reducedMotion() || this.document.hidden) return;
       let unit = 1;
       if (event.deltaMode === LINE_DELTA_MODE) unit = PIXELS_PER_LINE;
       if (event.deltaMode === PAGE_DELTA_MODE) unit = this.environment.innerHeight;
@@ -97,9 +98,11 @@
       this.previousTime = null;
       this.velocity = this.direction * IDLE_PIXELS_PER_SECOND;
       this.targetVelocity = this.velocity;
-      if (this.preference.matches || this.document.hidden) return;
+      if (this.reducedMotion() || this.document.hidden) return;
       this.frame = this.environment.requestAnimationFrame(this.tick);
     }
+
+    reducedMotion() { return this.preferences.reduceMotion(this.preference.matches); }
 
     animate(timestamp) {
       if (this.previousTime !== null) this.advance((timestamp - this.previousTime) / MILLISECONDS_PER_SECOND);

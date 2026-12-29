@@ -18,11 +18,18 @@ const { createTrace } = require('./backend/trace');
 const { createActivity, bindLifecycle } = require('./backend/server-lifecycle');
 const { createAdmin } = require('./backend/admin');
 const { createChangelog } = require('./backend/changelog');
+const { createCloudSync } = require('./backend/cloud-sync');
+const { createOperationsStore } = require('./backend/operations-store');
+const { createSitePolicy } = require('./backend/site-policy');
+const { createAccountAdmin } = require('./backend/admin-accounts');
+const { createMetrics } = require('./backend/admin-metrics');
+const { createOfficialTemplates } = require('./backend/official-templates');
+const { createOperations } = require('./backend/admin-operations');
 const initialChangelog = require('./js/changelog-data');
 const { createUpdateControl } = require('./backend/update-control');
 const { createWorkerEvents } = require('./backend/worker-events');
 const release = require('./release.json');
-const { HTTP } = require('./backend/errors');
+const { HTTP, HttpError } = require('./backend/errors');
 const { json, redirect, securityHeaders } = require('./backend/http');
 const RANDOM_BYTES = 32;
 
@@ -40,13 +47,15 @@ function fail(response, error, context) {
   }
   const status = error.status ?? HTTP.UNAVAILABLE;
   const message = error.status ? error.message : '服務暫時無法完成請求，請稍後重試。';
-  json(response, status, { error: message, code: error.code ?? 'service_unavailable', requestId: context?.requestId });
+  const restriction = error.restriction ? { reason: error.restriction.reason } : undefined;
+  json(response, status, { error: message, code: error.code ?? 'service_unavailable', requestId: context?.requestId, restriction });
 }
 
 function requestHandler({ application, store, clock, random }) {
   return async (request, response) => {
     const requestId = random();
     const trace = createTrace();
+    const startedAt = clock();
     let context;
     let outcome = 'ok';
     securityHeaders(response, requestId);
@@ -63,6 +72,7 @@ function requestHandler({ application, store, clock, random }) {
         try {
           await store.audit({
             time: new Date(clock()).toISOString(), requestId, ...trace.read(), status: response.statusCode, outcome,
+            method: request.method, durationMs: clock() - startedAt,
           });
         } catch (error) { logError(error, requestId); }
       }
@@ -84,17 +94,9 @@ async function start() {
   const random = () => randomBytes(RANDOM_BYTES).toString('base64url');
   const digest = value => createHash('sha256').update(value).digest('hex');
   const clock = Date.now;
-  const store = createStore({ client, config, clock, random });
-  const upstream = new Upstream({ config, store, fetchPage: fetch, clock });
-  const sessions = new Sessions({ config, store, upstream, clock, random, digest, wait });
-  const oauth = new OAuth({ config, store, upstream, sessions, random, digest });
-  const data = new DataService({ config, store, upstream, sessions, clock, random, wait });
-  const assets = createAssets({ config, read: file => readFile(join(__dirname, file)) });
   const health = async () => { await client.ping(); return { status: 'ok', revision: release.revision, pid: process.pid }; };
   const control = createUpdateControl({ socketPath: config.updateSocket, request });
-  const changelog = createChangelog({ store, initial: initialChangelog, random });
-  const admin = createAdmin({ config, sessions, digest, control, revision: release.revision, changelog });
-  const application = new Application({ config, store, sessions, oauth, data, assets, digest, health, admin, changelog });
+  const { store, application } = createApplication({ client, config, clock, random, digest, health, control });
   const activity = createActivity();
   const server = createPublicServer({ application, store, clock, random, activity });
   const workerEvents = createWorkerEvents({ directory: config.workerEventsDirectory, fs, clock, runtime: process, revision: release.revision });
@@ -108,6 +110,31 @@ async function start() {
     console.log(JSON.stringify({ event: 'listening', origin: config.origin, revision: release.revision }));
     if (process.send) process.send('ready');
   }, error => { logError(error, 'ready'); process.exitCode = 1; server.close(); client.destroy(); }); });
+}
+
+function createApplication({ client, config, clock, random, digest, health, control }) {
+  const store = createStore({ client, config, clock, random });
+  const storage = createOperationsStore({ client, config });
+  const policy = createSitePolicy({ storage, clock });
+  const upstream = new Upstream({ config, store, fetchPage: fetch, clock });
+  const sessions = new Sessions({ config, store, upstream, clock, random, digest, wait, policy, storage });
+  const oauth = new OAuth({ config, store, upstream, sessions, random, digest });
+  const data = new DataService({ config, store, upstream, sessions, clock, random, wait });
+  const assets = createAssets({ config, read: file => readFile(join(__dirname, file)) });
+  const changelog = createChangelog({ store, initial: initialChangelog, random });
+  const officialTemplates = createOfficialTemplates({ storage });
+  const accounts = createAccountAdmin({ storage, policy, config, clock, random });
+  const metrics = createMetrics({ storage });
+  const authorize = async context => {
+    const session = await sessions.requireSession(context.request);
+    if (session.value.user.id !== config.adminUserId) throw new HttpError(HTTP.FORBIDDEN, '此帳號沒有系統管理權限。', { code: 'admin_required' });
+    return session;
+  };
+  const operations = createOperations({ storage, policy, templates: officialTemplates, accounts, metrics, health, control, clock, config, authorize });
+  const admin = createAdmin({ config, sessions, digest, control, revision: release.revision, changelog, operations });
+  const cloudSync = createCloudSync({ store, sessions, config, digest, random, clock, policy });
+  const application = new Application({ config, store, sessions, oauth, data, assets, digest, health, admin, changelog, cloudSync, policy, officialTemplates });
+  return { store, application };
 }
 
 if (require.main === module) start().catch(error => {

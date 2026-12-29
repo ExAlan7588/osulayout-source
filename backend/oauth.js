@@ -59,7 +59,6 @@ class OAuth {
     const credentials = this.sessions.validateGrant(grant);
     const user = validUser(await this.upstream.api('/me', credentials.access));
     context.trace.record({ userId: user.id });
-    if (await this.store.blocked(user.id)) throw new HttpError(HTTP.FORBIDDEN, '此帳號目前無法使用線上讀取功能。', { code: 'account_restricted' });
     const session = await this.sessions.create(grant, user);
     const previous = cookie(context.request, SESSION_COOKIE);
     if (previous) await this.store.remove('session:' + this.digest(previous));

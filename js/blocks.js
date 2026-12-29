@@ -701,13 +701,9 @@
     }
 
     remove(index) {
-      const previous = this.blocks;
       const row = this.rows[index];
-      const remaining = row.block.type === 'notice' ? tree.unwrap(previous, row) : this.replaceAt(index, []);
+      const remaining = row.block.type === 'notice' ? tree.unwrap(this.blocks, row) : this.replaceAt(index, []);
       this.show(remaining, index);
-      const undo = this.get('undoBlock');
-      undo.hidden = false;
-      undo.onclick = () => this.show(previous, index);
     }
 
     show(blocks, index, changed = true) {
@@ -797,8 +793,6 @@
 
     preview(changed = true) {
       const hint = this.get('blockHint');
-      this.get('undoBlock').hidden = true;
-      this.get('undoBlock').onclick = null;
       this.compiled = null;
       try {
         this.compiled = compose(this.blocks, this.templates);

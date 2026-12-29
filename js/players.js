@@ -96,6 +96,7 @@
 
     open(target) {
       const stored = this.storage.getItem(STORAGE_KEY);
+      this.openedRaw = stored;
       this.players = validate(stored === null ? [] : JSON.parse(stored));
       this.target = target;
       this.search.value = '';
@@ -108,13 +109,19 @@
 
     save(next) {
       try {
+        if (this.storage.getItem(STORAGE_KEY) !== this.openedRaw) {
+          throw l10n.error(() => l10n.t('cloud.players-edit-conflict'));
+        }
         const players = validate(next);
-        this.storage.setItem(STORAGE_KEY, JSON.stringify(players));
+        const raw = JSON.stringify(players);
+        this.storage.setItem(STORAGE_KEY, raw);
+        this.openedRaw = raw;
         this.players = players;
         this.search.value = '';
         this.edit(null);
         this.render();
         l10n.text(this.status, () => (l10n.t("players.saved-value-players-in-this-browser", [players.length])));
+        this.saved?.();
       } catch (error) {
         l10n.text(this.status, () => (l10n.t("library.not-saved-value", [error.message])));
       }
@@ -130,6 +137,19 @@
       fields.playerCancel.hidden = !player;
       l10n.text(fields.playerSave, () => (player ? l10n.t("players.save-changes") : l10n.t("players.add-player")));
       if (player) fields.playerName.focus();
+    }
+
+    cloudChanged() {
+      if (!this.dialog.open) return;
+      if (this.form.elements.playerName.value) {
+        l10n.text(this.status, () => l10n.t('cloud.players-edit-conflict'));
+        return;
+      }
+      this.openedRaw = this.storage.getItem(STORAGE_KEY);
+      this.players = validate(JSON.parse(this.openedRaw ?? '[]'));
+      this.edit(null);
+      this.render();
+      l10n.text(this.status, () => l10n.t('cloud.players-updated'));
     }
 
     choose(player) {
@@ -172,6 +192,7 @@
     }
   }
 
+  PlayerBook.validate = validate;
   if (typeof module !== 'undefined') module.exports = { validate, append };
   else global.OsuPlayerBook = PlayerBook;
 })(globalThis);

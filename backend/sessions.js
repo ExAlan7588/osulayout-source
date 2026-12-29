@@ -26,23 +26,27 @@ function validateGrant(grant, clock) {
 }
 
 class Sessions {
-  constructor({ config, store, upstream, clock, random, digest, wait }) {
-    Object.assign(this, { config, store, upstream, clock, random, digest, wait });
+  constructor({ config, store, upstream, clock, random, digest, wait, policy, storage }) {
+    Object.assign(this, { config, store, upstream, clock, random, digest, wait, policy, storage });
   }
 
   validateGrant(grant) { return validateGrant(grant, this.clock); }
 
-  async requireSession(request) {
+  async requireSession(request, options) {
     const raw = cookie(request, SESSION_COOKIE);
     if (!raw) throw expired();
-    return this.recheck({ id: this.digest(raw) });
+    return this.recheck({ id: this.digest(raw) }, options);
   }
 
-  async recheck(session) {
+  async recheck(session, { identityOnly = false } = {}) {
     const value = await this.store.session(session.id);
     if (!value) throw expired();
-    if (await this.store.blocked(value.user.id)) throw new HttpError(HTTP.FORBIDDEN, '此帳號目前無法使用線上讀取功能。', { code: 'account_restricted', userId: value.user.id });
-    return { id: session.id, value };
+    const generation = await this.storage.read('account-generation:' + value.user.id);
+    if ((value.generation ?? null) !== generation) throw expired();
+    const restriction = await this.policy.restriction(value.user.id);
+    if (restriction && !identityOnly) throw new HttpError(HTTP.FORBIDDEN, '此帳號已被封鎖：' + restriction.reason,
+      { code: 'account_restricted', userId: value.user.id, restriction });
+    return { id: session.id, value, restriction };
   }
 
   async create(grant, user) {
@@ -51,6 +55,7 @@ class Sessions {
     const now = this.clock();
     const value = {
       ...this.validateGrant(grant), user, csrf: this.random(), revision: this.random(),
+      generation: await this.storage.read('account-generation:' + user.id),
       absoluteAt: now + this.config.absoluteSeconds * SECOND_MS, idleAt: now + this.config.idleSeconds * SECOND_MS,
     };
     await this.store.writeJson('session:' + id, value, this.config.idleSeconds);
@@ -94,7 +99,7 @@ class Sessions {
   }
 
   async logout(request) {
-    const session = await this.requireSession(request);
+    const session = await this.requireSession(request, { identityOnly: true });
     const supplied = request.headers['x-csrf-token'];
     if (!TOKEN_PATTERN.test(supplied ?? '') || this.digest(supplied) !== this.digest(session.value.csrf)) {
       throw new HttpError(HTTP.FORBIDDEN, '登出驗證失敗，請重新整理後再試。', { code: 'csrf_failed', userId: session.value.user.id });

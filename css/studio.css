@@ -19,6 +19,11 @@
 #draftName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: auto; color: var(--muted); }
 #draftName.gen__help--error { color: var(--danger); }
 #checkBtn { flex: none; }
+.pane--editor > .pane__head { flex-wrap: wrap; row-gap: 4px; }
+.edit-history { --tool-edge: 32px; display: flex; align-items: center; gap: 2px; flex: none; margin-inline-start: 2px; }
+.edit-history::before { content: ''; width: 1px; height: 18px; margin-inline-end: 6px; background: var(--border); }
+.edit-history .icon { width: 18px; height: 18px; }
+.edit-history .tool:disabled { color: var(--muted); background: transparent; opacity: .3; cursor: default; }
 #checkList .gen__link { text-align: left; overflow-wrap: anywhere; font-size: 13px; }
 #preview [data-offset]:hover { outline: 1px dotted var(--accent-hover); cursor: pointer; }
 #blockPickImage { align-self: start; }
@@ -64,6 +69,11 @@
 #libraryDialog [role=status] { overflow-wrap: anywhere; }
 #libraryDialog [role=status]:empty { display: none; }
 #libraryDialog .dialog__actions { flex-wrap: wrap; align-items: center; }
+.library-backup { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--border-soft); }
+.library-backup > strong { font-size: 14px; color: var(--text); }
+.library-backup > p { margin: 0; }
+.library-backup__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.library-backup__actions > button { flex: 1 1 150px; }
 #actionDialog { width: min(432px, calc(100vw - 28px)); }
 #actionDialog::backdrop { background: rgb(7 12 15 / 55%); backdrop-filter: blur(1px); }
 #actionDialog .dialog__panel { max-height: calc(100dvh - 28px); border: 1px solid var(--border-soft); }

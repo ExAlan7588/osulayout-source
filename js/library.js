@@ -2,6 +2,7 @@
   'use strict';
 
   const l10n = typeof module !== 'undefined' ? require('./localization') : globalThis.OsuLocalization;
+  const templateFields = typeof module !== 'undefined' ? require('./template-fields') : globalThis.OsuTemplateFields;
 
   const KEY = 'osu-description-editor:library:v1';
   const template = (name, text) => ({ name, text, blocks: null, panel: null });
@@ -29,7 +30,7 @@
     if (saved === null) return { drafts: [blank(l10n.t("library.first-draft"), storage.getItem(oldKey) ?? '')], active: 0, templates: [] };
     const state = JSON.parse(saved);
     const valid = entry => typeof entry?.name === 'string' && typeof entry.text === 'string' &&
-      (entry.blocks === null || Array.isArray(entry.blocks));
+      (entry.blocks === null || Array.isArray(entry.blocks)) && templateFields.validFields(entry.fields);
     if (!state?.drafts?.[state.active] || !state.drafts.every(draft => valid(draft) && draft.history.every(valid)) ||
         !state.templates.every(valid)) throw l10n.error(() => (l10n.t("library.invalid-draft-library-format-the-original")));
     return state;
@@ -66,12 +67,14 @@
   }
 
   class Library {
-    constructor({ storage, oldKey, createStore, dialog, actions, navigate, insert, label, download }) {
+    constructor({ storage, oldKey, createStore, dialog, actions, navigate, insert, label, download, edited, templates }) {
       this.dialog = dialog;
       this.actions = actions;
       this.navigate = navigate;
       this.insert = insert;
       this.download = download;
+      this.edited = edited;
+      this.templates = templates;
       this.status = dialog.querySelector('[role=status]');
       this.label = label;
       this.store = createStore(load(storage, oldKey));
@@ -119,6 +122,7 @@
       this.externalChange = false;
       this.refresh();
       this.reportConflicts();
+      this.edited(this.current);
       return true;
     }
 
@@ -180,6 +184,10 @@
     saveBlocks(entry) {
       const panel = entry.blocks.find(block => block.type === 'panel')?.panel ?? this.current.panel;
       return this.commit(updateActive(this.state, { ...entry, panel }));
+    }
+
+    restoreEdit({ text, blocks, panel }) {
+      return this.commit(updateActive(this.state, { text, blocks, panel }));
     }
 
     replace(entry, reason) {
@@ -258,13 +266,34 @@
     async add() {
       const draft = this.current;
       if (this.tab === 'history') return this.commit(record(this.state, l10n.t("library.manual-snapshot")));
-      const isDraft = this.tab === 'drafts';
-      const name = await this.actions.requestName(isDraft
-        ? { get title() { return l10n.t("library.new-draft-3"); }, get label() { return l10n.t("library.draft-name"); }, get action() { return l10n.t("library.create-draft"); } }
-        : { get title() { return l10n.t("library.save-as-a-personal-template-2"); }, get label() { return l10n.t("library.template-name"); }, value: draft.name, get action() { return l10n.t("library.save-template"); } });
+      if (this.tab === 'templates') {
+        const entry = await this.templates.edit(snapshot(draft, draft.name));
+        if (entry) this.saveTemplate(entry);
+        return;
+      }
+      const name = await this.actions.requestName({
+        get title() { return l10n.t("library.new-draft-3"); },
+        get label() { return l10n.t("library.draft-name"); },
+        get action() { return l10n.t("library.create-draft"); },
+      });
       if (!name) return;
-      if (isDraft) return this.createDraft(name);
-      this.saveTemplate(snapshot(draft, name));
+      this.createDraft(name);
+    }
+
+    async editTemplate(entry) {
+      const updated = await this.templates.edit(entry);
+      if (!updated) return;
+      const index = this.findEntry(entry, 'templates');
+      if (index === -1) return this.actions.notice(() => l10n.t("library.item-updated"),
+        () => l10n.t("library.this-item-has-changed-select-the"));
+      this.commit({ ...this.state, templates: this.state.templates.with(index, updated) });
+    }
+
+    async insertTemplate(entry) {
+      const filled = await this.templates.fill(entry, () => l10n.t("app.insert"));
+      if (!filled) return;
+      this.dialog.close();
+      this.insert(filled);
     }
 
     findEntry(entry, group) {
@@ -288,6 +317,8 @@
       if (this.tab === 'drafts') return this.switchTo({ ...this.state, active: index });
       const history = this.tab === 'history';
       const action = history ? l10n.t("library.restore-version") : l10n.t("library.apply-template");
+      const filled = history ? entry : await this.templates.fill(entry, () => l10n.t("library.apply-template"));
+      if (!filled) return;
       if (this.current.text || this.current.blocks?.length) {
         const accepted = await this.actions.ask({
           title: action, action,
@@ -295,7 +326,7 @@
         });
         if (!accepted) return;
       }
-      this.replace(entry, history ? l10n.t("library.before-restoring") : l10n.t("library.before-applying-template"));
+      this.replace(filled, history ? l10n.t("library.before-restoring") : l10n.t("library.before-applying-template"));
     }
 
     async delete(entry) {
@@ -325,12 +356,15 @@
       row.append(title, size);
       if (this.tab === 'templates') {
         row.classList.add('template-row');
+        const count = templateFields.fieldsOf(entry).length;
+        if (count) {
+          size.classList.add('template-field-count');
+          l10n.text(size, () => l10n.t('template-fields.count', [count]));
+        }
         const exportButton = button(() => (l10n.t("library.export")), () => this.exportTemplate(entry));
         exportButton.disabled = !entry.text.trim();
-        row.append(button(() => (l10n.t("app.insert")), () => {
-          this.dialog.close();
-          this.insert(entry);
-        }), exportButton);
+        row.append(button(() => l10n.t('template-fields.settings'), () => this.editTemplate(entry)),
+          button(() => l10n.t("app.insert"), () => this.insertTemplate(entry)), exportButton);
       }
       if (this.tab !== 'history') row.append(button(() => (l10n.t("library.rename")), () => this.rename(entry)));
       const action = { drafts: l10n.t("library.open"), templates: l10n.t("library.apply"), history: l10n.t("library.restore") }[this.tab];

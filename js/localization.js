@@ -30,10 +30,13 @@
       this.bindings = new WeakMap();
       this.textTargets = new WeakMap();
       this.listeners = new Set();
+      this.referenceBindings = new WeakMap();
+      this.preview = Object.freeze({});
     }
 
     t(key, params = []) {
-      const source = this.catalogs[this.language][key];
+      this.capture?.add(key);
+      const source = this.capture && Object.hasOwn(this.preview, key) ? this.preview[key] : this.catalogs[this.language][key];
       if (typeof source !== 'string') throw new Error('Missing translation: ' + key);
       return source.replace(/\{(\d+)\}/g, (_, index) => {
         if (!Object.hasOwn(params, index)) throw new Error('Missing translation parameter: ' + key + '/' + index);
@@ -65,9 +68,40 @@
     }
 
     write(node, property, render) {
-      const value = resolve(render);
-      if (property === 'textContent') this.textTargets.get(node).nodeValue = value;
-      else node.setAttribute(property, value);
+      const result = this.evaluate(render);
+      const references = this.referenceBindings.get(node) ?? new Map();
+      references.set(property, result.keys);
+      this.referenceBindings.set(node, references);
+      if (property === 'textContent') this.textTargets.get(node).nodeValue = result.value;
+      else node.setAttribute(property, result.value);
+    }
+
+    evaluate(render) {
+      const previous = this.capture;
+      const capture = new Set();
+      this.capture = capture;
+      try { return { value: resolve(render), keys: [...capture] }; } finally { this.capture = previous; }
+    }
+
+    display(key) { return this.evaluate(() => this.t(key)).value; }
+
+    references(node) {
+      const bindings = this.referenceBindings.get(node);
+      return ['textContent', ...ATTRIBUTES].flatMap(property => {
+        const attribute = property === 'textContent' ? 'data-l10n' : 'data-l10n-' + property;
+        const key = node.getAttribute(attribute);
+        const keys = bindings?.has(property) ? bindings.get(property) : key ? [key] : [];
+        return keys.filter(item => Object.hasOwn(this.catalogs[DEFAULT_LANGUAGE], item)).map(item => ({ key: item, property }));
+      });
+    }
+
+    previewMessages(messages) {
+      for (const [key, value] of Object.entries(messages)) {
+        if (!Object.hasOwn(this.catalogs[DEFAULT_LANGUAGE], key) || typeof value !== 'string' ||
+            placeholders(value) !== placeholders(this.catalogs[DEFAULT_LANGUAGE][key])) throw new Error('Invalid translation preview: ' + key);
+      }
+      this.preview = Object.freeze({ ...messages });
+      if (this.document) this.apply();
     }
 
     text(node, render) {
@@ -93,16 +127,17 @@
 
     restore(node) {
       this.bindings.get(node)?.delete('textContent');
+      this.referenceBindings.get(node)?.delete('textContent');
       this.applyElement(node);
     }
 
     applyElement(node) {
       const bindings = this.bindings.get(node);
       const textKey = node.getAttribute('data-l10n');
-      if (textKey && !bindings?.has('textContent')) node.textContent = this.t(textKey);
+      if (textKey && !bindings?.has('textContent')) node.textContent = this.display(textKey);
       for (const property of ATTRIBUTES) {
         const key = node.getAttribute('data-l10n-' + property);
-        if (key && !bindings?.has(property)) node.setAttribute(property, this.t(key));
+        if (key && !bindings?.has(property)) node.setAttribute(property, this.display(key));
       }
       for (const [property, render] of bindings ?? []) this.write(node, property, render);
     }

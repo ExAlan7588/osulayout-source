@@ -6,8 +6,8 @@ const { json, redirect, setCookies, requireMethod, enforceLimit, SESSION_COOKIE 
 const DATA_PATH = /^\/api\/(beatmapsets|description|cover)\/([1-9]\d*)(?:\/(card|fullsize))?$/;
 
 class Application {
-  constructor({ config, store, sessions, oauth, data, assets, digest, health, admin, changelog }) {
-    Object.assign(this, { config, store, sessions, oauth, data, assets, digest, health, admin, changelog });
+  constructor({ config, store, sessions, oauth, data, assets, digest, health, admin, changelog, cloudSync, policy, officialTemplates }) {
+    Object.assign(this, { config, store, sessions, oauth, data, assets, digest, health, admin, changelog, cloudSync, policy, officialTemplates });
   }
 
   context(request, response, { requestId, trace }) {
@@ -34,11 +34,13 @@ class Application {
   async session(context) {
     requireMethod(context.request, 'GET');
     try {
-      const session = await this.sessions.requireSession(context.request);
+      const session = await this.sessions.requireSession(context.request, { identityOnly: true });
       context.trace.record({ userId: session.value.user.id });
       return json(context.response, HTTP.OK, {
         authenticated: true, user: session.value.user, csrfToken: session.value.csrf,
-        permissions: { systemSettings: this.admin.allowed(session.value.user), changelog: this.admin.allowed(session.value.user) },
+        restriction: session.restriction === null ? null : { reason: session.restriction.reason },
+        permissions: { systemSettings: this.admin.allowed(session.value.user), changelog: this.admin.allowed(session.value.user),
+          operations: this.admin.allowed(session.value.user) },
       });
     } catch (error) {
       if (error.status !== HTTP.UNAUTHORIZED) throw error;
@@ -61,6 +63,7 @@ class Application {
   async protectedData(context) {
     const session = await this.sessions.requireSession(context.request);
     context.trace.record({ userId: session.value.user.id });
+    await this.policy.requireFeature('lookup');
     requireMethod(context.request, 'GET');
     const match = DATA_PATH.exec(context.url.pathname);
     if (!match || !Number.isSafeInteger(Number(match[2])) || context.url.search || (match[1] === 'cover') !== Boolean(match[3])) {
@@ -71,6 +74,7 @@ class Application {
     await enforceLimit(this.store, 'user:' + session.value.user.id, this.config.userLimit);
     const result = await this.data.load({ kind, id, variant, context: { ...context, session } });
     await this.sessions.recheck(session);
+    await this.policy.requireFeature('lookup');
     if (kind !== 'cover') return json(context.response, HTTP.OK, result);
     context.response.writeHead(HTTP.OK, { 'Content-Type': result.type });
     context.response.end(Buffer.from(result.image, 'base64'));
@@ -96,6 +100,9 @@ class Application {
   dynamicRoute(context) {
     const path = context.url.pathname;
     if (path === '/api/session') return this.session(context);
+    if (path === '/api/site-status') return this.policy.route(context);
+    if (path === '/api/official-templates') return this.officialTemplates.route(context);
+    if (path === '/api/cloud-sync') return this.cloudSync.route(context);
     if (path === '/api/changelog') return this.changelog.route(context);
     if (path.startsWith('/api/admin/')) return this.admin.route(context);
     if (path === '/auth/logout') return this.logout(context);

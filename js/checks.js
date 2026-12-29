@@ -37,13 +37,13 @@
     source.scrollTop = height - source.clientHeight / 2;
   }
 
-  function locatePreviewClick(event, select) {
+  function locatePreviewClick(event, select, enabled) {
     const target = event.target;
     if (target.closest('button, [role="button"], audio, iframe')) return;
     const link = target.closest('a[href]');
     if (link && (event.ctrlKey || event.metaKey)) return;
     if (link) event.preventDefault();
-    if (!global.getSelection().isCollapsed) return;
+    if (!enabled || !global.getSelection().isCollapsed) return;
 
     const element = target.closest('[data-offset]');
     if (element) return select(Number(element.dataset.offset), Number(element.dataset.length));
@@ -53,12 +53,12 @@
     }
   }
 
-  function bind({ dialog, preview, source, refresh, button, locateBlock }) {
+  function bind({ dialog, preview, source, refresh, button, locateBlock, previewLocates }) {
     const select = (start, length) => {
       if (source.closest('[hidden]')) return locateBlock(start);
       locate(source, start, length);
     };
-    preview.addEventListener('click', event => locatePreviewClick(event, select));
+    preview.addEventListener('click', event => locatePreviewClick(event, select, previewLocates()));
     dialog.querySelector('.dialog__close').onclick = () => dialog.close();
     button.onclick = () => {
       const warnings = refresh().warnings;

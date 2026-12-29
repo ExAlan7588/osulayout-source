@@ -172,5 +172,6 @@
     }
   }
 
+  CustomMaterials.catalog = catalog;
   global.OsuCustomMaterials = CustomMaterials;
 })(window);

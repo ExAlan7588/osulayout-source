@@ -25,11 +25,13 @@ The editor does not publish descriptions or upload images for you. Click the **l
 | Feature | Use it to |
 | --- | --- |
 | Block editing | Arrange text, images, links, Notice boxes, difficulty badges, and BN/Mods credits; center the title, introduction, and difficulty list independently |
+| Undo and redo | Use the editor buttons or Ctrl+Z / Ctrl+Y (also Ctrl+Shift+Z; Mac: ⌘Z / ⌘⇧Z) for text, blocks, ordering, colors, applied templates, and preview edits |
 | Layout templates | Pick Classic, Memoria, Minimal, Pastel, or another style and add your content |
 | Live preview | Check full, website, and mobile layouts; click preview content to locate its editor |
 | Beatmap data | Sign in to load public beatmap covers and difficulties or import an existing public description |
 | Image tools | Build a collage, download a PNG, and define clickable image regions |
 | My work | Keep multiple drafts, personal templates, and version history in your browser |
+| Preferences | Open the avatar menu to adjust theme color, circular or rounded-square avatars, editor font size, click-to-locate behavior, startup screen, and motion; changes apply immediately and stay in this browser |
 
 <details>
 <summary><strong>See layout templates</strong></summary>
@@ -45,14 +47,28 @@ The editor does not publish descriptions or upload images for you. Click the **l
 
 </details>
 
+## Personal templates with fillable fields
+
+1. Finish a reusable layout, then choose **My work → Personal templates → Save as a personal template**.
+2. Select existing text in the template content, enter a field name such as Song title, Author, or Credits, and choose **Replace matching text with field**. Every matching occurrence shares the field while keeping the block layout. You can also write markers such as `{{Song title}}` in the editor first.
+3. Set default values and save. When you **Apply** or **Insert** the template, fill each field once to update all matching occurrences. Multiple lines are supported; leaving a field empty removes its text.
+
+Choose **Set up fields** on a saved template to change its fields and defaults. Filling or cancelling keeps the original template intact. Full backups preserve field definitions; `.txt` files only keep BBCode and its field markers, without defaults or block settings.
+
 ## Drafts and backups
 
-**Drafts stay in your current browser. Signing in does not sync them to your account or other devices.** Keep using the same browser profile and address. Clearing site data can remove your drafts.
+**Drafts are saved in this browser first. After signing in, you can enable account cloud sync.** Choose **Account menu → Account cloud sync → Enable cloud sync**, or open sync settings from My work. This merges and syncs drafts, block and panel settings, version history, personal templates (including fillable fields), and saved players. Sign in with the same osu! account and enable sync on another computer, then open drafts in My work.
+
+Edits sync automatically, and Sync now is also available. Before closing the page, check that it says Synced. Concurrent draft edits are kept as separate versions; conflicting player lists require a choice. Failures show their cause and keep local data; choose Sync now to retry. Pausing, signing out, and deleting cloud data keep local content. Deleting cloud data pauses other devices when they next connect. Custom materials, interface preferences, and cover-tool images are outside the sync scope; keep using full backups for those. See [cloud sync](docs/CLOUD_SYNC.md) for implementation and deployment details.
+
+Undo and redo steps are kept separately for each draft in this page's memory. Reloading or closing the page clears these steps. Continuous typing is grouped into one step, and editing after undo clears the previous redo steps. Saved drafts and the version history below are retained separately.
 
 - Open **My work** to resume drafts, view history, or create a named draft.
-- To back up the current draft's text, go to **My work → Personal templates** and choose **Export template** to download a `.txt` file. This saves BBCode text, not hidden blocks, panel settings, or the entire draft library.
+- Choose **My work → Full backup / restore → Export full backup** to download a JSON file containing all drafts, blocks and panel settings (including hidden blocks), history, personal templates, custom decorations, saved players, interface language, preview mode, and preferences. Restoring an older backup without preferences keeps your current preferences.
+- Choose **Restore from backup**, select a JSON file, and review its date, counts, and active draft. Confirming replaces the data listed above in this browser and reloads the page without merging existing data. Invalid files are rejected before writing. Failed writes reinstate the previous data; any rollback failure is reported explicitly. Export your current data before restoring.
+- For just the current draft's BBCode text, use **My work → Personal templates → Export template** to download a `.txt` file. It does not include block settings or the full library.
 - Export player lists separately as JSON; see [players.example.json](players.example.json).
-- Collage source images stay in the current page. Download the PNG before reloading, upload it yourself, and paste its direct URL into the editor.
+- Backups save image and video URLs, not remote source files or sign-in sessions. Temporary collage images are not included. Download the PNG before reloading or restoring, upload it yourself, and paste its direct URL into the editor.
 
 ## Common questions
 
@@ -98,7 +114,7 @@ This affects appearance only, without changing the actual beatmap star rating or
 
 Check your original browser, profile, and address first. The website, a directly opened HTML file, and the local URL can each have a different draft library.
 
-If multiple tabs edit the same item, both versions are preserved and marked as conflict versions in **My work**. Changes from another tab do not replace text you are currently typing. Reopen **My work** to see the latest list.
+If multiple tabs or synced devices edit the same item, both versions are preserved and marked as sync conflict versions in **My work**. Changes from another tab or device do not replace text you are currently typing. Reopen **My work** to see the latest list.
 
 Public description imports reconstruct the visible formatting, so they may differ from the author's original BBCode. Use content you have permission to use.
 

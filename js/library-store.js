@@ -2,12 +2,20 @@
   'use strict';
 
   const l10n = typeof module !== 'undefined' ? require('./localization') : globalThis.OsuLocalization;
+  const templateFields = typeof module !== 'undefined' ? require('./template-fields') : globalThis.OsuTemplateFields;
 
   const PREFIX = 'osu-description-editor:library:changes:v1:';
   const SELECTION_KEY = 'osu-description-editor:library:selection:v1';
+  const CLOUD_KEY = 'osu-description-editor:library:cloud:v1';
+  const syncModel = typeof module !== 'undefined' ? require('./cloud-sync-model') : globalThis.OsuCloudSyncModel;
   const GROUPS = Object.freeze(['drafts', 'templates']);
   const content = entry => Object.fromEntries(Object.entries(entry).filter(([key]) => key !== '_record'));
   const sameContent = (first, second) => JSON.stringify(content(first)) === JSON.stringify(content(second));
+
+  function cloudRecord(record, scope) {
+    const qualify = value => value.startsWith('legacy:') ? scope + ':' + value : value;
+    return { ...record, id: qualify(record.id), version: qualify(record.version), parents: record.parents.map(qualify) };
+  }
 
   function seedRecords(state) {
     return GROUPS.flatMap(group => state[group].map((value, index) => ({
@@ -18,7 +26,7 @@
 
   function validEntry(value) {
     if (typeof value?.name !== 'string' || typeof value.text !== 'string') return false;
-    return value.blocks === null || Array.isArray(value.blocks);
+    return (value.blocks === null || Array.isArray(value.blocks)) && templateFields.validFields(value.fields);
   }
 
   function validValue(value, group) {
@@ -113,9 +121,34 @@
     }
 
     records(transactions) {
-      const changes = transactions.flatMap(transaction => transaction.changes);
+      const cloud = this.cloudSnapshot();
+      const included = new Set(cloud?.observed ?? []);
+      // Edits committed during the network request remain outside the imported snapshot.
+      const local = transactions.filter(transaction => !included.has(transaction.id)).flatMap(transaction => transaction.changes);
+      const changes = [...(cloud?.snapshot.records ?? []), ...(cloud ? local.map(record => cloudRecord(record, cloud.scope)) : local)];
       const changedIds = new Set(changes.map(record => record.id));
-      return [...this.seeds.filter(record => !changedIds.has(record.id)), ...changes];
+      return [...(cloud ? [] : this.seeds.filter(record => !changedIds.has(record.id))), ...changes];
+    }
+
+    cloudSnapshot() {
+      const raw = this.storage.getItem(CLOUD_KEY);
+      if (raw === null) return null;
+      const value = JSON.parse(raw);
+      syncModel.validateSnapshot(value.snapshot);
+      if (typeof value.scope !== 'string' || !Array.isArray(value.observed) || value.observed.some(id => typeof id !== 'string') ||
+          value.snapshot.records.some(record => record.group === 'players')) throw new Error('Invalid local cloud library.');
+      return value;
+    }
+
+    exportCloud(scope) {
+      const transactions = this.transactions();
+      const records = headsOf(this.records(transactions)).filter(record => record.value !== null).map(record => cloudRecord(record, scope));
+      return { snapshot: { schema: syncModel.SCHEMA, records }, observed: transactions.map(transaction => transaction.id) };
+    }
+
+    importCloud(value) {
+      syncModel.validateSnapshot(value.snapshot);
+      this.storage.setItem(CLOUD_KEY, JSON.stringify(value));
     }
 
     read(current) {
@@ -146,35 +179,63 @@
       };
     }
 
-    compact(transactions) {
+    obsoleteTransactions(transactions) {
       const heads = new Set(headsOf(this.records(transactions)).map(record => record.version));
-      for (const transaction of transactions) {
-        if (transaction.changes.every(record => !heads.has(record.version))) this.storage.removeItem(PREFIX + transaction.id);
-      }
+      return transactions.filter(transaction => transaction.changes.every(record => !heads.has(record.version)));
+    }
+
+    compact(transactions) {
+      for (const transaction of this.obsoleteTransactions(transactions)) this.storage.removeItem(PREFIX + transaction.id);
     }
 
     select(record) {
       this.storage.setItem(SELECTION_KEY, JSON.stringify({ id: record.id, version: record.version }));
     }
 
-    commit(before, next) {
+    prepare(before, next) {
       const transactions = this.transactions();
       const present = new Set(this.records(transactions).map(record => record.version));
       const changes = GROUPS.flatMap(group => changedEntries(before, next, group));
       const id = this.identify();
       const records = changes.map((change, index) => this.makeRecord(change, { present, version: id + ':' + index }));
       const transaction = { id, changes: records };
-      if (records.length) this.storage.setItem(PREFIX + id, JSON.stringify(transaction));
       const selected = next.drafts[next.active];
       const changedIndex = changes.findIndex(change => change.entry === selected);
       const current = changedIndex === -1 ? selected : entryOf(records[changedIndex], new Set());
+      return { transactions, transaction, current };
+    }
+
+    restoreEntries(state) {
+      const { transactions, transaction, current } = this.prepare(this.read(), state);
+      const { id, version } = current._record;
+      const timestamp = this.clock();
+      // Restored items need distinct ordering timestamps; UUID tie-breaking would shuffle them.
+      const changes = transaction.changes.map((record, index) => record.value === null ? record : {
+        ...record, createdAt: timestamp + index * (record.group === 'drafts' ? 1 : -1),
+      });
+      const restored = { ...transaction, changes };
+      const obsolete = this.obsoleteTransactions([...transactions, restored]);
+      return [
+        { key: PREFIX + transaction.id, value: JSON.stringify(restored) },
+        { key: SELECTION_KEY, value: JSON.stringify({ id, version }) },
+        ...obsolete.map(entry => ({ key: PREFIX + entry.id, value: null })),
+      ];
+    }
+
+    commit(before, next) {
+      const { transactions, transaction, current } = this.prepare(before, next);
+      const changed = transaction.changes.length > 0;
+      if (changed) this.storage.setItem(PREFIX + transaction.id, JSON.stringify(transaction));
       this.select(current._record);
-      if (records.length) this.compact([...transactions, transaction]);
-      return this.read(current);
+      if (changed) this.compact([...transactions, transaction]);
+      const state = this.read(current);
+      if (changed) this.committed?.();
+      return state;
     }
 
     changed(event) {
-      return event.storageArea === this.storage && (event.key === null || event.key.startsWith(PREFIX) && event.newValue !== null);
+      return event.storageArea === this.storage && (event.key === null || event.key === CLOUD_KEY ||
+        event.key.startsWith(PREFIX) && event.newValue !== null);
     }
   }
 

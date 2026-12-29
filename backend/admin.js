@@ -47,7 +47,7 @@ function createChangelogActions({ changelog, sessions, control }) {
   };
 }
 
-function createAdmin({ config, sessions, digest, control, revision, changelog }) {
+function createAdmin({ config, sessions, digest, control, revision, changelog, operations }) {
   const allowed = user => user.id === config.adminUserId;
   const changelogAction = createChangelogActions({ changelog, sessions, control });
   const route = async context => {
@@ -55,6 +55,10 @@ function createAdmin({ config, sessions, digest, control, revision, changelog })
     context.trace.record({ userId: session.value.user.id, operation: 'admin_update' });
     if (!allowed(session.value.user)) {
       throw new HttpError(HTTP.FORBIDDEN, '此帳號沒有系統管理權限。', { code: 'admin_required' });
+    }
+    if (operations.handles(context.url.pathname)) {
+      if (context.request.method === 'POST') requireMutation({ context, session, config, digest });
+      return operations.route(context);
     }
     const command = ACTIONS[context.url.pathname];
     if (!command || context.url.search) throw new HttpError(HTTP.NOT_FOUND, '找不到系統操作。', { code: 'admin_route_not_found' });

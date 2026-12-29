@@ -12,9 +12,11 @@ const SOURCE_FILES = Object.freeze([
   'docs/DEVELOPMENT.md', 'docs/images',
   'docs/RELEASE_CHECKLIST.md', 'docs/RELEASE_CONTENTS.md',
   'docs/ADMIN_UPDATES.md',
+  'docs/ADMIN_CONSOLE.md',
   'docs/TRANSLATING.md',
   'docs/SHARING.md',
   'docs/SECURITY.md',
+  'docs/CLOUD_SYNC.md',
 ]);
 const EASTER_EGG_FILES = Object.freeze(['Ciallo.ogg', 'Meguru Ciallo.ogg']);
 const RUNTIME_FILES = Object.freeze([...COMMON_FILES, ...EASTER_EGG_FILES]);

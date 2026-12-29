@@ -29,12 +29,17 @@
   <link rel="stylesheet" href="css/osu-preview.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/studio.css">
+  <link rel="stylesheet" href="css/template-fields.css">
   <link rel="stylesheet" href="css/workspace.css">
   <link rel="stylesheet" href="css/changelog.css">
   <link rel="stylesheet" href="css/localization.css">
   <link rel="stylesheet" href="css/system-settings.css">
   <link rel="stylesheet" href="css/community.css">
+  <link rel="stylesheet" href="css/translation-editor.css">
   <link rel="stylesheet" href="css/context-help.css">
+  <link rel="stylesheet" href="css/cloud-sync.css">
+  <link rel="stylesheet" href="css/preferences.css">
+  <link rel="stylesheet" href="css/admin-console.css">
 </head>
 <body>
   <!-- Inline SVGs include Feather and Lucide artwork. See licenses/Feather.txt and licenses/Lucide.txt. -->
@@ -70,12 +75,16 @@
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.3 2.35Q12 12.3 12 13.5M12 17v.01"/></symbol>
     <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6M12 7v5l3 2"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 5-4 4 4 4M4 9h10a5 5 0 0 1 0 10h-3"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
     <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 8V5h16v3M12 5v14m-4 0h8"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="i-grip" viewBox="0 0 24 24"><path stroke-width="3.2" d="M9 5v.01M15 5v.01M9 12v.01M15 12v.01M9 19v.01M15 19v.01"/></symbol>
     <pattern id="triangles-far" height="360" patternUnits="userSpaceOnUse" fill="#4a95bc"></pattern>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h3m4 0h9M4 12h9m4 0h3M4 18h3m4 0h9"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M6 18a5 5 0 0 1-1-9.9A7 7 0 0 1 18.5 7 5.5 5.5 0 0 1 18 18Z"/></symbol>
     <pattern id="triangles-near" height="420" patternUnits="userSpaceOnUse" fill="#58b8e8"></pattern>
     <pattern id="triangles-drift" height="480" patternUnits="userSpaceOnUse" fill="#66ccff"></pattern>
   </svg>
@@ -94,8 +103,9 @@
         <span class="nav-current" data-help-topic="blocks" tabindex="0" aria-current="false" data-l10n="interface.editor"></span>
         <button type="button" class="btn editing-only" id="templatesBtn" data-help-topic="builder" title="" data-l10n-title="interface.build-panels-quick-templates-and-layouts" data-l10n="interface.build-panel"></button>
         <button type="button" class="btn" id="libraryBtn" data-help-topic="library" title="" data-l10n-title="interface.drafts-personal-templates-and-version-history" data-l10n="interface.my-work"></button>
+        <button type="button" class="btn" id="officialTemplatesEditorBtn" aria-haspopup="dialog" aria-controls="officialTemplatesDialog" data-l10n="official.title" hidden></button>
         <button type="button" class="btn editing-only" id="materialsBtn" data-help-topic="materials" data-l10n="interface.materials"></button>
-        <button type="button" class="btn editing-only" id="importBtn" data-help-topic="import" title="" data-l10n-title="interface.import-a-public-osu-description-or" data-l10n="interface.import-description"></button>
+        <button type="button" class="btn editing-only" id="importBtn" data-online-feature="lookup" data-help-topic="import" title="" data-l10n-title="interface.import-a-public-osu-description-or" data-l10n="interface.import-description"></button>
         <details class="language-control" id="languagePicker">
           <summary id="languageToggle" aria-label="" data-l10n-aria-label="language.label" title="" data-l10n-title="language.label">
             <svg class="language-flag" aria-hidden="true"><use id="languageFlag" href="#flag-tw"/></svg>
@@ -110,16 +120,12 @@
         <button type="button" class="btn" id="helpBtn" aria-label="" data-l10n-aria-label="interface.help-and-syntax-reference" title="" data-l10n-title="interface.help-and-syntax-reference"><svg class="icon"><use href="#i-help"/></svg><span data-l10n="interface.help"></span></button>
         <button type="button" class="btn btn--primary editing-only" id="copyBtn" title="" data-l10n-title="interface.copy-all-bbcode"><svg class="icon"><use href="#i-copy"/></svg><span class="btn__label" data-l10n="interface.copy-bbcode"></span></button>
         <div id="authControls" class="auth-controls" hidden>
-          <button type="button" class="auth-login" id="loginBtn" disabled aria-label="" data-l10n-aria-label="access-ui.checking-login" title="" data-l10n-title="access-ui.checking-login">
-            <img class="guest-avatar" src="guest-avatar.png" alt="" draggable="false">
-            <span class="visually-hidden" id="loginLabel" data-l10n="access-ui.checking-login"></span>
-          </button>
           <details class="account-control" id="accountMenu" hidden>
-            <summary id="accountToggle">
-              <img class="guest-avatar" id="accountAvatar" alt="" referrerpolicy="no-referrer" draggable="false">
+            <summary id="accountToggle" data-help-topic="account">
+              <img class="guest-avatar" id="accountAvatar" src="guest-avatar.png" alt="" referrerpolicy="no-referrer" draggable="false">
             </summary>
             <div class="account-options" id="accountOptions">
-              <a class="account-profile" id="accountProfile" target="_blank" rel="noopener noreferrer" data-l10n-aria-label="access-ui.open-profile">
+              <a class="account-profile" id="accountProfile" data-help-topic="account" target="_blank" rel="noopener noreferrer" data-l10n-aria-label="access-ui.open-profile">
                 <img class="account-cover" id="accountCover" alt="" referrerpolicy="no-referrer" hidden>
                 <span class="account-profile__content">
                   <img class="account-profile__avatar" id="accountMenuAvatar" alt="" referrerpolicy="no-referrer" draggable="false">
@@ -128,8 +134,13 @@
                 </span>
                 <span class="account-cover-status" id="accountCoverStatus" role="status" hidden></span>
               </a>
+              <button type="button" id="preferencesBtn" aria-haspopup="dialog" aria-controls="preferencesDialog"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span data-l10n="preferences.title"></span></button>
+              <button type="button" id="cloudSyncBtn" data-online-feature="sync" aria-haspopup="dialog" aria-controls="cloudSyncDialog"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg><span data-l10n="cloud.title"></span></button>
               <button type="button" id="systemSettingsBtn" aria-haspopup="dialog" aria-controls="systemSettingsDialog" data-l10n="system.title" hidden></button>
+              <button type="button" id="adminConsoleBtn" lang="zh-Hant" translate="no" aria-haspopup="dialog" aria-controls="adminConsoleDialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>管理中心</span></button>
               <button type="button" id="changelogManageBtn" lang="zh-Hant" translate="no" aria-haspopup="dialog" aria-controls="changelogEditorDialog" hidden>撰寫更新紀錄</button>
+              <hr id="accountSessionDivider">
+              <button type="button" id="loginBtn" disabled aria-label="" data-l10n-aria-label="access-ui.checking-login" title="" data-l10n-title="access-ui.checking-login"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span id="loginLabel" data-l10n="access-ui.checking-login"></span></button>
               <button type="button" id="logoutBtn" data-l10n="access-ui.sign-out"></button>
             </div>
           </details>
@@ -139,6 +150,26 @@
     </header>
     <p id="languageStatus" class="auth-message" role="alert" hidden></p>
     <p id="authMessage" class="auth-message" role="status" aria-live="polite" hidden></p>
+    <aside id="translationEditorBar" class="translation-editor-bar" data-translation-ignore hidden aria-label="Translation workspace" data-l10n-aria-label="translation-editor.title">
+      <div class="translation-editor-bar__identity"><strong id="translationEditorIdentity"></strong><span id="translationEditorProgress" role="status" aria-live="polite"></span><small data-l10n="translation-editor.right-click-hint"></small></div>
+      <div class="translation-editor-bar__actions">
+        <button type="button" class="btn btn--small" id="translationEditorBrowse" data-l10n="translation-editor.browse"></button>
+        <button type="button" class="btn btn--small" id="translationEditorProject" data-l10n="translation-editor.project"></button>
+        <button type="button" class="btn btn--small" id="translationEditorSave" data-l10n="translation-editor.save-browser"></button>
+        <button type="button" class="btn btn--small" id="translationEditorExport" data-l10n="translation-editor.export-progress"></button>
+        <button type="button" class="btn btn--small" id="translationEditorImport" data-l10n="translation-editor.import-progress"></button>
+        <button type="button" class="btn btn--small" id="translationEditorCatalog" data-l10n="translation-editor.export-catalog"></button>
+        <button type="button" class="btn btn--small btn--ghost" id="translationEditorExit" data-l10n="translation-editor.exit"></button>
+      </div>
+      <label class="translation-editor-bar__preview"><input type="checkbox" id="translationEditorPreview"><span data-l10n="translation-editor.preview"></span></label>
+      <small data-l10n="translation-editor.preview-scope"></small><p id="translationEditorSaveStatus" role="status" aria-live="polite"></p><p class="translation-editor-error" data-translation-error role="alert" hidden></p>
+    </aside>
+    <aside id="siteAnnouncement" class="site-announcement" role="status" hidden></aside>
+    <p id="siteStatusError" class="auth-message" role="alert" hidden></p>
+    <div id="cloudSyncNotice" class="cloud-sync-notice" hidden>
+      <span id="cloudSyncNoticeText" class="gen__help" role="status" aria-live="polite"></span>
+      <button type="button" class="btn btn--small btn--ghost" id="cloudSyncNoticeOpen" data-online-feature="sync" aria-haspopup="dialog" aria-controls="cloudSyncDialog" data-l10n="cloud.title"></button>
+    </div>
     <main id="emptyState" class="start" aria-labelledby="optionsTitle" hidden>
       <form id="startForm" aria-labelledby="startTitle" hidden>
         <svg class="start-trail" viewBox="0 0 260 116" fill="none" stroke="currentColor" aria-hidden="true">
@@ -155,7 +186,7 @@
             <svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>
             <input id="startUrl" aria-label="" data-l10n-aria-label="interface.beatmap-url-or-id" placeholder="" data-l10n-placeholder="interface.paste-a-beatmap-url-or-enter" autocomplete="off" spellcheck="false" aria-describedby="startHint startError">
           </label>
-          <button type="submit" class="btn btn--primary" id="startLookup"><span data-l10n="interface.read-beatmap"></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button type="submit" class="btn btn--primary" id="startLookup" data-online-feature="lookup"><span data-l10n="interface.read-beatmap"></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         </div>
         <p id="startError" role="alert" hidden></p>
       </form>
@@ -169,7 +200,8 @@
           <svg class="icon" aria-hidden="true"><use href="#i-template"/></svg>
           <strong data-l10n="interface.use-a-layout-template"></strong><span data-l10n="interface.choose-a-layout-and-fill-in"></span>
         </button>
-        <button type="button" id="readOriginal" disabled>
+        <button type="button" id="officialTemplatesBtn" aria-haspopup="dialog" aria-controls="officialTemplatesDialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-template"/></svg><strong data-l10n="official.title"></strong><span data-l10n="official.description"></span></button>
+        <button type="button" id="readOriginal" data-online-feature="lookup" disabled>
           <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>
           <strong data-l10n="interface.import-an-existing-description"></strong><span id="readOriginalHint" data-l10n="access-ui.log-in-with-osu-to-import"></span>
         </button>
@@ -184,6 +216,10 @@
             <button type="button" id="blocksBtn" data-help-topic="blocks" aria-pressed="true"><svg class="icon"><use href="#i-blocks"/></svg><span data-l10n="interface.block-editor"></span></button>
             <button type="button" id="sourceBtn" data-help-topic="source" aria-pressed="false"><svg class="icon"><use href="#i-code"/></svg>BBCode</button>
           </div>
+          <div class="edit-history" role="group" data-help-topic="history" data-l10n-aria-label="edit-history.label">
+            <button type="button" class="tool" id="undoEdit" disabled aria-keyshortcuts="Control+Z Meta+Z" data-l10n-aria-label="edit-history.undo" data-l10n-title="edit-history.undo-shortcut"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-undo"/></svg></button>
+            <button type="button" class="tool" id="redoEdit" disabled aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z" data-l10n-aria-label="edit-history.redo" data-l10n-title="edit-history.redo-shortcut"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-redo"/></svg></button>
+          </div>
           <span class="pane__meta"><span id="charCount" data-help-topic="characters">0</span> <span data-l10n="interface.characters"></span></span>
           <button type="button" class="btn btn--small btn--ghost pane__action" id="showPreview" hidden data-l10n="interface.show-preview"></button>
         </header>
@@ -197,7 +233,7 @@
             <label class="btn more-blocks" data-help-topic="more"><svg class="icon"><use href="#i-add"/></svg><span data-l10n="interface.more-blocks"></span><select id="blockType" data-help-topic="more" aria-label="" data-l10n-aria-label="interface.more-blocks"></select></label><button type="button" class="help-inline" data-open-help="blocks" aria-haspopup="dialog" aria-controls="contextHelpDialog" data-l10n-aria-label="help.whats-this" data-l10n-title="help.whats-this"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></button>
           </div>
           <div class="block-body" id="blockBody">
-            <div class="section-head"><h3><span data-l10n="interface.content-blocks"></span> <span id="blockCount"></span></h3><button class="gen__link" id="undoBlock" hidden data-l10n="interface.undo-deletion"></button><span data-l10n="interface.drag-to-reorder"></span></div>
+            <div class="section-head"><h3><span data-l10n="interface.content-blocks"></span> <span id="blockCount"></span></h3><span data-l10n="interface.drag-to-reorder"></span></div>
             <div id="blockEmpty" hidden><p data-l10n="interface.add-text-or-images-or-build"></p><button class="btn btn--tinted" id="newPanel" data-l10n="interface.build-panel"></button><button class="btn" id="backStart" data-l10n="interface.back-to-start"></button></div>
             <div id="blockList" role="group" aria-label="" data-l10n-aria-label="interface.drag-to-reorder-blocks-or-use"></div>
             <div id="blockParent" hidden>
@@ -292,7 +328,7 @@
                 <button type="button" class="gen__link" id="blockBadgeBatch" aria-expanded="false" aria-controls="blockBadgePaste" data-l10n="interface.add-multiple"></button>
               </div>
               <div id="blockBadgePaste" class="studio-stack" hidden>
-                <textarea id="blockBadgeNames" class="gen__textarea" rows="3" aria-label="" data-l10n-aria-label="interface.add-multiple-difficulties-one-name-per" placeholder="" data-l10n-placeholder="interface.one-difficulty-name-per-line" spellcheck="false"></textarea>
+                <textarea id="blockBadgeNames" class="gen__textarea" rows="3" aria-label="" data-l10n-aria-label="interface.add-multiple-difficulties-one-name-per" placeholder="" data-l10n-placeholder="interface.one-difficulty-name-per-line" spellcheck="false" data-native-undo></textarea>
                 <button type="button" class="btn btn--ghost" id="blockBadgeAppend" data-l10n="app.add-to-queue"></button>
               </div>
             </div>
@@ -380,7 +416,7 @@
             <span class="live-dot" aria-hidden="true"></span>
             <div>
               <h2 class="pane__title" data-l10n="interface.live-preview"></h2>
-              <p class="pane__subtitle" data-l10n="interface.click-to-locate-right-click-to"></p>
+              <p class="pane__subtitle" id="previewInteractionHint" data-l10n="interface.click-to-locate-right-click-to"></p>
             </div>
           </div>
           <div class="preview-modes" role="group" aria-label="" data-l10n-aria-label="interface.preview-mode">
@@ -559,11 +595,11 @@
               <div class="gen__field gen__field--full">
                 <div class="gen__credit-head">
                   <label class="gen__label" for="genBeatmapId"><span data-l10n="interface.beatmap-url-or-id"></span><span class="gen__opt" data-l10n="interface.optional"></span></label>
-                  <button type="button" class="gen__link" id="genDescription" data-l10n="interface.preview-original-description"></button>
+                  <button type="button" class="gen__link" id="genDescription" data-online-feature="lookup" data-l10n="interface.preview-original-description"></button>
                 </div>
                 <div class="gen__id-row">
                   <input type="text" class="gen__input" id="genBeatmapId" placeholder="" data-l10n-placeholder="interface.paste-a-beatmap-url-or-enter" aria-describedby="genBeatmapHelp" autocomplete="off" spellcheck="false">
-                  <button type="button" class="btn btn--primary gen__auto-btn" id="genAutoBtn" title="" data-l10n-title="interface.read-difficulty-names-and-star-ratings">
+                  <button type="button" class="btn btn--primary gen__auto-btn" id="genAutoBtn" data-online-feature="lookup" title="" data-l10n-title="interface.read-difficulty-names-and-star-ratings">
                     <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg><span id="genAutoBtnLabel" data-l10n="app.read-difficulties"></span>
                   </button>
                 </div>
@@ -841,6 +877,10 @@
       <header class="dialog__head"><h2 class="dialog__title" id="libraryTitle" data-l10n="interface.my-work"></h2><button type="button" class="help-inline" data-open-help="library" aria-haspopup="dialog" aria-controls="contextHelpDialog" data-l10n-aria-label="help.whats-this" data-l10n-title="help.whats-this"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></button><button class="dialog__close" aria-label="" data-l10n-aria-label="interface.close">×</button></header>
       <div class="dialog__body studio-stack">
         <div class="material-kinds"><button data-group="drafts" data-l10n="library.drafts"></button><button data-group="templates" data-l10n="library.personal-templates"></button><button data-group="history" data-l10n="library.version-history"></button></div>
+        <div class="cloud-sync-summary">
+          <span class="gen__help" id="libraryCloudStatus" role="status" aria-live="polite"></span>
+          <button type="button" class="btn btn--small btn--tinted" id="libraryCloudBtn" data-online-feature="sync" aria-haspopup="dialog" aria-controls="cloudSyncDialog" data-l10n="cloud.title"></button>
+        </div>
         <div class="template-files" id="templateFiles" hidden>
           <div>
             <strong data-l10n="interface.saved-templates"></strong>
@@ -852,6 +892,17 @@
         <div role="status"></div><div id="libraryList"></div>
         <span class="gen__help" id="libraryHelp" data-l10n="interface.drafts-exist-only-in-this-browser"></span>
         <span class="gen__help" id="templateHelp" hidden data-l10n="interface.exported-txt-files-contain-bbcode-only"></span>
+        <section class="library-backup" id="libraryBackup" aria-labelledby="backupTitle">
+          <strong id="backupTitle" data-l10n="backup.title"></strong>
+          <p class="gen__help" id="backupHelp" data-l10n="backup.help"></p>
+          <div class="library-backup__actions">
+            <button type="button" class="btn btn--small btn--tinted" id="backupExport" aria-describedby="backupHelp" data-l10n="backup.export"></button>
+            <button type="button" class="btn btn--small btn--ghost" id="backupRestore" aria-describedby="backupHelp backupScope" data-l10n="backup.restore"></button>
+            <input type="file" id="backupFile" accept=".json,application/json" hidden>
+          </div>
+          <p class="gen__help" id="backupScope" data-l10n="backup.scope"></p>
+          <p class="gen__help" id="backupStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+        </section>
       </div>
       <div class="dialog__actions">
         <span id="templateDraft" hidden></span>
@@ -859,6 +910,51 @@
         <button class="btn btn--primary" id="libraryAdd"></button>
       </div>
     </div>
+  </dialog>
+
+  <dialog class="dialog template-fields-dialog" id="templateFieldsDialog" aria-labelledby="templateFieldsTitle">
+    <form class="dialog__panel" id="templateFieldForm">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="templateFieldsTitle"></h2>
+        <button type="button" class="dialog__close" data-l10n-aria-label="interface.close">×</button>
+      </header>
+      <div class="dialog__body studio-stack">
+        <label class="template-field-label" data-template-edit>
+          <span data-l10n="library.template-name"></span>
+          <input class="gen__input" id="templateEntryName" autocomplete="off" required>
+        </label>
+        <p class="gen__help" data-template-edit data-l10n="template-fields.edit-help"></p>
+        <p class="gen__help" id="templateFillHelp" data-l10n="template-fields.fill-help"></p>
+        <fieldset class="template-field-builder" data-template-edit>
+          <legend data-l10n="template-fields.define"></legend>
+          <div class="template-field-shortcuts">
+            <button type="button" class="btn btn--small btn--ghost" data-template-field="template-fields.song" data-l10n="template-fields.song"></button>
+            <button type="button" class="btn btn--small btn--ghost" data-template-field="template-fields.author" data-l10n="template-fields.author"></button>
+            <button type="button" class="btn btn--small btn--ghost" data-template-field="template-fields.credits" data-l10n="template-fields.credits"></button>
+          </div>
+          <label class="template-field-label"><span data-l10n="template-fields.name"></span><input class="gen__input" id="templateFieldName" autocomplete="off" data-l10n-placeholder="template-fields.name-placeholder"></label>
+          <label class="template-field-label"><span data-l10n="template-fields.original"></span><textarea class="gen__input" id="templateFieldOriginal" rows="2" data-l10n-placeholder="template-fields.original-placeholder"></textarea></label>
+          <button type="button" class="btn btn--tinted" id="templateDefineField" data-l10n="template-fields.convert"></button>
+        </fieldset>
+        <div class="template-field-values" id="templateFieldValues"></div>
+        <p class="gen__help" id="templateFieldsEmpty" data-l10n="template-fields.empty"></p>
+        <label class="template-field-label">
+          <span data-l10n="template-fields.source"></span>
+          <textarea class="gen__input template-field-source" id="templateFieldSource" rows="7" readonly spellcheck="false"></textarea>
+        </label>
+        <p class="gen__help gen__help--error" id="templateFieldError" role="alert" hidden></p>
+      </div>
+      <footer class="dialog__actions">
+        <button type="button" class="btn btn--ghost" id="templateFieldCancel" data-l10n="interface.cancel"></button>
+        <button type="submit" class="btn btn--primary" id="templateFieldAccept"></button>
+      </footer>
+    </form>
+    <template id="templateFieldRow">
+      <div class="template-field-row">
+        <div class="template-field-heading"><strong></strong><code></code><button type="button" class="btn btn--small btn--ghost"></button></div>
+        <label class="template-field-label"><span></span><textarea class="gen__input" rows="2"></textarea></label>
+      </div>
+    </template>
   </dialog>
 
   <dialog class="dialog" id="playersDialog" aria-labelledby="playersTitle">
@@ -1156,6 +1252,9 @@
   </dialog>
 
   <div id="helpContent" hidden>
+    <section data-help-content="history" data-help-title="edit-history.label">
+      <p data-l10n="help.edit-history"></p>
+    </section>
     <section data-help-content="blocks" data-help-title="interface.block-editor">
 <ul class="help-notes">
 <li data-l10n="interface.drag-blocks-or-use-alt-arrow"></li>
@@ -1303,6 +1402,9 @@
     <section data-help-content="logo" data-help-title="help.logo-title" data-help-unlisted>
 <p data-l10n="help.logo"></p>
     </section>
+    <section data-help-content="account" data-help-title="help.account-title" data-help-unlisted>
+      <p data-l10n="help.account"></p>
+    </section>
     <section data-help-content="characters" data-help-title="interface.characters" data-help-unlisted>
 <p data-l10n="help.characters"></p>
     </section>
@@ -1374,6 +1476,58 @@
     <button type="button" class="gen__link" value="none" data-l10n="interface.no-colors-for-all"></button>
     <button type="button" class="gen__link" value="auto" data-l10n="interface.follow-layout-for-all"></button>
   </template>
+  <dialog class="dialog translation-project-dialog" id="translationProjectDialog" aria-labelledby="translationProjectTitle" data-translation-ignore>
+    <div class="dialog__panel">
+      <header class="dialog__head"><h2 class="dialog__title" id="translationProjectTitle" data-l10n="translation-editor.title"></h2><button type="button" class="dialog__close" id="translationProjectClose" data-l10n-aria-label="interface.close">×</button></header>
+      <div class="dialog__body translation-editor-stack">
+        <p data-l10n="translation-editor.review-scope"></p>
+        <p id="translationProjectResumeInfo"></p>
+        <div class="translation-editor-actions"><button type="button" class="btn btn--primary" id="translationProjectResume" data-l10n="translation-editor.resume" hidden></button><button type="button" class="btn" id="translationProjectImport" data-l10n="translation-editor.import-progress"></button><button type="button" class="btn" id="translationProjectReload" data-l10n="translation-editor.reload-browser"></button></div>
+        <form id="translationProjectForm" class="translation-editor-stack">
+          <h3 data-l10n="translation-editor.new-project"></h3>
+          <label><span data-l10n="translation-editor.language-code"></span><input id="translationProjectCode" pattern="[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*" placeholder="ja / en / pt-BR" autocomplete="off" required></label>
+          <label><span data-l10n="translation-editor.language-name"></span><input id="translationProjectName" placeholder="日本語 / English" required></label>
+          <label><span data-l10n="translation-editor.author"></span><input id="translationProjectAuthor" autocomplete="nickname"></label>
+          <label class="translation-editor-check"><input type="checkbox" id="translationProjectSeed" disabled><span data-l10n="translation-editor.seed-existing"></span></label>
+          <p class="gen__help" data-l10n="translation-editor.seed-hint"></p>
+          <button type="submit" class="btn btn--primary" data-l10n="translation-editor.create"></button>
+        </form>
+        <p class="translation-editor-error" data-translation-error role="alert" hidden></p>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="context-help-menu translation-pick-menu" id="translationContextMenu" aria-label="Translate interface text" data-l10n-aria-label="translation-editor.context-title">
+    <button type="button" id="translationContextEdit" data-l10n="translation-editor.edit-text"></button>
+    <button type="button" id="translationContextHelp" data-l10n="help.whats-this" hidden></button>
+  </dialog>
+  <dialog class="dialog translation-entry-dialog" id="translationEntryDialog" aria-labelledby="translationEntryTitle" data-translation-ignore>
+    <div class="dialog__panel">
+      <header class="dialog__head"><h2 class="dialog__title" id="translationEntryTitle" data-l10n="translation-editor.edit-text"></h2><button type="button" class="dialog__close" id="translationEntryClose" data-l10n-aria-label="interface.close">×</button></header>
+      <form id="translationEntryForm" class="dialog__body translation-editor-stack">
+        <label><span data-l10n="translation-editor.select-text"></span><select id="translationEntryKeys"></select></label>
+        <p id="translationEntryState" role="status"></p>
+        <div id="translationEntryContextBox"><h3 data-l10n="translation-editor.context"></h3><p class="translation-entry-source" id="translationEntryContext"></p></div>
+        <div class="translation-entry-columns"><section><h3 data-l10n="translation-editor.source"></h3><pre class="translation-entry-source" id="translationEntrySource"></pre></section><section><h3 data-l10n="translation-editor.reference"></h3><pre class="translation-entry-source" id="translationEntryReference"></pre></section></div>
+        <section id="translationEntryPreviousBox" hidden><h3 data-l10n="translation-editor.previous-source"></h3><pre class="translation-entry-source" id="translationEntryPrevious"></pre></section>
+        <label><span data-l10n="translation-editor.your-text"></span><textarea id="translationEntryText" rows="7" spellcheck="true"></textarea></label>
+        <p class="gen__help" data-l10n="translation-editor.placeholder-hint"></p><p id="translationEntryValidation" role="status" aria-live="polite"></p>
+        <div class="translation-editor-actions"><button type="submit" class="btn btn--primary" id="translationEntryFinish" data-l10n="translation-editor.finish-entry"></button><button type="button" class="btn" id="translationEntryUseReference" data-l10n="translation-editor.use-reference"></button><button type="button" class="btn" id="translationEntryExport" data-l10n="translation-editor.export-progress"></button></div>
+        <p class="translation-editor-error" data-translation-error role="alert" hidden></p>
+      </form>
+    </div>
+  </dialog>
+  <dialog class="dialog translation-browser-dialog" id="translationBrowserDialog" aria-labelledby="translationBrowserTitle" data-translation-ignore>
+    <div class="dialog__panel">
+      <header class="dialog__head"><h2 class="dialog__title" id="translationBrowserTitle" data-l10n="translation-editor.browse"></h2><button type="button" class="dialog__close" id="translationBrowserClose" data-l10n-aria-label="interface.close">×</button></header>
+      <div class="dialog__body translation-editor-stack">
+        <div class="translation-browser-filters"><label><span data-l10n="translation-editor.search"></span><input type="search" id="translationBrowserSearch"></label><label><span data-l10n="translation-editor.filter"></span><select id="translationBrowserFilter"><option value="all" data-l10n="translation-editor.filter-all"></option><option value="unfinished" data-l10n="translation-editor.filter-unfinished"></option><option value="changes" data-l10n="translation-editor.filter-changes"></option><option value="invalid" data-l10n="translation-editor.state-invalid"></option></select></label></div>
+        <p id="translationBrowserSummary" role="status"></p><div id="translationBrowserRows" class="translation-browser-rows"></div>
+        <div class="translation-editor-actions"><button type="button" class="btn" id="translationBrowserPrevious" data-l10n="translation-editor.previous-page"></button><button type="button" class="btn" id="translationBrowserNext" data-l10n="translation-editor.next-page"></button></div>
+        <p class="translation-editor-error" data-translation-error role="alert" hidden></p>
+      </div>
+    </div>
+  </dialog>
+  <input id="translationProgressFile" type="file" accept=".json,application/json" hidden>
   <dialog class="dialog dialog--wide translation-dialog" id="translationDialog" aria-labelledby="translationTitle" aria-describedby="translationIntro">
     <div class="dialog__panel">
       <header class="dialog__head">
@@ -1382,6 +1536,7 @@
       </header>
       <div class="dialog__body">
         <p class="translation-intro" id="translationIntro" data-l10n="translation.intro"></p>
+        <div class="translation-start"><button type="button" class="btn btn--primary" id="translationEditorStart" aria-haspopup="dialog" aria-controls="translationProjectDialog" data-l10n="translation-editor.start"></button><p class="gen__help" data-l10n="translation-editor.review-scope"></p></div>
         <p class="translation-summary" id="translationSummary"></p>
         <div class="translation-layout">
           <section class="translation-list" id="translationList" data-l10n-aria-label="translation.available"></section>
@@ -1415,6 +1570,77 @@
         <p class="contact-guide" data-l10n="contact.translation-guide"></p>
         <p class="contact-guide" id="contactStatus" role="status" hidden></p>
       </div>
+    </div>
+  </dialog>
+  <dialog class="dialog preferences" id="preferencesDialog" aria-labelledby="preferencesTitle" aria-describedby="preferencesIntro">
+    <div class="dialog__panel">
+      <header class="dialog__head">
+        <div class="preferences__heading"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><h2 class="dialog__title" id="preferencesTitle" data-l10n="preferences.title"></h2></div>
+        <button type="button" class="dialog__close" id="preferencesClose" data-l10n-aria-label="interface.close">×</button>
+      </header>
+      <div class="dialog__body preferences__body">
+        <p class="preferences__intro" id="preferencesIntro" data-l10n="preferences.intro"></p>
+        <section class="preferences__section" aria-labelledby="preferencesAppearanceTitle">
+          <h3 id="preferencesAppearanceTitle" data-l10n="preferences.appearance"></h3>
+          <div class="preferences__color">
+            <div class="preferences__row">
+              <label class="preferences__label" for="preferencesHue"><strong data-l10n="preferences.hue"></strong><span id="preferencesHueHelp" data-l10n="preferences.hue-help"></span></label>
+              <button type="button" class="btn btn--small btn--ghost" id="preferencesResetHue" data-l10n="preferences.reset-hue"></button>
+            </div>
+            <input class="preferences__hue" type="range" min="0" max="360" step="1" value="200" id="preferencesHue" data-preference="hue" data-l10n-aria-label="preferences.hue" aria-describedby="preferencesHueHelp">
+          </div>
+          <label class="preferences__row">
+            <span class="preferences__label"><strong data-l10n="preferences.avatar-shape"></strong><span id="preferencesAvatarHelp" data-l10n="preferences.avatar-help"></span></span>
+            <span class="preferences__avatar-control">
+              <span class="preferences__avatar-sample" aria-hidden="true"><svg class="icon"><use href="#i-user"/></svg></span>
+              <select class="preferences__select" id="preferencesAvatarShape" data-preference="avatarShape" data-l10n-aria-label="preferences.avatar-shape" aria-describedby="preferencesAvatarHelp">
+                <option value="circle" data-l10n="preferences.avatar-circle"></option>
+                <option value="square" data-l10n="preferences.avatar-square"></option>
+              </select>
+            </span>
+          </label>
+          <label class="preferences__row">
+            <span class="preferences__label"><strong data-l10n="preferences.motion"></strong><span id="preferencesMotionHelp" data-l10n="preferences.motion-help"></span></span>
+            <select class="preferences__select" id="preferencesMotion" data-preference="motion" data-l10n-aria-label="preferences.motion" aria-describedby="preferencesMotionHelp">
+              <option value="system" data-l10n="preferences.motion-system"></option>
+              <option value="reduce" data-l10n="preferences.motion-reduce"></option>
+              <option value="full" data-l10n="preferences.motion-full"></option>
+            </select>
+          </label>
+        </section>
+        <section class="preferences__section" aria-labelledby="preferencesEditorTitle">
+          <h3 id="preferencesEditorTitle" data-l10n="preferences.editor"></h3>
+          <label class="preferences__row">
+            <span class="preferences__label"><strong data-l10n="preferences.font-size"></strong><span id="preferencesFontHelp" data-l10n="preferences.font-help"></span></span>
+            <select class="preferences__select" id="preferencesFontSize" data-preference="fontSize" data-l10n-aria-label="preferences.font-size" aria-describedby="preferencesFontHelp">
+              <option value="small" data-l10n="preferences.font-small"></option>
+              <option value="standard" data-l10n="preferences.font-standard"></option>
+              <option value="large" data-l10n="preferences.font-large"></option>
+            </select>
+          </label>
+          <p class="preferences__sample" aria-hidden="true" data-l10n="preferences.font-sample"></p>
+          <label class="preferences__row">
+            <span class="preferences__label"><strong data-l10n="preferences.preview-locate"></strong><span id="preferencesLocateHelp" data-l10n="preferences.locate-help"></span></span>
+            <input class="preferences__switch" type="checkbox" role="switch" id="preferencesPreviewLocate" data-preference="previewLocate" data-l10n-aria-label="preferences.preview-locate" aria-describedby="preferencesLocateHelp">
+          </label>
+          <p class="preferences__note" data-l10n="preferences.preview-memory"></p>
+        </section>
+        <section class="preferences__section" aria-labelledby="preferencesDisplayTitle">
+          <h3 id="preferencesDisplayTitle" data-l10n="preferences.startup-section"></h3>
+          <label class="preferences__row">
+            <span class="preferences__label"><strong data-l10n="preferences.startup"></strong><span id="preferencesStartupHelp" data-l10n="preferences.startup-help"></span></span>
+            <select class="preferences__select" id="preferencesStartup" data-preference="startup" data-l10n-aria-label="preferences.startup" aria-describedby="preferencesStartupHelp">
+              <option value="home" data-l10n="preferences.startup-home"></option>
+              <option value="resume" data-l10n="preferences.startup-resume"></option>
+            </select>
+          </label>
+        </section>
+      </div>
+      <footer class="preferences__footer">
+        <p id="preferencesStatus" role="status" aria-live="polite" hidden></p>
+        <p id="preferencesError" role="alert" hidden></p>
+        <button type="button" class="btn btn--primary" id="preferencesDone" data-l10n="preferences.done"></button>
+      </footer>
     </div>
   </dialog>
   <dialog class="dialog system-settings" id="systemSettingsDialog" aria-labelledby="systemSettingsTitle">
@@ -1487,13 +1713,132 @@
       </div>
     </div>
   </dialog>
+  <dialog class="dialog admin-console" id="adminConsoleDialog" aria-labelledby="adminConsoleTitle" lang="zh-Hant" translate="no">
+    <div class="dialog__panel">
+      <header class="dialog__head"><h2 class="dialog__title" id="adminConsoleTitle">管理中心</h2><button type="button" class="dialog__close" id="opsClose" aria-label="關閉">×</button></header>
+      <div class="dialog__body ops-body">
+        <nav class="ops-tabs" aria-label="管理功能">
+          <button type="button" class="btn" data-ops-tab="overview" aria-pressed="true">系統總覽</button>
+          <button type="button" class="btn" data-ops-tab="audit" aria-pressed="false">操作紀錄</button>
+          <button type="button" class="btn" data-ops-tab="settings" aria-pressed="false">公告與維護</button>
+          <button type="button" class="btn" data-ops-tab="accounts" aria-pressed="false">帳號管理</button>
+          <button type="button" class="btn" data-ops-tab="cache" aria-pressed="false">快取管理</button>
+          <button type="button" class="btn" data-ops-tab="cloud" aria-pressed="false">雲端同步</button>
+          <button type="button" class="btn" data-ops-tab="templates" aria-pressed="false">官方範本</button>
+          <button type="button" class="btn" data-ops-tab="usage" aria-pressed="false">使用統計</button>
+        </nav>
+        <p id="opsStatus" role="status" aria-live="polite"></p><p id="opsError" class="ops-error" role="alert" hidden></p>
+        <section data-ops-panel="overview" class="ops-section" aria-label="系統總覽">
+          <div class="section-head"><h3>服務狀態與今日用量</h3><button type="button" class="btn" id="opsOverviewRefresh">重新讀取</button></div>
+          <dl id="opsOverview" class="ops-facts"></dl><p class="gen__help" id="opsRetention"></p>
+        </section>
+        <section data-ops-panel="audit" class="ops-section" aria-label="操作紀錄" hidden>
+          <form id="opsAuditForm" class="ops-grid">
+            <label>日期（UTC）<input id="opsAuditDay" type="date" required></label>
+            <label>玩家 ID<input id="opsAuditUser" inputmode="numeric" pattern="[1-9][0-9]*"></label>
+            <label>請求編號<input id="opsAuditRequest" type="text"></label>
+            <label>操作名稱<input id="opsAuditOperation" type="text" placeholder="例如 cloud_sync"></label>
+            <label class="ops-check"><input id="opsAuditErrors" type="checkbox">只看失敗紀錄</label>
+            <button type="submit" class="btn btn--primary">查詢紀錄</button>
+          </form>
+          <div id="opsAuditResults" class="ops-table-wrap"></div><button type="button" class="btn" id="opsAuditNext" hidden>較早的紀錄</button>
+        </section>
+        <section data-ops-panel="settings" class="ops-section" aria-label="公告與維護" hidden>
+          <button type="button" class="btn" id="opsSettingsReload">重新載入設定</button>
+          <form id="opsSettingsForm" class="ops-stack">
+            <fieldset><legend>網站公告</legend>
+              <label class="ops-check"><input id="opsAnnouncementEnabled" type="checkbox">顯示公告</label>
+              <label>公告內容<textarea id="opsAnnouncementMessage" rows="3"></textarea></label>
+              <div class="ops-grid"><label>開始時間（本機時間，留空立即生效）<input id="opsAnnouncementStart" type="datetime-local"></label><label>結束時間（本機時間，留空持續顯示）<input id="opsAnnouncementEnd" type="datetime-local"></label></div>
+            </fieldset>
+            <fieldset><legend>功能維護</legend>
+              <label class="ops-check"><input id="opsMaintenanceLookup" type="checkbox">暫停線上譜面、說明與官方封面查詢</label>
+              <label class="ops-check"><input id="opsMaintenanceSync" type="checkbox">暫停雲端同步</label>
+              <label>對使用者顯示的維護原因<textarea id="opsMaintenanceReason" rows="3"></textarea></label>
+              <p class="gen__help">開啟後由後端立即限制對應功能；本機編輯與管理中心仍可使用。網站公告最遲於下次狀態讀取時更新。</p>
+            </fieldset>
+            <button type="submit" class="btn btn--primary">儲存公告與維護設定</button>
+          </form>
+        </section>
+        <section data-ops-panel="accounts" class="ops-section" aria-label="帳號管理" hidden>
+          <form id="opsAccountForm" class="ops-inline"><label>osu! 玩家 ID<input id="opsAccountId" inputmode="numeric" pattern="[1-9][0-9]*" required></label><button type="submit" class="btn">查詢帳號</button><button type="button" class="btn" id="opsBlocksRefresh">讀取封鎖清單</button></form>
+          <div id="opsAccountDetails" hidden>
+            <dl id="opsAccountFacts" class="ops-facts"></dl>
+            <label>封鎖原因（使用者可見）<textarea id="opsBlockReason" rows="4"></textarea></label>
+            <p class="gen__help">封鎖後仍可登入與登出，但無法使用登入限定功能，點擊時會顯示原因。解除封鎖後可重新使用；撤銷登入則會使此帳號的全部網站登入失效。</p>
+            <div class="ops-inline"><button type="button" class="btn btn--primary" id="opsBlock">封鎖／更新原因</button><button type="button" class="btn" id="opsUnblock">解除封鎖</button><button type="button" class="btn" id="opsRevoke">撤銷全部登入</button></div>
+            <h4>有效登入</h4><div id="opsAccountSessions" class="ops-table-wrap"></div>
+          </div>
+          <h4>封鎖清單</h4><div id="opsBlockedAccounts" class="ops-table-wrap"></div>
+        </section>
+        <section data-ops-panel="cache" class="ops-section" aria-label="快取管理" hidden>
+          <form id="opsCacheForm" class="ops-inline"><label>譜面組 ID<input id="opsCacheId" inputmode="numeric" pattern="[1-9][0-9]*" required></label><button type="submit" class="btn">查詢快取</button><button type="button" class="btn" id="opsCacheClear">清除此譜面快取</button></form>
+          <div id="opsCacheResults" class="ops-table-wrap"></div><p class="gen__help">僅清除指定譜面的資料與兩種封面快取。若查詢正在進行，會明確拒絕清除。命中率請見使用統計。</p>
+        </section>
+        <section data-ops-panel="cloud" class="ops-section" aria-label="雲端同步" hidden>
+          <form id="opsCloudForm" class="ops-inline"><label>osu! 玩家 ID<input id="opsCloudId" inputmode="numeric" pattern="[1-9][0-9]*" required></label><button type="submit" class="btn">查詢同步狀態</button></form>
+          <dl id="opsCloudResults" class="ops-facts"></dl><p class="gen__help">顯示保存時間、大小、草稿／範本群組數及今日同步失敗數；這裡不提供讀取私人草稿內容的操作。</p>
+        </section>
+        <section data-ops-panel="templates" class="ops-section" aria-label="官方範本" hidden>
+          <p class="gen__help">此處管理網站發布的官方 BBCode 範本；既有內建排版仍可使用。清單順序就是前台顯示順序，儲存已發布範本後會立即公開。</p>
+          <div class="ops-inline"><button type="button" class="btn" id="opsTemplatesReload">重新載入清單</button><button type="button" class="btn" id="opsTemplateNew">新增範本</button></div>
+          <div class="ops-grid ops-template-grid"><div><label>範本清單<select id="opsTemplateList" size="8" aria-label="官方範本清單"></select></label><div class="ops-inline"><button type="button" class="btn" id="opsTemplateUp">上移</button><button type="button" class="btn" id="opsTemplateDown">下移</button></div></div>
+            <form id="opsTemplateForm" class="ops-stack">
+              <label>範本 ID<input id="opsTemplateId" pattern="[A-Za-z0-9_-]+" required></label>
+              <div class="ops-grid"><label>名稱（繁中）<input id="opsTemplateNameZh" required></label><label>名稱（英文）<input id="opsTemplateNameEn" required></label><label>介紹（繁中）<textarea id="opsTemplateDescriptionZh" required rows="2"></textarea></label><label>介紹（英文）<textarea id="opsTemplateDescriptionEn" required rows="2"></textarea></label></div>
+              <label>BBCode<textarea id="opsTemplateText" required rows="9" spellcheck="false"></textarea></label>
+              <div class="ops-inline"><label class="ops-check"><input id="opsTemplatePublished" type="checkbox">已發布</label><label class="ops-check"><input id="opsTemplateRecommended" type="checkbox">推薦</label></div>
+              <div class="ops-inline"><button type="submit" class="btn btn--primary">儲存範本</button><button type="button" class="btn" id="opsTemplatePreviewBtn">預覽</button><button type="button" class="btn" id="opsTemplateDelete">刪除範本</button></div>
+            </form>
+          </div><div id="opsTemplatePreview" class="bbcode ops-template-preview"></div>
+        </section>
+        <section data-ops-panel="usage" class="ops-section" aria-label="使用統計" hidden>
+          <button type="button" class="btn" id="opsUsageRefresh">重新計算</button><p class="gen__help">依保存中的 API 操作紀錄計算，日期採 UTC。活躍帳號指當日有動態請求的登入帳號；請求包含登入狀態與管理操作，不代表網站訪客數。命中率＝命中 ÷（命中＋未命中），合併查詢另外計數。</p>
+          <div id="opsUsageResults" class="ops-table-wrap"></div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="dialog official-gallery" id="officialTemplatesDialog" aria-labelledby="officialTemplatesTitle">
+    <div class="dialog__panel"><header class="dialog__head"><h2 class="dialog__title" id="officialTemplatesTitle" data-l10n="official.title"></h2><button type="button" class="dialog__close" id="officialTemplatesClose" data-l10n-aria-label="interface.close">×</button></header>
+      <div class="dialog__body ops-stack"><button type="button" class="btn" id="officialTemplatesRefresh" data-l10n="official.refresh"></button><p id="officialTemplatesStatus" role="status"></p><div id="officialTemplatesList" class="official-grid"></div></div>
+    </div>
+  </dialog>
+  <dialog class="dialog cloud-sync-dialog" id="cloudSyncDialog" aria-labelledby="cloudSyncTitle">
+    <div class="dialog__panel">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="cloudSyncTitle" data-l10n="cloud.title"></h2>
+        <button type="button" class="dialog__close" id="cloudSyncClose" data-l10n-aria-label="interface.close">×</button>
+      </header>
+      <div class="dialog__body studio-stack">
+        <p data-l10n="cloud.description"></p>
+        <p class="gen__help" id="cloudSyncStatus" role="status" aria-live="polite"></p>
+        <div class="cloud-sync-actions">
+          <button type="button" class="btn btn--primary" id="cloudSyncEnable" data-online-feature="sync" data-l10n="cloud.enable"></button>
+          <button type="button" class="btn btn--primary" id="cloudSyncNow" data-online-feature="sync" data-l10n="cloud.now"></button>
+          <button type="button" class="btn" id="cloudSyncPause" data-l10n="cloud.pause"></button>
+        </div>
+        <div id="cloudSyncConflicts"></div>
+        <p class="gen__help" data-l10n="cloud.scope"></p>
+        <p class="gen__help" data-l10n="cloud.close-help"></p>
+        <button type="button" class="btn btn--ghost" id="cloudSyncDelete" data-online-feature="sync" data-l10n="cloud.delete"></button>
+      </div>
+    </div>
+  </dialog>
   <script src="js/locale-zh-hant.js"></script>
   <script src="js/locale-en.js"></script>
   <script src="js/locale-labels.js"></script>
   <script src="js/localization.js"></script>
   <script src="js/account-profile.js"></script>
   <script src="js/translation-catalog.js"></script>
+  <script src="js/translation-project.js"></script>
+  <script src="js/translation-session.js"></script>
+  <script src="js/translation-browser.js"></script>
+  <script src="js/translation-editor.js"></script>
+  <script src="js/translation-targets.js"></script>
   <script src="js/community.js"></script>
+  <script src="js/preferences.js"></script>
+  <script src="js/preferences-ui.js"></script>
   <script src="js/masthead-motion.js"></script>
   <script src="js/context-help.js"></script>
   <script src="js/local-access.js"></script>
@@ -1508,8 +1853,18 @@
   <script src="js/designs.js"></script>
   <script src="js/custom-materials.js"></script>
   <script src="js/materials.js"></script>
+  <script src="js/template-fields.js"></script>
+  <script src="js/template-dialog.js"></script>
+  <script src="js/cloud-sync-model.js"></script>
   <script src="js/library-store.js"></script>
   <script src="js/library.js"></script>
+  <script src="js/cloud-sync-library.js"></script>
+  <script src="js/cloud-sync.js"></script>
+  <script src="js/cloud-sync-ui.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/backup-schema.js"></script>
+  <script src="js/backup-dialog.js"></script>
+  <script src="js/edit-history.js"></script>
   <script src="js/checks.js"></script>
   <script src="js/block-tree.js"></script>
   <script src="js/block-badges.js"></script>
@@ -1529,6 +1884,10 @@
   <script src="js/changelog-editor.js"></script>
   <script src="js/update-changelog.js"></script>
   <script src="js/system-settings.js"></script>
+  <script src="js/site-content.js"></script>
+  <script src="js/admin-console.js"></script>
+  <script src="js/admin-accounts.js"></script>
+  <script src="js/admin-content.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

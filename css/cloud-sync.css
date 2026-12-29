@@ -1,0 +1,50 @@
+.cloud-sync-summary,
+.cloud-sync-actions,
+.cloud-sync-notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.cloud-sync-notice {
+  flex: none;
+  padding: .5rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.cloud-sync-notice > span {
+  flex: 1;
+}
+
+.cloud-sync-notice[hidden] {
+  display: none;
+}
+
+.cloud-sync-summary > span {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.cloud-sync-dialog .dialog__panel {
+  max-width: 42rem;
+}
+
+.cloud-sync-dialog p {
+  margin: 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.cloud-sync-choice {
+  display: grid;
+  gap: .75rem;
+  margin-block: .75rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+}
+
+.cloud-sync-choice > button {
+  justify-self: start;
+}

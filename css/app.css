@@ -2,22 +2,23 @@
 
 :root {
   color-scheme: dark;
+  --theme-hue: 200;
 
-  --bg: hsl(var(--hsl-b6));
-  --surface: hsl(var(--hsl-b5));
-  --surface-2: hsl(var(--hsl-b4));
-  --surface-3: hsl(var(--hsl-b3));
-  --editor-bg: hsl(200, 12%, 11%);
-  --border: hsl(var(--hsl-b2));
-  --border-soft: hsl(200, 10%, 22%);
-  --header: hsl(200, 20%, 15%);
-  --bar: hsl(200, 20%, 20%);
+  --bg: hsl(var(--theme-hue), 10%, 10%);
+  --surface: hsl(var(--theme-hue), 10%, 15%);
+  --surface-2: hsl(var(--theme-hue), 10%, 20%);
+  --surface-3: hsl(var(--theme-hue), 10%, 25%);
+  --editor-bg: hsl(var(--theme-hue), 12%, 11%);
+  --border: hsl(var(--theme-hue), 10%, 30%);
+  --border-soft: hsl(var(--theme-hue), 10%, 22%);
+  --header: hsl(var(--theme-hue), 20%, 15%);
+  --bar: hsl(var(--theme-hue), 20%, 20%);
 
   --text: white;
-  --muted: hsl(var(--hsl-l1));
-  --faint: hsl(200, 14%, 66%);
-  --accent: hsl(var(--hsl-h2));
-  --accent-hover: hsl(var(--hsl-h1));
+  --muted: hsl(var(--theme-hue), 40%, 80%);
+  --faint: hsl(var(--theme-hue), 14%, 66%);
+  --accent: hsl(var(--theme-hue), 50%, 45%);
+  --accent-hover: hsl(var(--theme-hue), 100%, 70%);
   --pink: hsl(333, 100%, 70%);
   --ok: hsl(80, 70%, 65%);
   --warn: hsl(45, 100%, 70%);
@@ -53,7 +54,7 @@ body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: hsl(200, 10%, 28%) transparent;
+  scrollbar-color: hsl(var(--theme-hue), 10%, 28%) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -62,14 +63,14 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(200, 10%, 27%);
+  background: hsl(var(--theme-hue), 10%, 27%);
   border-radius: 6px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(200, 10%, 36%);
+  background: hsl(var(--theme-hue), 10%, 36%);
   background-clip: padding-box;
   border: 2px solid transparent;
 }
@@ -123,27 +124,27 @@ body {
 
 .btn--ghost:hover {
   background: var(--surface-3);
-  border-color: hsl(200, 10%, 34%);
+  border-color: hsl(var(--theme-hue), 10%, 34%);
 }
 
 .btn--primary {
   background: var(--accent);
-  box-shadow: inset 0 -3px 0 hsl(200 60% 28% / 65%);
+  box-shadow: inset 0 -3px 0 hsl(var(--theme-hue) 60% 28% / 65%);
   color: #fff;
 }
 
-.btn--primary:hover:enabled { background: hsl(200, 65%, 48%); }
-.btn--primary:active:enabled { box-shadow: inset 0 2px 0 hsl(200 60% 28% / 60%); }
+.btn--primary:hover:enabled { background: hsl(var(--theme-hue), 65%, 48%); }
+.btn--primary:active:enabled { box-shadow: inset 0 2px 0 hsl(var(--theme-hue) 60% 28% / 60%); }
 
 .btn--tinted {
-  background: hsl(200, 60%, 50%, 0.18);
-  border-color: hsl(200, 60%, 50%, 0.55);
-  color: hsl(200, 85%, 82%);
+  background: hsl(var(--theme-hue), 60%, 50%, 0.18);
+  border-color: hsl(var(--theme-hue), 60%, 50%, 0.55);
+  color: hsl(var(--theme-hue), 85%, 82%);
 }
 
 .btn--tinted:hover {
-  background: hsl(200, 60%, 50%, 0.3);
-  border-color: hsl(200, 60%, 55%, 0.8);
+  background: hsl(var(--theme-hue), 60%, 50%, 0.3);
+  border-color: hsl(var(--theme-hue), 60%, 55%, 0.8);
   color: #fff;
 }
 
@@ -458,7 +459,7 @@ body {
   outline: none;
   padding: 14px 16px;
   background: var(--editor-bg);
-  color: hsl(200, 20%, 92%);
+  color: hsl(var(--theme-hue), 20%, 92%);
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.65;
@@ -473,11 +474,11 @@ body {
 }
 
 .source:focus {
-  box-shadow: inset 0 0 0 1px hsl(200, 60%, 50%, 0.4);
+  box-shadow: inset 0 0 0 1px hsl(var(--theme-hue), 60%, 50%, 0.4);
 }
 
 .source::selection {
-  background: hsl(200, 60%, 45%, 0.55);
+  background: hsl(var(--theme-hue), 60%, 45%, 0.55);
 }
 
 .pane--editor.is-dragover .editor-wrap::after {
@@ -488,7 +489,7 @@ body {
   place-items: center;
   border: 2px dashed var(--accent);
   border-radius: 8px;
-  background: hsl(200, 60%, 50%, 0.14);
+  background: hsl(var(--theme-hue), 60%, 50%, 0.14);
   color: var(--text);
   font-weight: 700;
   pointer-events: none;
@@ -722,8 +723,8 @@ body {
   padding: 1px 5px;
   border-radius: 4px;
   border: 1px solid var(--border-soft);
-  background: hsl(200, 10%, 17%);
-  color: hsl(200, 35%, 82%);
+  background: hsl(var(--theme-hue), 10%, 17%);
+  color: hsl(var(--theme-hue), 35%, 82%);
   font-family: var(--font-mono);
   font-size: 11.5px;
   line-height: 1.7;
@@ -893,7 +894,7 @@ body {
 .gen__textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px hsl(200, 60%, 50%, 0.25);
+  box-shadow: 0 0 0 2px hsl(var(--theme-hue), 60%, 50%, 0.25);
 }
 
 .gen__id-row {
@@ -1156,8 +1157,8 @@ body {
 .gen__help code {
   padding: 0 4px;
   border-radius: 3px;
-  background: hsl(200, 10%, 17%);
-  color: hsl(200, 35%, 82%);
+  background: hsl(var(--theme-hue), 10%, 17%);
+  color: hsl(var(--theme-hue), 35%, 82%);
   font-family: var(--font-mono);
   font-size: 10.5px;
   overflow-wrap: anywhere;
@@ -1231,12 +1232,12 @@ body {
 }
 
 .check-chip:hover > span {
-  border-color: hsl(200, 10%, 38%);
+  border-color: hsl(var(--theme-hue), 10%, 38%);
 }
 
 .check-chip input:checked + span {
-  border-color: hsl(200, 60%, 52%);
-  background: hsl(200, 60%, 50%, 0.2);
+  border-color: hsl(var(--theme-hue), 60%, 52%);
+  background: hsl(var(--theme-hue), 60%, 50%, 0.2);
   color: var(--text);
 }
 
@@ -1403,8 +1404,8 @@ body {
   height: 28px;
   flex: none;
   border-radius: 7px;
-  background: hsl(200, 60%, 50%, 0.16);
-  color: hsl(200, 80%, 80%);
+  background: hsl(var(--theme-hue), 60%, 50%, 0.16);
+  color: hsl(var(--theme-hue), 80%, 80%);
 }
 
 .tpl-card__icon .icon {
@@ -1437,7 +1438,7 @@ body {
   border-radius: 6px;
   border: 1px solid var(--border-soft);
   background: var(--editor-bg);
-  color: hsl(200, 30%, 78%);
+  color: hsl(var(--theme-hue), 30%, 78%);
   font-family: var(--font-mono);
   font-size: 10.5px;
   line-height: 1.55;
@@ -1610,7 +1611,7 @@ body {
 
 .img-choice input:checked + .img-choice__body {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px hsl(200, 60%, 50%, 0.28);
+  box-shadow: 0 0 0 2px hsl(var(--theme-hue), 60%, 50%, 0.28);
 }
 
 .img-choice input:focus-visible + .img-choice__body {

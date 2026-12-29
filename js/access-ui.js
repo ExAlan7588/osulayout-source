@@ -9,7 +9,8 @@
   function clearAccount() {
     get('accountCover').onload = null;
     get('accountCover').onerror = null;
-    for (const id of ['accountAvatar', 'accountMenuAvatar', 'accountCover']) get(id).removeAttribute('src');
+    get('accountAvatar').setAttribute('src', 'guest-avatar.png');
+    for (const id of ['accountMenuAvatar', 'accountCover']) get(id).removeAttribute('src');
     get('accountProfile').removeAttribute('href');
     get('accountCover').hidden = true;
     get('accountCoverStatus').hidden = true;
@@ -56,12 +57,13 @@
   function renderAccount(state) {
     const menu = get('accountMenu');
     const visible = state.authenticated && !state.local;
-    const restoreFocus = menu.open && !visible && menu.contains(document.activeElement);
-    menu.hidden = !visible;
+    menu.hidden = false;
+    get('accountProfile').hidden = !visible;
     if (!visible) {
-      menu.open = false;
       clearAccount();
-      if (restoreFocus && !state.local) get('loginBtn').focus();
+      l10n.attr(get('accountToggle'), 'aria-label', () => l10n.t('preferences.guest-menu'));
+      l10n.attr(get('accountToggle'), 'title', () => l10n.t('preferences.guest-menu'));
+      if (menu.contains(document.activeElement) && document.activeElement.closest('[hidden]')) get('accountToggle').focus();
       return;
     }
     const url = AVATAR_ORIGIN + state.user.id;
@@ -90,20 +92,35 @@
     global.OsuChangelog.changed(state);
     global.OsuChangelogEditor.changed(state);
     const allowed = state.authenticated;
-    get('authControls').hidden = Boolean(state.local);
+    get('authControls').hidden = false;
     get('privacyLink').hidden = Boolean(state.local);
-    get('loginBtn').hidden = allowed;
+    get('loginBtn').hidden = allowed || Boolean(state.local);
+    get('logoutBtn').hidden = !allowed || Boolean(state.local);
+    get('accountSessionDivider').hidden = Boolean(state.local);
     get('loginBtn').disabled = state.checking;
     const loginLabel = () => l10n.t(state.checking ? 'access-ui.checking-login' : 'access-ui.log-in-with-osu');
     l10n.text(get('loginLabel'), loginLabel);
     l10n.attr(get('loginBtn'), 'aria-label', loginLabel);
     l10n.attr(get('loginBtn'), 'title', loginLabel);
     renderAccount(state);
-    l10n.text(get('authMessage'), () => (state.message ?? ''));
-    get('authMessage').hidden = !state.message;
+    const message = state.restriction ? l10n.t('access.blocked-reason', [state.restriction.reason]) : state.message ?? '';
+    l10n.text(get('authMessage'), () => state.restriction ? l10n.t('access.blocked-reason', [state.restriction.reason]) : state.message ?? '');
+    get('authMessage').hidden = !message;
+  }
+
+  function bindAvatar() {
+    const avatar = get('accountAvatar');
+    const update = () => {
+      if (!avatar.complete) { avatar.dataset.loadState = 'loading'; return; }
+      avatar.dataset.loadState = avatar.naturalWidth > 0 ? 'loaded' : 'error';
+    };
+    avatar.addEventListener('load', update);
+    avatar.addEventListener('error', update);
+    update();
   }
 
   function bindAccountMenu() {
+    bindAvatar();
     const menu = get('accountMenu');
     document.addEventListener('click', event => { if (!menu.contains(event.target)) menu.open = false; });
     menu.addEventListener('keydown', event => {
@@ -114,8 +131,30 @@
     });
   }
 
-  function bind({ access, save, changed }) {
+  function bindFeatureAccess({ access, actions }) {
+    let forwarding = null;
+    document.addEventListener('click', async event => {
+      const button = event.target.closest('[data-online-feature]');
+      if (!button || forwarding === button || !access.state?.authenticated) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      button.setAttribute('aria-busy', 'true');
+      try {
+        await access.check(false);
+        if (!access.state.authenticated) throw new Error(access.state.message || l10n.t('access.log-in-with-osu-before-reading'));
+        access.require(button.dataset.onlineFeature);
+        forwarding = button;
+        button.click();
+      } catch (error) {
+        if (!['account_restricted', 'feature_maintenance'].includes(error.code)) await actions.notice(() => l10n.t('app.login-required'), () => error.message);
+      } finally { forwarding = null; button.removeAttribute('aria-busy'); }
+    }, true);
+  }
+
+  function bind({ access, save, changed, actions }) {
     bindAccountMenu();
+    bindFeatureAccess({ access, actions });
+    const denied = error => actions.notice(() => l10n.t(error.code === 'account_restricted' ? 'access.blocked-title' : 'access.maintenance-title'), () => error.message);
     get('loginBtn').onclick = () => { if (save(true)) access.login(); };
     get('logoutBtn').onclick = async () => {
       if (!save(false)) return;
@@ -124,7 +163,7 @@
         get('authMessage').hidden = false;
       }
     };
-    return access.start(state => { render(state); changed(state); });
+    return access.start(state => { if (!state.local) access.denied = denied; render(state); changed(state); });
   }
 
   global.OsuAccessUI = Object.freeze({ bind });

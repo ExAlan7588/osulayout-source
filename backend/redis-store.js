@@ -66,6 +66,13 @@ if current then revision = cjson.decode(current).revision end
 if revision ~= tonumber(ARGV[1]) then return 0 end
 redis.call('SET', KEYS[1], ARGV[2])
 return 1`;
+const CLOUD_SYNC_SCRIPT = `
+local current = redis.call('GET', KEYS[1])
+local revision = ''
+if current then revision = cjson.decode(current).revision end
+if revision ~= ARGV[1] then return 0 end
+redis.call('SET', KEYS[1], ARGV[2])
+return 1`;
 
 function createStore({ client, config, clock, random }) {
   const key = name => '{' + config.namespace + '}:' + name;
@@ -84,9 +91,9 @@ function createStore({ client, config, clock, random }) {
   };
   return Object.freeze({
     readJson, writeJson, session,
+    saveCloudSync: ({ userId, revision, value }) => evaluate(CLOUD_SYNC_SCRIPT, ['cloud-sync:' + userId], [revision ?? '', JSON.stringify(value)]),
     publishChangelog: ({ revision, value }) => evaluate(CHANGELOG_SCRIPT, ['changelog'], [revision, JSON.stringify(value)]),
     remove: name => client.del(key(name)),
-    blocked: id => client.exists(key('blocked:' + id)),
     locked: name => client.exists(key('lock:' + name)),
     ownsLock: async (name, owner) => await client.get(key('lock:' + name)) === owner,
     revoke: ({ id, revision, owner = '' }) => evaluate(REVOKE_SCRIPT, ['session:' + id, 'lock:refresh:' + id], [revision, owner]),

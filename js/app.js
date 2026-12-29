@@ -9,6 +9,9 @@
   var PREVIEW_MODE_KEY = 'osu-description-editor:preview-mode:v2';
   var PREVIEW_MODES = ['full', 'web', 'mobile'];
   const access = window.OsuAccess;
+  const preferences = new window.OsuPreferences.Preferences({ storage: localStorage, localization: l10n });
+  new window.OsuPreferencesUI({ document, environment: window, preferences, localization: l10n,
+    defaultHue: window.OsuPreferences.DEFAULT_HUE });
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -147,23 +150,35 @@
     $('#blockPane').hidden = !blockMode();
     $('#sourceBtn').setAttribute('aria-pressed', String(raw));
     $('#blocksBtn').setAttribute('aria-pressed', String(blockMode()));
-    l10n.attr(el.preview, "title", () => (l10n.t("app.click-text-links-or-images-to", [raw ? l10n.t("app.source") : l10n.t("app.block")])));
+    updatePreviewHelp();
     if (raw) el.textarea.focus();
   }
 
-  function showDraft(draft, view = draft.text || draft.blocks?.length ? 'blocks' : 'home') {
+  function updatePreviewHelp() {
+    const enabled = preferences.value.previewLocate;
+    l10n.attr(el.preview, 'title', () => enabled ? l10n.t('app.click-text-links-or-images-to',
+      [app.dataset.view === 'source' ? l10n.t('app.source') : l10n.t('app.block')]) : l10n.t('preferences.preview-help-off'));
+    l10n.text($('#previewInteractionHint'), () => l10n.t(enabled ?
+      'interface.click-to-locate-right-click-to' : 'preferences.preview-hint-off'));
+  }
+
+  preferences.onChange(updatePreviewHelp);
+
+  function showDraft(draft, view = draft.text || draft.blocks?.length ? 'blocks' : 'home', index = 0) {
     pendingBlocks = undefined;
     clearTimeout(saveTimer);
     $('#rawHelp').hidden = true;
     setSource(draft.text);
     el.textarea.scrollTop = el.previewScroll.scrollTop = 0;
     showView(view);
-    blocks.open(draft);
+    recordEdit(draft);
+    if (view !== 'source') blocks.open(draft, index);
     restorePanel(draft.panel);
   }
 
   function syncBlocks(entry) {
     pendingBlocks = entry;
+    recordBlockEdit();
     el.copyBtn.disabled = !entry?.text;
     $('#checkBtn').disabled = !entry;
     if (!entry) {
@@ -197,11 +212,71 @@
   const library = new window.OsuLibrary({
     storage: localStorage, oldKey: STORAGE_KEY, dialog: $('#libraryDialog'), label: $('#draftName'),
     navigate: showDraft, insert: insertTemplate, download, actions: dialogs,
+    edited: draft => recordEdit(draft),
+    templates: new window.OsuTemplateDialog({
+      dialog: $('#templateFieldsDialog'), fields: window.OsuTemplateFields, localization: l10n,
+      compile: compileTemplate,
+    }),
     createStore: initial => new window.OsuLibraryStore({
       storage: localStorage, initial, identify: () => crypto.randomUUID(), clock: Date.now,
     }),
   });
   window.addEventListener('storage', event => library.changed(event));
+
+  function compileTemplate(entry) {
+    if (!entry.blocks) return entry;
+    const items = blocks.parse(entry).map(prepareTemplateBlock);
+    return { ...entry, blocks: items, text: window.OsuBlocks.join(items, window.OsuTemplates) };
+  }
+
+  function prepareTemplateBlock(block) {
+    if (block.type === 'notice') return { ...block, children: block.children.map(prepareTemplateBlock) };
+    if (block.type === 'resources') return { ...block, value: window.OsuTemplates.resourceLinks(block) };
+    if (block.type !== 'panel') return block;
+    const render = options => designs.styledSections(window.OsuTemplates, options);
+    return { ...block, value: window.OsuBlocks.panelBlock(block.panel, render).value };
+  }
+
+  const editHistory = new window.OsuEditHistory.EditHistory({
+    clone: value => structuredClone(value), clock: Date.now,
+    changed: state => {
+      $('#undoEdit').disabled = !state.undo;
+      $('#redoEdit').disabled = !state.redo;
+    },
+  });
+  const historyControls = new window.OsuEditHistory.HistoryControls({
+    document, root: el.editorPane, history: editHistory,
+    context: () => ({ view: app.dataset.view, index: blocks.index }),
+    capture: captureEdit, restore: restoreEdit,
+    enabled: () => !homeMode() && !document.querySelector('dialog[open]'),
+  });
+
+  function recordEdit(draft, valid = true) {
+    const { text, blocks, panel } = draft;
+    historyControls.record({ id: draft._record.id, value: { text, blocks, panel, valid } });
+  }
+
+  function recordBlockEdit() {
+    const panel = blocks.blocks.find(block => block.type === 'panel')?.panel ?? library.current.panel;
+    recordEdit({ ...library.current, text: pendingBlocks?.text ?? el.textarea.value, blocks: blocks.blocks, panel }, pendingBlocks !== null);
+  }
+
+  function captureEdit() {
+    if (pendingBlocks !== undefined) return recordBlockEdit();
+    if (blockMode()) return recordEdit(library.current);
+    recordEdit({ ...library.current, text: el.textarea.value, blocks: null });
+  }
+
+  function restoreEdit(entry) {
+    if (entry.value.valid && !library.restoreEdit(entry.value)) return false;
+    const view = entry.value.valid && app.dataset.view === 'source' ? 'source' : 'blocks';
+    showDraft({ ...library.current, ...entry.value }, view, entry.context.index);
+    if (view === 'blocks' && blocks.rows.length) {
+      blocks.list.children[blocks.index].querySelector('.block-title').focus({ preventScroll: true });
+    }
+    historyControls.focus(entry.context, view);
+    return true;
+  }
 
   function homeNeedsDraft() {
     return homeMode() && Boolean(library.current.text || library.current.blocks?.length);
@@ -301,6 +376,7 @@
   }
 
   function onSourceChanged() {
+    if (pendingBlocks === undefined) recordEdit({ ...library.current, text: el.textarea.value, blocks: null });
     updateCharCount();
     updateEmptyState();
     hideImageHover();
@@ -319,31 +395,18 @@
 
   // ------------------------------------------------------------ insertion helpers
 
-  /*
-   * Replaces the textarea selection. Uses execCommand('insertText') when
-   * possible so the browser's native undo stack keeps working, and falls back
-   * to setRangeText elsewhere. selectFrom/selectTo are offsets inside the
-   * inserted text and default to the end of it.
-   */
+  // Selection offsets are relative to the inserted text. History is shared with blocks.
   function replaceSelection(text, selectFrom, selectTo) {
     var ta = el.textarea;
     var start = ta.selectionStart;
     var end = ta.selectionEnd;
     ta.focus();
     ta.setSelectionRange(start, end);
-    var inserted = false;
-    try {
-      inserted = document.execCommand('insertText', false, text);
-    } catch (err) {
-      inserted = false;
-    }
-    if (!inserted) {
-      ta.setRangeText(text, start, end, 'end');
-      onSourceChanged();
-    }
+    ta.setRangeText(text, start, end, 'end');
     if (typeof selectFrom !== 'number') selectFrom = text.length;
     if (typeof selectTo !== 'number') selectTo = selectFrom;
     ta.setSelectionRange(start + selectFrom, start + selectTo);
+    onSourceChanged();
   }
 
   function wrapSelection(open, close, placeholder) {
@@ -694,6 +757,7 @@
   window.OsuChecks.bind({
     dialog: $('#checkDialog'), button: $('#checkBtn'), source: el.textarea,
     preview: el.preview, refresh: applyPreview, locateBlock: start => blocks.locate(start),
+    previewLocates: () => preferences.value.previewLocate,
   });
 
   // ------------------------------------------------------------ preview show / hide
@@ -860,6 +924,7 @@
   });
   function openDescription(value = '', fromGenerator = false) {
     try { descriptionDialog.open(value, fromGenerator); } catch (error) {
+      if (['account_restricted', 'feature_maintenance'].includes(error.code)) return;
       dialogs.notice(() => (l10n.t("app.login-required")), () => (error.message));
     }
   }
@@ -1214,6 +1279,11 @@
   function previewBeatmapCover(id, token) {
     if (!access.available()) {
       setImageHelp(l10n.t("app.log-in-with-osu-to-look"), true);
+      updateImageInsertState();
+      return;
+    }
+    try { access.require(); } catch (error) {
+      setImageHelp(error.message, true);
       updateImageInsertState();
       return;
     }
@@ -2077,12 +2147,60 @@
   descriptionDialog.preview.addEventListener('error', handleImageError, true);
   el.tplPreview.addEventListener('error', handleImageError, true);
 
+  const backupSchema = new window.OsuBackupSchema({
+    l10n, format: window.OsuBackup.FORMAT, version: window.OsuBackup.VERSION,
+    validators: {
+      templateFields: window.OsuTemplateFields.validFields,
+      preferences: window.OsuPreferences.valid,
+      players: window.OsuPlayerBook.validate,
+      materials: entries => window.OsuCustomMaterials.catalog(entries, window.OsuDesigns.materials),
+      panelOrder: window.OsuDesigns.panelOrder, colorStyle: window.OsuDesigns.colorStyle,
+    },
+  });
+  const backup = new window.OsuBackup.Backup({
+    storage: localStorage, store: library.store, schema: backupSchema, clock: () => new Date(), l10n,
+  });
+  new window.OsuBackupDialog({
+    root: $('#libraryBackup'), backup, actions: dialogs, download, l10n,
+    prepare: () => saveDraftNow() && library.synchronize(), current: () => library.state,
+    restored() {
+      clearTimeout(saveTimer);
+      clearTimeout(renderTimer);
+      clearTimeout(genTimer);
+      window.removeEventListener('pagehide', saveDraftNow);
+      window.location.reload();
+    },
+  });
+
   setPreviewMode(loadPreviewMode());
   el.colorTool.style.setProperty('--swatch', el.colorInput.value);
   renderQuickCards();
-  showDraft(library.current, 'home');
+  showDraft(library.current, preferences.value.startup === 'resume' ? undefined : 'home');
+  const cloudUI = new window.OsuCloudSyncUI({ document, localization: l10n, actions: dialogs });
+  const cloudLibrary = new window.OsuCloudSyncLibrary({
+    library, storage: localStorage, identify: () => crypto.randomUUID(), clock: Date.now, save: saveDraftNow, localization: l10n,
+    playersChanged: () => players.cloudChanged(),
+  });
+  const cloudSync = new window.OsuCloudSync({
+    access, bridge: cloudLibrary, storage: localStorage, environment: window,
+    lock: action => navigator.locks.request('osu-description-editor:cloud-sync', action),
+    changed: state => cloudUI.render(state),
+  });
+  cloudUI.bind(cloudSync);
+  library.store.committed = () => cloudSync.dirty();
+  players.saved = () => cloudSync.dirty();
+
+  const siteContent = new window.OsuSiteContent({ document, access, localization: l10n, actions: dialogs,
+    apply: loadText, render: window.OsuBBCode.render, environment: window });
+  const adminConsole = new window.OsuAdminConsole({ document, access, actions: dialogs, render: window.OsuBBCode.render });
+  adminConsole.bind({ accounts: new window.OsuAdminAccounts({ view: adminConsole }),
+    content: new window.OsuAdminContent({ view: adminConsole, published: kind => siteContent.published(kind) }) });
+
   function accessChanged(state) {
-    if (!state.authenticated) {
+    adminConsole.changed(state);
+    siteContent.session(state);
+    cloudSync.session(state);
+    if (!state.authenticated || state.restriction) {
       collage.clearRemote();
       for (const url of imageObjectUrls) releaseImageUrl(url);
       setLookup('', false);
@@ -2110,14 +2228,23 @@
   }
 
   const returnView = sessionStorage.getItem('osu-description-editor:return-view');
-  new window.OsuMastheadMotion({ document, environment: window, random: Math.random });
+  new window.OsuMastheadMotion({ document, environment: window, random: Math.random, preferences });
   new window.OsuContextHelp({ document, localization: l10n, viewport: window });
   new window.OsuCommunity({ document, localization: l10n, catalogs: window.OsuTranslationCatalog,
     download: ({ filename, text }) => download(filename, text, 'application/json'),
     copy: text => navigator.clipboard.writeText(text) });
+  const translationSession = new window.OsuTranslationSession({ storage: localStorage, model: window.OsuTranslationProject,
+    source: l10n.catalogs['zh-Hant'], clock: Date.now,
+    lock: action => navigator.locks.request('osu-description-editor:translation-progress', action) });
+  const translationEditor = new window.OsuTranslationEditor({ document, localization: l10n, session: translationSession,
+    actions: dialogs, environment: window, download: ({ filename, text }) => download(filename, text, 'application/json') });
+  translationEditor.bind({ browser: new window.OsuTranslationBrowser({ document, localization: l10n, session: translationSession,
+    edit: selection => translationEditor.openEntry(selection) }) });
+  new window.OsuTranslationTargets({ document, localization: l10n, viewport: window,
+    active: () => translationEditor.active, edit: selection => translationEditor.openEntry(selection) });
   sessionStorage.removeItem('osu-description-editor:return-view');
   if (['home', 'blocks', 'source'].includes(returnView)) showView(returnView);
-  window.OsuAccessUI.bind({ access, save: saveBeforeAuth, changed: accessChanged }).then(() => {
+  window.OsuAccessUI.bind({ access, save: saveBeforeAuth, changed: accessChanged, actions: dialogs }).then(() => {
     const sharedDescription = /^#description\/([1-9]\d*)$/.exec(location.hash);
     if (sharedDescription) openDescription(sharedDescription[1]);
   });
