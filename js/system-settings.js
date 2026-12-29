@@ -48,6 +48,9 @@
       const selection = action === 'install' ? this.value.candidate.selection : this.value.rollbackRevision;
       this.confirmation = Object.freeze({ action, selection });
       l10n.text(get('updateConfirmationText'), () => l10n.t('system.confirm-' + action, [version]));
+      get('updateConfirmBtn').classList.toggle('btn--danger', action === 'rollback');
+      get('updateConfirmBtn').classList.toggle('btn--primary', action !== 'rollback');
+      get('updateConfirmation').classList.toggle('system-settings__confirmation--danger', action === 'rollback');
       get('updateLogUnsaved').hidden = action !== 'install' || !this.review.dirty;
       get('updateConfirmation').hidden = false;
       get('updateConfirmBtn').focus();

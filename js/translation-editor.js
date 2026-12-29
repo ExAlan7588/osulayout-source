@@ -12,8 +12,9 @@
       this.entryDialog = this.get('translationEntryDialog');
     }
 
-    bind({ browser }) {
+    bind({ browser, languagePicker }) {
       this.browser = browser;
+      this.languagePicker = languagePicker;
       this.click('translationEditorStart', () => this.openProject());
       this.click('translationEditorProject', () => this.openProject());
       this.click('translationProjectResume', () => this.resume());
@@ -26,7 +27,6 @@
       for (const id of ['translationEditorImport', 'translationProjectImport']) this.get(id).onclick = () => this.get('translationProgressFile').click();
       this.get('translationProjectClose').onclick = () => this.projectDialog.close();
       this.get('translationEntryClose').onclick = () => this.entryDialog.close();
-      this.get('translationProjectCode').oninput = () => this.seedOption();
       this.get('translationEntryKeys').onchange = () => this.perform(() => this.selectEntry(this.get('translationEntryKeys').value));
       this.get('translationEntryText').oninput = () => this.perform(() => this.input());
       this.get('translationEntryUseReference').onclick = () => this.perform(() => this.useReference());
@@ -71,6 +71,7 @@
     }
 
     errorText(error) {
+      if (error.code === 'invalid_translation_progress' && error.field === 'target.osuProfileUrl') return this.t('osu-profile-invalid');
       if (error.code === 'invalid_translation_progress') return this.t('invalid-field', [error.field]);
       if (error.code === 'translation_storage_conflict') return this.t('storage-conflict');
       if (error.code === 'translation_incomplete') return this.t('incomplete', [error.remaining]);
@@ -132,12 +133,13 @@
 
     async create() {
       if (!this.get('translationProjectForm').reportValidity()) return;
+      const language = { ...this.languagePicker.value(), author: this.get('translationProjectAuthor').value.trim(),
+        osuProfileUrl: this.session.model.profileUrl(this.get('translationProjectOsuProfile').value) };
       const baseline = await this.replacementBaseline();
       if (this.session.project || baseline !== null) {
         const accepted = await this.actions.ask({ title: () => this.t('new-project'), message: () => this.t('create-confirm'), action: () => this.t('create'), danger: true });
         if (!accepted) return;
       }
-      const language = { code: this.get('translationProjectCode').value.trim(), name: this.get('translationProjectName').value.trim(), author: this.get('translationProjectAuthor').value.trim() };
       const seed = this.get('translationProjectSeed').checked ? this.l10n.catalogs[language.code] : {};
       this.environment.clearTimeout(this.timer);
       this.session.create({ language, seed });

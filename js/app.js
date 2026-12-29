@@ -2239,7 +2239,9 @@
   const translationEditor = new window.OsuTranslationEditor({ document, localization: l10n, session: translationSession,
     actions: dialogs, environment: window, download: ({ filename, text }) => download(filename, text, 'application/json') });
   translationEditor.bind({ browser: new window.OsuTranslationBrowser({ document, localization: l10n, session: translationSession,
-    edit: selection => translationEditor.openEntry(selection) }) });
+    edit: selection => translationEditor.openEntry(selection) }),
+    languagePicker: new window.OsuTranslationLanguagePicker({ document, localization: l10n, languages: window.OsuTranslationLanguages,
+      changed: () => translationEditor.seedOption() }) });
   new window.OsuTranslationTargets({ document, localization: l10n, viewport: window,
     active: () => translationEditor.active, edit: selection => translationEditor.openEntry(selection) });
   sessionStorage.removeItem('osu-description-editor:return-view');

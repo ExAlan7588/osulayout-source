@@ -5,7 +5,9 @@
   const VERSION = 1;
   const LANGUAGE_CODE = /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/;
   const PROJECT_FIELDS = Object.freeze(['format', 'version', 'target', 'source', 'translations', 'completed', 'selectedKey', 'createdAt', 'updatedAt']);
-  const TARGET_FIELDS = Object.freeze(['code', 'name', 'author']);
+  const TARGET_FIELDS = Object.freeze(['code', 'name', 'author', 'osuProfileUrl']);
+  const OSU_ORIGIN = 'https://osu.ppy.sh';
+  const PROFILE_PATH = new RegExp('^/users/([1-9][0-9]*)(?:/(?:osu|taiko|fruits|mania))?/?$');
   const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const tokens = value => (value.match(/[{][0-9]+[}]/g) ?? []).sort().join(',');
   const validText = (source, text) => typeof text === 'string' && Boolean(text.trim()) && tokens(source) === tokens(text);
@@ -31,7 +33,21 @@
     if (!object(value) || typeof value.code !== 'string' || !LANGUAGE_CODE.test(value.code) ||
         typeof value.name !== 'string' || !value.name.trim() || typeof value.author !== 'string') throw invalid('target');
     fields(value, TARGET_FIELDS, 'target');
-    return { code: value.code, name: value.name.trim(), author: value.author.trim() };
+    const metadata = { code: value.code, name: value.name.trim(), author: value.author.trim() };
+    return Object.hasOwn(value, 'osuProfileUrl') ? { ...metadata, osuProfileUrl: profileUrl(value.osuProfileUrl) } : metadata;
+  }
+
+  function profileUrl(value) {
+    if (typeof value !== 'string') throw invalid('target.osuProfileUrl');
+    const input = value.trim();
+    if (!input) return '';
+    if (!URL.canParse(input)) throw invalid('target.osuProfileUrl');
+    const url = new URL(input);
+    const match = PROFILE_PATH.exec(url.pathname);
+    if (url.origin !== OSU_ORIGIN || url.username || url.password || !match || !Number.isSafeInteger(Number(match[1]))) {
+      throw invalid('target.osuProfileUrl');
+    }
+    return OSU_ORIGIN + '/users/' + match[1];
   }
 
   function timestamp(value, field) {
@@ -118,7 +134,7 @@
     return Object.fromEntries(Object.keys(source).map(key => [key, project.translations[key]]));
   }
 
-  const api = Object.freeze({ FORMAT, VERSION, validate, create, edit, finish, adopt, status, summary, preview, catalog, validText, tokens });
+  const api = Object.freeze({ FORMAT, VERSION, validate, create, edit, finish, adopt, status, summary, preview, catalog, validText, tokens, profileUrl });
   if (typeof module !== 'undefined') module.exports = api;
   else global.OsuTranslationProject = api;
 })(globalThis);
