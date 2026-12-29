@@ -1,0 +1,11 @@
+# 合併進現有 osulayout.com 網站區塊，保留其 Cloudflare 來源驗證、TLS 及玩家 IP 設定。
+# /var/lib/osulayout/public 只放已發布版本的 js、css、beatmark.svg 與 guest-avatar.png。
+# 不可將專案或 /etc/osulayout 當作此處的 root。
+@versionedAssets path_regexp versionedAssets ^/assets/[a-f0-9]{40}/(?:js/[a-z-]+[.]js|css/[a-z-]+[.]css|beatmark[.]svg|guest-avatar[.]png)$
+handle @versionedAssets {
+    root * /var/lib/osulayout/public
+    header Cache-Control "public, max-age=31536000, immutable"
+    header X-Content-Type-Options nosniff
+    file_server
+}
+# 其餘路由使用既有的 handle / reverse_proxy，不可再把 assets 轉給不同版本 worker。

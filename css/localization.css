@@ -1,0 +1,35 @@
+.language-control { position: relative; margin-left: auto; flex: none; z-index: 20; }
+.language-control summary { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; list-style: none; }
+.language-control summary::-webkit-details-marker { display: none; }
+.language-control summary:hover, .language-control[open] summary { background: #ffffff14; }
+.language-control summary:focus-visible, .language-options button:focus-visible, .auth-login:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.language-flag { display: block; width: 25px; height: 17px; flex: none; border-radius: 3px; overflow: hidden; }
+.language-options { position: absolute; right: 0; top: calc(100% + 12px); width: 244px; padding: 8px; border: 1px solid var(--border-soft); border-radius: 12px; background: #171d25; box-shadow: 0 12px 32px #0006; }
+.language-options button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 0; border-radius: 7px; background: transparent; color: #eef1f5; font: 700 14px/1.4 var(--font-ui); text-align: left; cursor: pointer; }
+.language-options button:hover { background: #ffffff0d; }
+.language-options button[aria-pressed=true] { background: #66ccff1c; box-shadow: inset 3px 0 #66ccff; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.auth-login { display: grid; place-items: center; flex: none; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.auth-login:hover { box-shadow: 0 0 0 3px #66ccff60; }
+.auth-login:disabled { cursor: wait; opacity: .6; }
+.guest-avatar { display: block; width: 100%; height: 100%; border-radius: 50%; }
+#changelogBtn { margin-left: 0; }
+@media (max-width: 1100px) {
+  .topbar, .topbar__actions { gap: 13px; }
+  .app:not([data-view=home]) .changelog-label { display: none; }
+}
+@media (max-width: 760px) {
+  .app:not([data-view=home]) .language-control { position: absolute; top: 15px; left: 137px; margin: 0; }
+  .language-control summary { width: 34px; height: 34px; }
+  .language-options { right: auto; left: -60px; }
+  .auth-login { width: 34px; height: 34px; }
+}
+@media (max-width: 560px) {
+  .topbar, .topbar__actions { gap: 10px; }
+  .app:not([data-view=home]) .topbar__actions .btn:not(.btn--primary) { font-size: 12px; }
+}
+@media (max-width: 380px) {
+  .app:not([data-view=home]) .nav-current, .app[data-view=home] #helpBtn span { display: none; }
+  .app:not([data-view=home]) .language-control { left: 75px; }
+  .topbar, .topbar__actions { gap: 8px; }
+}

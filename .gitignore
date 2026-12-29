@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+gap-check-*/
+dist/
+Ciallo.ogg
+Meguru Ciallo.ogg

@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 ExAlan7588
+  SPDX-License-Identifier: AGPL-3.0-or-later
+  See LICENSE and THIRD_PARTY_NOTICES.md for the project and bundled assets.
+-->
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="" data-l10n-content="interface.an-osu-beatmap-description-bbcode-editor">
+  <title data-l10n="interface.beatmap-description-editor-osu-bbcode"></title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="beatmark.svg">
+  <link rel="stylesheet" href="css/nunito.css">
+  <link rel="stylesheet" href="css/osu-preview.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/studio.css">
+  <link rel="stylesheet" href="css/workspace.css">
+  <link rel="stylesheet" href="css/changelog.css">
+  <link rel="stylesheet" href="css/localization.css">
+</head>
+<body>
+  <!-- Inline SVGs include Feather and Lucide artwork. See licenses/Feather.txt and licenses/Lucide.txt. -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-centre" viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+    <symbol id="i-youtube" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="flag-tw" viewBox="0 0 30 20"><path fill="#fe3346" d="M0 0h30v20H0z"/><path fill="#183b9a" d="M0 0h15v10H0z"/><g fill="#fff"><path d="m7.5 1 .7 1.4L9.5 2l-.1 1.5 1.5.2-.9 1.2 1 1.1-1.5.3.2 1.5-1.4-.4-.8 1.3-.7-1.4L5.5 8l.1-1.5-1.5-.2.9-1.2-1-1.1 1.5-.3-.2-1.5 1.4.4z"/><circle cx="7.5" cy="5" r="2"/></g></symbol>
+    <symbol id="flag-gb" viewBox="0 0 30 20"><path fill="#183b74" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="5" d="m-1-1 32 22m0-22L-1 21"/><path stroke="#cf2542" stroke-width="2" d="m-1-1 32 22m0-22L-1 21"/><path stroke="#fff" stroke-width="7" d="M15 0v20M0 10h30"/><path stroke="#cf2542" stroke-width="4" d="M15 0v20M0 10h30"/></symbol>
+    <symbol id="i-notice" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8v.01"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 10 3 3 3-3"/><path d="M8 16h8"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24"><path d="M9 7H5a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v1a3 3 0 0 1-3 3"/><path d="M19 7h-4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v1a3 3 0 0 1-3 3"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13 5-2 14"/></symbol>
+    <symbol id="i-inline-code" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9-3 3 3 3"/><path d="m14 9 3 3-3 3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18"/><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c5 0 9 4 10 7a13.2 13.2 0 0 1-2.2 3.4"/><path d="M6.6 6.6A13.4 13.4 0 0 0 2 12c1 3 5 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-list-ordered" viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11"/><path d="M4 5.5 5.4 4.5v4.5"/><path d="M4 13c0-1 2-1.1 2-.2 0 .7-1 1.3-2 2.2h2"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></symbol>
+    <symbol id="i-template" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 10h18M10 10v11"/></symbol>
+    <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M8.6 13.4 7 21l5-2.5L17 21l-1.6-7.6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></symbol>
+    <symbol id="i-delete" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></symbol>
+    <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-mobile" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></symbol>
+    <symbol id="i-blocks" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm0 3h18"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.3 2.35Q12 12.3 12 13.5M12 17v.01"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6M12 7v5l3 2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 8V5h16v3M12 5v14m-4 0h8"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><path stroke-width="3.2" d="M9 5v.01M15 5v.01M9 12v.01M15 12v.01M9 19v.01M15 19v.01"/></symbol>
+    <pattern id="triangles-far" width="560" height="180" patternUnits="userSpaceOnUse" fill="#4a95bc">
+      <path opacity=".13" d="M4 0h98L53 85zM155 0h46l-23 40zM226 0h84l-42 73zM414 0h54l-27 47zM482 0h78l-39 68z"/>
+      <path opacity=".18" d="M61 0h64L93 55zM122 0h54l-27 47zM186 0h76l-38 66zM340 0h60l-30 52z"/>
+    </pattern>
+    <pattern id="triangles-near" width="480" height="180" patternUnits="userSpaceOnUse" fill="#58b8e8">
+      <path opacity=".26" d="M18 0h42L39 36zM107 0h98l-49 85zM202 0h42l-21 36zM289 0h92l-46 80zM376 0h46l-23 40z"/>
+      <path opacity=".16" d="M60 0h64L92 55zM250 0h36l-18 31zM432 0h80l-40 69zM-48 0h80L-8 69z"/>
+    </pattern>
+    <pattern id="triangles-drift" width="628" height="180" patternUnits="userSpaceOnUse" fill="#66ccff">
+      <path opacity=".22" d="M6 18h24L18 39zM94 42h18l-9 16zM274 22h38l-19 33zM410 49h14l-7 12zM545 32h26l-13 23z"/>
+      <path opacity=".13" d="M61 62h14l-7 12zM187 35h30l-15 26zM351 56h24l-12 21zM478 13h40l-20 35zM596 58h16l-8 14z"/>
+    </pattern>
+  </svg>
+
+  <div class="app" data-view="home">
+    <div class="masthead" aria-hidden="true">
+      <svg class="masthead__far"><rect width="100%" height="100%" fill="url(#triangles-far)"/></svg>
+      <svg class="masthead__near"><rect width="100%" height="100%" fill="url(#triangles-near)"/></svg>
+      <svg class="masthead__drift"><rect width="100%" height="100%" fill="url(#triangles-drift)"/></svg>
+    </div>
+    <header class="topbar">
+      <button class="brand" id="homeBtn" type="button" aria-label="" data-l10n-aria-label="interface.beatmap-description-editor-home" title="" data-l10n-title="interface.keep-the-current-draft-and-return">
+        <img src="beatmark.svg" alt="" draggable="false">
+      </button>
+      <nav class="topbar__actions" aria-label="" data-l10n-aria-label="interface.main-actions">
+        <span class="nav-current" aria-current="page" data-l10n="interface.editor"></span>
+        <button type="button" class="btn editing-only" id="templatesBtn" title="" data-l10n-title="interface.build-panels-quick-templates-and-layouts" data-l10n="interface.build-panel"></button>
+        <button type="button" class="btn" id="libraryBtn" title="" data-l10n-title="interface.drafts-personal-templates-and-version-history" data-l10n="interface.my-work"></button>
+        <button type="button" class="btn editing-only" id="materialsBtn" data-l10n="interface.materials"></button>
+        <button type="button" class="btn editing-only" id="importBtn" title="" data-l10n-title="interface.import-a-public-osu-description-or" data-l10n="interface.import-description"></button>
+        <details class="language-control" id="languagePicker">
+          <summary id="languageToggle" aria-label="" data-l10n-aria-label="language.label" title="" data-l10n-title="language.label">
+            <svg class="language-flag" aria-hidden="true"><use id="languageFlag" href="#flag-tw"/></svg>
+          </summary>
+          <div class="language-options" role="group" aria-label="" data-l10n-aria-label="language.label">
+            <button type="button" data-language="zh-Hant" lang="zh-Hant" aria-pressed="true"><svg class="language-flag" aria-hidden="true"><use href="#flag-tw"/></svg><span>繁體中文（台灣）</span></button>
+            <button type="button" data-language="en" lang="en" aria-pressed="false"><svg class="language-flag" aria-hidden="true"><use href="#flag-gb"/></svg><span>English</span></button>
+          </div>
+        </details>
+        <button type="button" class="btn" id="changelogBtn" aria-haspopup="dialog" aria-controls="changelogDialog" aria-label="更新紀錄" title="更新紀錄"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span class="changelog-label" data-changelog-text="title">更新紀錄</span><span class="changelog-version" aria-hidden="true"></span></button>
+        <button type="button" class="btn" id="helpBtn" aria-label="" data-l10n-aria-label="interface.help-and-syntax-reference" title="" data-l10n-title="interface.help-and-syntax-reference"><svg class="icon"><use href="#i-help"/></svg><span data-l10n="interface.help"></span></button>
+        <button type="button" class="btn btn--primary editing-only" id="copyBtn" title="" data-l10n-title="interface.copy-all-bbcode"><svg class="icon"><use href="#i-copy"/></svg><span class="btn__label" data-l10n="interface.copy-bbcode"></span></button>
+        <span id="authControls" class="auth-controls" hidden>
+          <span id="authStatus"></span>
+          <button type="button" class="auth-login" id="loginBtn" disabled aria-label="" data-l10n-aria-label="access-ui.checking-login" title="" data-l10n-title="access-ui.checking-login">
+            <img class="guest-avatar" src="guest-avatar.png" alt="" draggable="false">
+            <span class="visually-hidden" id="loginLabel" data-l10n="access-ui.checking-login"></span>
+          </button>
+          <button type="button" class="btn" id="logoutBtn" hidden data-l10n="interface.log-out"></button>
+        </span>
+      </nav>
+      <input type="file" id="importInput" accept=".txt,text/plain" hidden>
+    </header>
+    <p id="languageStatus" class="auth-message" role="alert" hidden></p>
+    <p id="authMessage" class="auth-message" role="status" aria-live="polite" hidden></p>
+    <main id="emptyState" class="start" aria-labelledby="optionsTitle" hidden>
+      <form id="startForm" aria-labelledby="startTitle" hidden>
+        <svg class="start-trail" viewBox="0 0 260 116" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="M8 87 69 59" stroke-width="4" stroke-dasharray="0 13" stroke-linecap="round"/>
+          <path d="M94 49 C143 18 166 93 218 55 S260 4 294 3" stroke-width="44" stroke-linecap="round"/>
+          <path d="M94 49 C143 18 166 93 218 55 S260 4 294 3" stroke-width="40" stroke-linecap="round" class="trail-track"/>
+          <circle cx="94" cy="49" r="35" stroke-width="1.5"/><circle cx="94" cy="49" r="18" stroke-width="2"/>
+          <circle cx="94" cy="49" r="12" stroke-width="6" opacity=".4"/>
+        </svg>
+        <h1 id="startTitle" data-l10n="interface.beatmap-description-editor"></h1>
+        <p id="startHint" data-l10n="interface.paste-your-osu-beatmap-url-to"></p>
+        <div class="start-search">
+          <label class="start-input">
+            <svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>
+            <input id="startUrl" aria-label="" data-l10n-aria-label="interface.beatmap-url-or-id" placeholder="" data-l10n-placeholder="interface.paste-a-beatmap-url-or-enter" autocomplete="off" spellcheck="false" aria-describedby="startHint startError">
+          </label>
+          <button type="submit" class="btn btn--primary" id="startLookup"><span data-l10n="interface.read-beatmap"></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+        <p id="startError" role="alert" hidden></p>
+      </form>
+      <section class="start-options" aria-labelledby="optionsTitle">
+        <h2 id="optionsTitle" data-l10n="access-ui.start-editing"></h2>
+        <button type="button" id="startBlank">
+          <svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>
+          <strong data-l10n="interface.start-from-scratch"></strong><span data-l10n="interface.add-your-own-text-images-and"></span>
+        </button>
+        <button type="button" id="startTemplate">
+          <svg class="icon" aria-hidden="true"><use href="#i-template"/></svg>
+          <strong data-l10n="interface.use-a-layout-template"></strong><span data-l10n="interface.choose-a-layout-and-fill-in"></span>
+        </button>
+        <button type="button" id="readOriginal" disabled>
+          <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>
+          <strong data-l10n="interface.import-an-existing-description"></strong><span id="readOriginalHint" data-l10n="access-ui.log-in-with-osu-to-import"></span>
+        </button>
+      </section>
+      <footer class="start-footer"><span data-l10n="interface.unofficial-tool-drafts-are-stored-in"></span>　<a id="sourceLink" href="README.md" data-l10n="interface.source-code"></a>　<a id="privacyLink" href="/privacy" hidden data-l10n="interface.privacy-and-usage-limits"></a></footer>
+    </main>
+
+    <main class="workspace" id="workspace" hidden>
+      <section class="pane pane--editor" id="editorPane" aria-label="" data-l10n-aria-label="interface.bbcode-editor">
+        <header class="pane__head">
+          <div class="edit-modes" role="group" aria-label="" data-l10n-aria-label="interface.editing-mode">
+            <button type="button" id="blocksBtn" aria-pressed="true"><svg class="icon"><use href="#i-blocks"/></svg><span data-l10n="interface.block-editor"></span></button>
+            <button type="button" id="sourceBtn" aria-pressed="false"><svg class="icon"><use href="#i-code"/></svg>BBCode</button>
+          </div>
+          <span class="pane__meta"><span id="charCount">0</span> <span data-l10n="interface.characters"></span></span>
+          <button type="button" class="btn btn--small btn--ghost pane__action" id="showPreview" hidden data-l10n="interface.show-preview"></button>
+        </header>
+        <div id="blockPane" hidden>
+          <div class="block-tools" role="group" aria-label="" data-l10n-aria-label="interface.add-block">
+            <button type="button" class="btn" id="blockAdd"><svg class="icon"><use href="#i-text"/></svg><span data-l10n="interface.text"></span></button>
+            <button type="button" class="btn" id="blockAddImage"><svg class="icon"><use href="#i-image"/></svg><span data-l10n="interface.image"></span></button>
+            <button type="button" class="btn" id="blockAddCollage"><svg class="icon"><use href="#i-blocks"/></svg><span data-l10n="interface.cover-collage"></span></button>
+            <button type="button" class="btn" id="blockAddLink"><svg class="icon"><use href="#i-link"/></svg><span data-l10n="interface.link"></span></button>
+            <button type="button" class="btn" id="blockAddNotice" title="" data-l10n-title="interface.add-a-frame-then-drag-blocks"><svg class="icon"><use href="#i-notice"/></svg>Notice</button>
+            <label class="btn more-blocks"><svg class="icon"><use href="#i-add"/></svg><span data-l10n="interface.more-blocks"></span><select id="blockType" aria-label="" data-l10n-aria-label="interface.more-blocks"></select></label>
+          </div>
+          <div class="block-body" id="blockBody">
+            <div class="section-head"><h3><span data-l10n="interface.content-blocks"></span> <span id="blockCount"></span></h3><button class="gen__link" id="undoBlock" hidden data-l10n="interface.undo-deletion"></button><span data-l10n="interface.drag-to-reorder"></span></div>
+            <div id="blockEmpty" hidden><p data-l10n="interface.add-text-or-images-or-build"></p><button class="btn btn--tinted" id="newPanel" data-l10n="interface.build-panel"></button><button class="btn" id="backStart" data-l10n="interface.back-to-start"></button></div>
+            <div id="blockList" role="group" aria-label="" data-l10n-aria-label="interface.drag-to-reorder-blocks-or-use"></div>
+            <div id="blockParent" hidden>
+              <span data-l10n="interface.inside-a-notice-frame"></span><button class="gen__link" type="button" id="leaveNotice" data-l10n="interface.move-out-of-notice"></button>
+            </div>
+            <div id="noticeFields" class="studio-stack" hidden>
+              <div class="section-head"><h3 data-l10n="interface.notice-frame"></h3><button type="button" class="gen__link" id="unwrapNotice" data-l10n="interface.remove-frame-only"></button></div>
+              <span class="gen__help" data-l10n="interface.drag-blocks-from-above-into-this"></span>
+              <div class="notice-insert">
+                <select id="noticeChild" class="gen__input" aria-label="" data-l10n-aria-label="interface.add-an-existing-block"></select>
+                <button type="button" class="btn btn--tinted" id="noticeText" data-l10n="interface.add-text"></button>
+              </div>
+            </div>
+            <div id="panelFields" class="studio-stack" hidden>
+              <div class="section-head panel-heading">
+                <h3 data-l10n="interface.beatmap-panel"></h3>
+                <button type="button" class="gen__link" id="ungroupPanel" title="" data-l10n-title="interface.split-into-regular-blocks-in-the" data-l10n="interface.ungroup"></button>
+                <button type="button" class="btn btn--tinted" id="editPanel"><svg class="icon"><use href="#i-edit"/></svg><span data-l10n="interface.edit-beatmap-links-and-credits"></span></button>
+              </div>
+              <div class="panel-settings">
+                <label class="gen__field"><span data-l10n="interface.layout-style"></span><select id="inlineLayout" class="gen__input"></select></label>
+                <label class="gen__link-option"><input type="checkbox" id="inlineNotice" checked><span data-l10n="interface.show-notice-frame"></span></label>
+              </div>
+              <div class="panel-color-tools" id="inlineDecorations-tools"></div>
+              <div class="panel-order-tools"><span data-l10n="interface.drag-the-handles-on-the-left"></span><button class="gen__link" type="button" id="resetPanelOrder" data-l10n="interface.reset-order"></button></div>
+              <div class="panel-decorations" id="inlineDecorations" role="group" aria-label="" data-l10n-aria-label="interface.beatmap-panel-content-order">
+              <div class="gen__field" data-part="title">
+                <div class="gen__credit-head">
+                  <label for="inlineTitle" data-l10n="interface.beatmap-title"></label>
+                  <label class="gen__link-option"><input type="checkbox" id="inlineTitleCenter" aria-label="" data-l10n-aria-label="interface.center-beatmap-title"><span data-l10n="interface.center"></span></label>
+                </div>
+                <div class="color-line" id="inlineDecorations-title">
+                  <input id="inlineTitle" class="gen__input" placeholder="" data-l10n-placeholder="interface.enter-a-title-optional">
+                </div>
+              </div>
+              <div class="gen__field" data-part="message">
+                <div class="gen__credit-head">
+                  <label for="inlineMessage" data-l10n="panel-editor.introduction-or-mapper-s-message"></label>
+                  <label class="gen__link-option"><input type="checkbox" id="inlineMessageCenter" aria-label="" data-l10n-aria-label="interface.center-introduction-or-mapper-s-message"><span data-l10n="interface.center"></span></label>
+                </div>
+                <textarea id="inlineMessage" class="gen__textarea" rows="3" placeholder="" data-l10n-placeholder="interface.write-a-message-to-your-players"></textarea>
+              </div>
+              <div id="panelBadges" data-part="difficulty"></div>
+              <div class="panel-extra" data-part="links"><strong data-l10n="interface.related-links"></strong><span></span></div>
+              <div class="panel-extra" data-part="mods"><strong data-l10n="interface.mods-list"></strong><span></span></div>
+              </div>
+            </div>
+            <div id="rawHelp" hidden>
+              <div class="section-head"><h3 data-l10n="interface.quick-edits"></h3><button class="gen__link" id="toggleRaw" aria-controls="blockFields" data-l10n="blocks.edit-block-source"></button></div>
+              <div id="rawItems" aria-label="" data-l10n-aria-label="interface.choose-text-a-link-or-an"></div>
+            </div>
+          <div id="blockFields" class="studio-stack" hidden>
+            <div id="blockResources" class="studio-stack" hidden>
+              <label class="gen__field"><span data-l10n="interface.music-video-url"></span><input class="gen__input" name="mv" placeholder="https://…"></label>
+              <label class="gen__field"><span data-l10n="interface.hitsounds-url"></span><input class="gen__input" name="hitsounds" placeholder="https://…"></label>
+              <label class="gen__field"><span data-l10n="interface.background-url"></span><input class="gen__input" name="bg" placeholder="https://…"></label>
+            </div>
+            <label class="gen__field"><span data-l10n="interface.link-text"></span><input class="gen__input" name="title" id="blockTitle" placeholder="" data-l10n-placeholder="interface.for-example-music-video"></label>
+            <label class="gen__field"><span data-l10n="interface.divider-or-border"></span><select class="gen__input" id="blockDivider"></select></label>
+            <label class="gen__field"><span id="blockLabel"></span><textarea class="gen__textarea" id="blockValue" name="value" rows="3"></textarea></label>
+            <button type="button" class="gen__link" id="blockDividerAfter" data-l10n="interface.insert-a-divider-below"></button>
+            <button type="button" class="gen__link" id="blockPickImage"></button>
+            <button type="button" class="gen__link" id="blockReplaceCollage" data-l10n="interface.use-a-cover-collage-instead"></button>
+            <label class="gen__field"><span data-l10n="interface.url-to-open-when-the-image"></span><input class="gen__input" id="blockImageHref" name="href" placeholder="https://…"></label>
+            <div id="blockImageRegions" class="studio-stack" aria-label="" data-l10n-aria-label="interface.profile-links-for-cover-regions" hidden></div>
+            <button type="button" class="gen__link" id="blockPlayers" data-players="blockValue" data-l10n="interface.choose-from-saved-players"></button>
+            <div id="badgeSlot" hidden></div>
+            <div class="studio-stack" id="blockBadges" hidden>
+              <div class="section-head">
+                <h3 data-l10n="interface.difficulty-badges"></h3>
+                <div class="option-row">
+                  <label><input type="checkbox" id="blockIcons"><span data-l10n="interface.show-badges"></span></label>
+                  <select class="gen__input" id="blockMode" aria-label="" data-l10n-aria-label="interface.game-mode-for-difficulty-badges">
+                    <option value="mania">osu!mania</option><option value="osu">osu!standard</option>
+                    <option value="taiko">osu!taiko</option><option value="fruits">osu!catch</option>
+                  </select>
+                </div>
+              </div>
+              <div class="badge-guide">
+                <div id="badgeScale" class="badge-scale">
+                  <span class="badge-scale__grey"><b>0★</b> <span data-l10n="interface.gray"></span></span>
+                  <span class="badge-scale__colour"><b data-l10n="interface.above-0-and-below-9"></b> <span data-l10n="interface.colored"></span></span>
+                  <span class="badge-scale__black"><b data-l10n="interface.9-and-above"></b> <span data-l10n="interface.black"></span></span>
+                  <span data-l10n="interface.clear-the-star-rating-to-restore"></span>
+                </div>
+                <button type="button" class="gen__link" data-sources="badges" aria-haspopup="dialog" data-l10n="interface.badge-guide-and-sources"></button>
+              </div>
+              <div id="blockBadgeList" role="group" aria-label="" data-l10n-aria-label="interface.difficulty-list"></div>
+              <div class="badge-actions">
+                <button type="button" class="btn btn--tinted" id="blockBadgeAdd" data-l10n="interface.add-difficulty"></button>
+                <button type="button" class="gen__link" id="blockBadgeBatch" aria-expanded="false" aria-controls="blockBadgePaste" data-l10n="interface.add-multiple"></button>
+              </div>
+              <div id="blockBadgePaste" class="studio-stack" hidden>
+                <textarea id="blockBadgeNames" class="gen__textarea" rows="3" aria-label="" data-l10n-aria-label="interface.add-multiple-difficulties-one-name-per" placeholder="" data-l10n-placeholder="interface.one-difficulty-name-per-line" spellcheck="false"></textarea>
+                <button type="button" class="btn btn--ghost" id="blockBadgeAppend" data-l10n="app.add-to-queue"></button>
+              </div>
+            </div>
+            <div class="option-row">
+              <label><input type="checkbox" name="center"><span data-l10n="interface.center"></span></label>
+              <label><input type="checkbox" name="bold" id="blockBold"><span data-l10n="interface.bold"></span></label>
+              <label><input type="checkbox" name="links" id="blockLinks"><span data-l10n="interface.link-to-profiles"></span></label>
+              <div id="blockStyle" class="option-row">
+              <label><span data-l10n="interface.font-size"></span><select class="gen__input" name="size"><option value="" data-l10n="interface.original"></option><option value="50">50%</option><option value="85">85%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option></select></label>
+              <label id="blockSolid"><span data-l10n="interface.color"></span><input type="color" name="color" id="blockColor"></label>
+              <div id="blockColors" hidden></div>
+              <div class="role-colors" id="blockPresets"></div>
+              <button class="gen__link" id="clearBlockColor" data-l10n="interface.clear-color"></button>
+              </div>
+            </div>
+          </div>
+            <p id="blockHint" role="alert" hidden></p>
+          </div>
+        </div>
+
+        <div class="toolbar" id="toolbar" role="toolbar" aria-label="" data-l10n-aria-label="interface.bbcode-toolbar">
+          <div class="toolbar__group">
+            <button type="button" class="tool" data-action="bold" title="" data-l10n-title="interface.bold-b-ctrl-b" aria-label="" data-l10n-aria-label="interface.bold"><span class="glyph">B</span></button>
+            <button type="button" class="tool" data-action="italic" title="" data-l10n-title="interface.italic-i-ctrl-i" aria-label="" data-l10n-aria-label="interface.italic"><span class="glyph glyph--i">I</span></button>
+            <button type="button" class="tool" data-action="underline" title="" data-l10n-title="interface.underline-u-ctrl-u" aria-label="" data-l10n-aria-label="interface.underline"><span class="glyph glyph--u">U</span></button>
+            <button type="button" class="tool" data-action="strike" title="" data-l10n-title="interface.strikethrough-s" aria-label="" data-l10n-aria-label="interface.strikethrough"><span class="glyph glyph--s">S</span></button>
+          </div>
+          <span class="toolbar__sep" aria-hidden="true"></span>
+          <div class="toolbar__group">
+            <label class="tool tool--color" title="" data-l10n-title="interface.text-color-color">
+              <span class="glyph glyph--color" aria-hidden="true">A</span>
+              <input type="color" id="colorInput" value="#ff66aa" aria-label="" data-l10n-aria-label="interface.text-color">
+            </label>
+            <label class="font-size-tool" title="" data-l10n-title="interface.set-the-selected-text-s-font">
+              <select id="sizeSelect" aria-label="" data-l10n-aria-label="interface.font-size">
+                <option value="" selected disabled hidden data-l10n="interface.font-size"></option>
+                <option value="50" data-l10n="interface.tiny-50"></option>
+                <option value="85" data-l10n="interface.small-85"></option>
+                <option value="100" data-l10n="interface.normal-100"></option>
+                <option value="150" data-l10n="interface.large-150"></option>
+                <option value="200" data-l10n="interface.extra-large-200"></option>
+              </select>
+            </label>
+          </div>
+          <span class="toolbar__sep" aria-hidden="true"></span>
+          <div class="toolbar__group">
+            <button type="button" class="tool" data-action="heading" title="" data-l10n-title="interface.heading-heading" aria-label="" data-l10n-aria-label="interface.heading"><span class="glyph">H</span></button>
+            <button type="button" class="tool" data-action="centre" title="" data-l10n-title="interface.center-centre" aria-label="" data-l10n-aria-label="interface.center"><svg class="icon"><use href="#i-centre"/></svg></button>
+            <button type="button" class="tool" data-action="link" title="" data-l10n-title="interface.link-url-ctrl-k" aria-label="" data-l10n-aria-label="interface.link"><svg class="icon"><use href="#i-link"/></svg></button>
+            <button type="button" class="tool" data-action="image" title="" data-l10n-title="interface.insert-image-img-enter-an-image" aria-label="" data-l10n-aria-label="blocks.insert-image"><svg class="icon"><use href="#i-image"/></svg></button>
+            <button type="button" class="tool" data-action="youtube" title="YouTube [youtube]" aria-label="YouTube"><svg class="icon"><use href="#i-youtube"/></svg></button>
+            <button type="button" class="tool" data-action="profile" title="" data-l10n-title="interface.osu-profile-link" aria-label="" data-l10n-aria-label="interface.osu-profile-link"><svg class="icon"><use href="#i-user"/></svg></button>
+          </div>
+          <span class="toolbar__sep" aria-hidden="true"></span>
+          <div class="toolbar__group">
+            <button type="button" class="tool" data-action="notice" title="" data-l10n-title="interface.notice-notice" aria-label="" data-l10n-aria-label="interface.notice"><svg class="icon"><use href="#i-notice"/></svg></button>
+            <button type="button" class="tool" data-action="box" title="" data-l10n-title="interface.collapsible-block-box-title" aria-label="" data-l10n-aria-label="interface.collapsible-block"><svg class="icon"><use href="#i-box"/></svg></button>
+            <button type="button" class="tool" data-action="quote" title="" data-l10n-title="interface.quote-quote" aria-label="" data-l10n-aria-label="interface.quote"><svg class="icon"><use href="#i-quote"/></svg></button>
+            <button type="button" class="tool" data-action="code" title="" data-l10n-title="interface.code-block-code" aria-label="" data-l10n-aria-label="interface.code-block"><svg class="icon"><use href="#i-code"/></svg></button>
+            <button type="button" class="tool" data-action="inline-code" title="" data-l10n-title="interface.inline-code-c" aria-label="" data-l10n-aria-label="interface.inline-code"><svg class="icon"><use href="#i-inline-code"/></svg></button>
+            <button type="button" class="tool" data-action="spoiler" title="" data-l10n-title="interface.spoiler-spoiler" aria-label="" data-l10n-aria-label="interface.spoiler"><svg class="icon"><use href="#i-eye-off"/></svg></button>
+            <span class="toolbar__sep" aria-hidden="true"></span>
+            <button type="button" class="tool" data-action="list" title="" data-l10n-title="interface.bulleted-list-list" aria-label="" data-l10n-aria-label="interface.bulleted-list"><svg class="icon"><use href="#i-list"/></svg></button>
+            <button type="button" class="tool" data-action="olist" title="" data-l10n-title="interface.numbered-list-list-1" aria-label="" data-l10n-aria-label="interface.numbered-list"><svg class="icon"><use href="#i-list-ordered"/></svg></button>
+            <button type="button" class="tool" data-action="imagemap" title="" data-l10n-title="interface.image-map-imagemap" aria-label="" data-l10n-aria-label="interface.image-map"><svg class="icon"><use href="#i-map"/></svg></button>
+          </div>
+        </div>
+
+        <div class="editor-wrap">
+          <textarea id="source" class="source" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="" data-l10n-placeholder="interface.write-your-introduction-or-use-the" aria-label="" data-l10n-aria-label="interface.bbcode-source"></textarea>
+        </div>
+
+        <footer class="statusbar">
+          <span class="statusbar__lint statusbar__lint--ok" id="lintStatus" role="status" data-l10n="app.valid-syntax"></span>
+          <button class="gen__link" id="draftName" title="" data-l10n-title="interface.open-drafts-personal-templates-and-version"></button>
+          <button class="gen__link" id="checkBtn" data-l10n="interface.pre-publication-check"></button>
+        </footer>
+      </section>
+
+      <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" aria-label="" data-l10n-aria-label="interface.adjust-editor-and-preview-widths" aria-valuemin="28" aria-valuemax="72" aria-valuenow="50" tabindex="0" title="" data-l10n-title="interface.drag-to-resize-double-click-to"></div>
+
+      <section class="pane pane--preview" id="previewPane" aria-label="" data-l10n-aria-label="interface.live-preview">
+        <header class="pane__head">
+          <div class="pane__heading">
+            <span class="live-dot" aria-hidden="true"></span>
+            <div>
+              <h2 class="pane__title" data-l10n="interface.live-preview"></h2>
+              <p class="pane__subtitle" data-l10n="interface.click-to-locate-right-click-to"></p>
+            </div>
+          </div>
+          <div class="preview-modes" role="group" aria-label="" data-l10n-aria-label="interface.preview-mode">
+            <button type="button" class="preview-mode is-active" data-preview-mode="full" aria-pressed="true" title="" data-l10n-title="interface.full-description-panel-original-style">
+              <svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg><span data-l10n="interface.full"></span>
+            </button>
+            <button type="button" class="preview-mode" data-preview-mode="web" aria-pressed="false" title="" data-l10n-title="interface.web-preview-complete-osu-beatmap-information">
+              <svg class="icon" aria-hidden="true"><use href="#i-desktop"/></svg><span data-l10n="interface.web"></span>
+            </button>
+            <button type="button" class="preview-mode" data-preview-mode="mobile" aria-pressed="false" title="" data-l10n-title="interface.mobile-preview-390px-wide">
+              <svg class="icon" aria-hidden="true"><use href="#i-mobile"/></svg><span data-l10n="interface.mobile"></span>
+            </button>
+          </div>
+          <button type="button" class="btn btn--small btn--ghost pane__action" id="hidePreview" title="" data-l10n-title="interface.collapse-preview-reopen-with-show-preview" data-l10n="interface.collapse"></button>
+        </header>
+        <div id="previewEmpty" hidden><svg class="icon"><use href="#i-doc"/></svg><strong data-l10n="interface.live-preview"></strong><span data-l10n="interface.your-beatmap-description-will-appear-here"></span></div>
+        <div class="preview-scroll" id="previewScroll" data-preview-mode="full">
+          <div class="preview-device">
+            <div class="preview-device__chrome" aria-hidden="true"><span></span></div>
+            <div class="site-info">
+              <div class="site-info__column">
+                <div class="site-info__box">
+                  <div class="site-info__row">
+                    <h3 class="site-info__header" id="previewTitle">Full Description</h3>
+                    <div class="bbcode bbcode--normal-line-height" id="preview" title="" data-l10n-title="interface.click-text-links-or-images-to"></div>
+                    <button type="button" class="btn-close" id="closePreview" title="" data-l10n-title="interface.collapse-preview-reopen-with-show-preview">Close</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="changelogDialog" aria-labelledby="changelogTitle" aria-describedby="changelogIntro">
+    <div class="dialog__panel">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="changelogTitle" data-changelog-text="title">更新紀錄</h2>
+        <button type="button" class="dialog__close" aria-label="關閉更新紀錄" autofocus><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="dialog__body changelog-body">
+        <p id="changelogIntro" data-changelog-text="intro">在這裡查看各版本的新功能、調整與修正。</p>
+        <!-- Add new releases above the previous entries. Keep historical version numbers unchanged. -->
+        <article class="release-entry" aria-labelledby="release-1-0">
+          <header class="release-heading">
+            <h3 class="release-version" id="release-1-0" data-changelog-current>v1.0</h3>
+            <span class="release-current" data-changelog-text="current">目前版本</span>
+          </header>
+          <h4 class="release-title" data-changelog-text="initial">首次發布</h4>
+          <ul class="release-changes">
+            <li><strong data-changelog-text="editingTitle">編輯與即時預覽</strong><span data-changelog-text="editing">使用區塊或 BBCode 編輯譜面說明，並切換完整、網頁與手機預覽。</span></li>
+            <li><strong data-changelog-text="materialsTitle">排版範本與素材</strong><span data-changelog-text="materials">套用排版範本，加入圖片、難度徽章與玩家署名，也能製作多圖封面。</span></li>
+            <li><strong data-changelog-text="draftsTitle">草稿與歷史版本</strong><span data-changelog-text="drafts">在目前瀏覽器儲存草稿與個人範本，查看歷史版本，並保留分頁衝突時的雙方內容。</span></li>
+            <li><strong data-changelog-text="exportTitle">匯入與發布前檢查</strong><span data-changelog-text="export">匯入既有說明或 .txt 檔案，檢查語法與圖片，再複製 BBCode 或匯出個人範本。</span></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="descriptionDialog" aria-labelledby="descriptionTitle">
+    <div class="dialog__panel">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="descriptionTitle"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><span data-l10n="interface.import-beatmap-description"></span></h2>
+        <button type="button" class="dialog__close" aria-label="" data-l10n-aria-label="interface.close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="dialog__body">
+        <form id="descriptionForm">
+          <label class="description-label" for="descriptionUrl" data-l10n="interface.osu-beatmap-url-or-id"></label>
+          <div class="description-search">
+            <input id="descriptionUrl" class="gen__input" placeholder="https://osu.ppy.sh/beatmapsets/…" autocomplete="off" spellcheck="false" aria-describedby="descriptionHint" autofocus>
+            <button type="submit" class="btn btn--primary" data-l10n="interface.preview-description"></button>
+          </div>
+          <p class="gen__help" id="descriptionHint" data-l10n="interface.reconstruct-a-public-beatmap-s-layout"></p>
+          <p class="gen__help" id="descriptionStatus" role="status" hidden></p>
+        </form>
+        <section id="descriptionResult" hidden aria-labelledby="descriptionName">
+          <div class="description-meta">
+            <h3 id="descriptionName"></h3>
+            <a id="descriptionOriginal" target="_blank" rel="noopener noreferrer" data-l10n="interface.original-beatmap"></a>
+            <span id="descriptionMapper"></span>
+          </div>
+          <div class="description-paper"><div id="descriptionPreview" class="bbcode bbcode--normal-line-height"></div></div>
+        </section>
+      </div>
+      <footer class="dialog__actions">
+        <button type="button" class="gen__link" id="descriptionFile"><svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg><span data-l10n="interface.import-txt-file"></span></button>
+        <button type="button" class="btn btn--ghost" id="descriptionCancel" data-l10n="interface.cancel"></button>
+        <button type="button" class="btn btn--primary" id="descriptionApply" hidden data-l10n="interface.open-as-new-draft"></button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="dialog dialog--narrow" id="previewEdit" aria-labelledby="editTitle">
+    <form class="dialog__panel">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="editTitle"></h2>
+        <button type="button" class="dialog__close" aria-label="" data-l10n-aria-label="interface.close">×</button>
+      </header>
+      <div class="dialog__body studio-stack">
+        <label class="gen__field"><span class="gen__label" id="editLabelTitle"></span>
+          <input class="gen__input" id="editLabel" autocomplete="off" required autofocus>
+        </label>
+        <div class="gen__field">
+          <div class="studio-heading"><label class="gen__label" for="editHref" data-l10n="interface.url-to-open-when-clicked-optional"></label>
+            <button type="button" class="gen__link" id="editUnlink" data-l10n="interface.remove-link"></button>
+          </div>
+          <input class="gen__input" id="editHref" placeholder="https://osu.ppy.sh/users/…" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="gen__field" id="editStyle">
+          <label class="gen__label" for="editHex" data-l10n="interface.text-color"></label>
+          <div class="option-row">
+            <input type="color" id="editColor" aria-label="" data-l10n-aria-label="interface.custom-text-color">
+            <input class="gen__input" id="editHex" placeholder="" data-l10n-placeholder="interface.default" spellcheck="false" autocomplete="off">
+            <div class="role-colors" id="editPresets"></div>
+            <button type="button" class="gen__link" id="editClearColor" data-l10n="interface.clear-color"></button>
+          </div>
+        </div>
+        <div class="gen__help gen__help--error" id="editError" role="alert" hidden></div>
+      </div>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--ghost" id="editCancel" data-l10n="interface.cancel"></button>
+        <button type="submit" class="btn btn--primary" data-l10n="interface.apply-changes"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog dialog--wide" id="templatesDialog" aria-labelledby="templatesTitle">
+    <div class="dialog__panel">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="templatesTitle" data-l10n="app.templates-and-panel-builder"></h2>
+        <button type="button" class="btn btn--small btn--ghost" id="managePlayers" data-players=""><svg class="icon"><use href="#i-user"/></svg><span data-l10n="interface.saved-players"></span></button>
+        <button type="button" class="dialog__close" id="templatesClose" aria-label="" data-l10n-aria-label="interface.close-templates"><svg class="icon"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="dialog__tabs" role="tablist" aria-label="" data-l10n-aria-label="interface.template-mode">
+        <button type="button" class="dialog__tab is-active" role="tab" id="tabGenerator" aria-selected="true" aria-controls="panelGenerator" data-tab="generator" data-l10n="interface.panel-builder"></button>
+        <button type="button" class="dialog__tab" role="tab" id="tabQuick" aria-selected="false" aria-controls="panelQuick" data-tab="quick"><span data-l10n="interface.quick-templates"></span><span class="tpl-count" id="quickCount" hidden></span></button>
+        <button type="button" class="dialog__tab" role="tab" id="tabMaterials" aria-selected="false" aria-controls="panelMaterials" data-tab="materials" data-l10n="interface.materials"></button>
+      </div>
+      <div class="dialog__body dialog__body--templates">
+        <section class="tpl-panel" id="panelGenerator" role="tabpanel" aria-labelledby="tabGenerator">
+          <div class="gen" id="generatorForm">
+            <div class="gen__fields">
+              <div class="panel-pages" role="group" aria-label="" data-l10n-aria-label="interface.panel-content">
+                <button aria-controls="mapFields" aria-pressed="true"><svg class="icon"><use href="#i-map"/></svg><span data-l10n="interface.beatmap-and-difficulties"></span></button>
+                <button aria-controls="layoutFields" aria-pressed="false"><svg class="icon"><use href="#i-grid"/></svg><span data-l10n="interface.layout-and-introduction"></span></button>
+                <button aria-controls="creditFields" aria-pressed="false"><svg class="icon"><use href="#i-user"/></svg><span data-l10n="interface.links-and-thanks"></span></button>
+              </div>
+              <span class="gen__help gen__fetch" id="genFetchStatus" role="status" aria-live="polite" hidden></span>
+              <div id="mapFields" class="panel-page">
+              <div class="gen__field gen__field--full">
+                <div class="gen__credit-head">
+                  <label class="gen__label" for="genBeatmapId"><span data-l10n="interface.beatmap-url-or-id"></span><span class="gen__opt" data-l10n="interface.optional"></span></label>
+                  <button type="button" class="gen__link" id="genDescription" data-l10n="interface.preview-original-description"></button>
+                </div>
+                <div class="gen__id-row">
+                  <input type="text" class="gen__input" id="genBeatmapId" placeholder="" data-l10n-placeholder="interface.paste-a-beatmap-url-or-enter" aria-describedby="genBeatmapHelp" autocomplete="off" spellcheck="false">
+                  <button type="button" class="btn btn--primary gen__auto-btn" id="genAutoBtn" title="" data-l10n-title="interface.read-difficulty-names-and-star-ratings">
+                    <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg><span id="genAutoBtnLabel" data-l10n="app.read-difficulties"></span>
+                  </button>
+                </div>
+                <span class="gen__help" id="genBeatmapHelp" data-l10n="interface.paste-a-url-to-load-its"></span>
+                <details class="gen__help metadata-help"><summary data-l10n="interface.import-mapper-data-from-a-file"></summary><span data-l10n="interface.on-an-osu-beatmap-page-press"></span><button type="button" class="gen__link" id="readMetadata" data-l10n="interface.choose-file"></button></details>
+                <input type="file" id="metadataFile" accept=".html,.htm,.json" hidden>
+              </div>
+              <div class="gen__field gen__field--full">
+                <div class="gen__credit-head">
+                  <label for="panelCover" data-l10n="interface.custom-cover-url"></label>
+                  <button type="button" class="gen__link" id="panelCollage" data-l10n="interface.create-cover-collage"></button>
+                </div>
+                <input type="url" class="gen__input" id="panelCover" placeholder="" data-l10n-placeholder="interface.leave-blank-to-use-the-beatmap" spellcheck="false">
+              </div>
+              <div class="gen__grid">
+                <label class="gen__field">
+                  <span class="gen__label" data-l10n="interface.game-mode"></span>
+                  <select class="gen__input" id="genMode">
+                    <option value="all" data-l10n="interface.automatic-all-modes"></option>
+                    <option value="osu">osu!standard</option>
+                    <option value="taiko">osu!taiko</option>
+                    <option value="fruits">osu!catch</option>
+                    <option value="mania">osu!mania</option>
+                  </select>
+                </label>
+                <div class="gen__field">
+                  <label class="gen__label" for="genDifficultyPreset" data-l10n="interface.difficulty-naming-set"></label>
+                  <select class="gen__input" id="genDifficultyPreset">
+                    <option value="beatmap" id="genLoadedPreset" disabled hidden data-l10n="interface.loaded-beatmap-difficulties"></option>
+                    <option value="standard-six" selected data-l10n="interface.common-six-level-set"></option>
+                    <optgroup label="" data-l10n-label="interface.osu-game-modes">
+                      <option value="osu">osu!standard</option>
+                      <option value="taiko">osu!taiko</option>
+                      <option value="catch">osu!catch</option>
+                      <option value="mania">osu!mania</option>
+                    </optgroup>
+                    <optgroup label="" data-l10n-label="interface.naming-sets-from-other-games">
+                      <option value="iidx">Beatmania IIDX</option>
+                      <option value="ddr">DanceDanceRevolution</option>
+                      <option value="djmax">DJMAX</option>
+                      <option value="ez2">EZ2DJ / EZ2AC</option>
+                      <option value="popn">Pop'n Music</option>
+                      <option value="sdvx">SOUND VOLTEX</option>
+                      <option value="arcaea">Arcaea</option>
+                      <option value="lanota">Lanota</option>
+                      <option value="maimai">maimai</option>
+                      <option value="chunithm">CHUNITHM</option>
+                      <option value="ongeki">Ongeki</option>
+                      <option value="cytus">Cytus</option>
+                      <option value="deemo">Deemo</option>
+                      <option value="voez">VOEZ</option>
+                      <option value="touhou" data-l10n="interface.touhou-project"></option>
+                      <option value="itg">In The Groove</option>
+                    </optgroup>
+                  </select>
+                </div>
+              </div>
+              <div class="gen__field gen__difficulties">
+                <div class="gen__selection-head">
+                  <span class="gen__label" id="genDifficultyLabel" data-l10n="interface.difficulty-badges"></span>
+                  <span class="gen__count" id="genDifficultyCount" role="status"></span>
+                  <button type="button" class="gen__link" id="genSelectAll" data-l10n="interface.select-all"></button>
+                  <button type="button" class="gen__link" id="genSelectNone" data-l10n="interface.deselect-all"></button>
+                </div>
+                <div class="gen__checks gen__checks--difficulty" id="genDifficultyChecks" role="group" aria-labelledby="genDifficultyLabel" aria-describedby="genBadgeHelp"></div>
+                <div class="gen__removed" id="genRemoved" hidden>
+                  <span role="status" id="genRemovedName"></span>
+                  <button type="button" class="gen__link" id="genRestore" data-l10n="interface.undo-deletion"></button>
+                </div>
+                <span class="gen__help" id="genBadgeHelp"><span data-l10n="interface.drag-to-reorder-or-use-alt"></span><span class="diff-mouse" data-l10n="interface.right-click"></span><span class="diff-touch" data-l10n="interface.click"></span><span data-l10n="interface.to-set-guest-mappers-or-badge"></span><button type="button" class="gen__link" data-sources="badges" aria-haspopup="dialog" data-l10n="interface.badge-guide-and-sources"></button></span>
+                <span class="gen__help" id="genModeStatus"></span>
+                <details class="gen__extra badge-options">
+                  <summary><span data-l10n="interface.display-options"></span><span data-l10n="interface.badges-keys-and-guest-mappers"></span></summary>
+                  <div id="badgeOptions" class="option-row">
+                    <label><input type="checkbox" value="badges" checked><span data-l10n="interface.badges"></span></label>
+                    <label><input type="checkbox" value="keys">Keys</label>
+                    <label><input type="checkbox" value="guests" checked><span data-l10n="interface.guest-mappers"></span></label>
+                  </div>
+                  <span class="gen__help" data-l10n="interface.keys-shows-the-key-count-for"></span>
+                </details>
+                <button type="button" class="gen__advanced-toggle" id="genAdvancedToggle" aria-expanded="false" aria-controls="genAdvancedOptions">
+                  <span data-l10n="interface.advanced-options"></span><span class="gen__toggle-hint" data-l10n="interface.more-difficulty-names-and-batch-entry"></span>
+                </button>
+                <div class="gen__advanced" id="genAdvancedOptions" hidden>
+                  <div class="gen__add-difficulty">
+                    <label class="gen__field" for="genCustomDifficulty">
+                      <span class="gen__label"><span data-l10n="interface.custom-difficulty-names"></span><span class="gen__opt" data-l10n="interface.one-per-line"></span></span>
+                      <textarea class="gen__textarea" id="genCustomDifficulty" rows="2" placeholder="[4K] Hard&#10;HiniXz's Special" spellcheck="false" aria-describedby="genDifficultyStatus" aria-keyshortcuts="Control+Enter Meta+Enter"></textarea>
+                    </label>
+                    <div class="gen__tier">
+                      <label class="gen__label" for="genCustomDifficultyTier" data-l10n="difficulty-editor.badge-color"></label>
+                      <select class="gen__input" id="genCustomDifficultyTier">
+                        <option value="easy">Easy</option>
+                        <option value="normal">Normal</option>
+                        <option value="hard">Hard</option>
+                        <option value="insane" selected>Insane</option>
+                        <option value="expert">Expert</option>
+                        <option value="ultra">Ultra</option>
+                      </select>
+                      <button type="button" class="btn btn--small btn--tinted" id="genAddDifficulty" title="" data-l10n-title="interface.add-difficulties-ctrl-enter" data-l10n="interface.add-difficulties"></button>
+                    </div>
+                  </div>
+                  <span class="gen__help gen__fetch" id="genDifficultyStatus" role="status" hidden></span>
+                  <span class="gen__label" id="genAdvancedLabel"><span data-l10n="interface.common-names"></span><span class="gen__opt" data-l10n="interface.click-to-add-to-the-list"></span></span>
+                  <div class="gen__advanced-list" id="genAdvancedDifficultyNames" role="group" aria-labelledby="genAdvancedLabel"></div>
+                  <span class="gen__help" data-l10n="interface.checked-names-are-already-in-the"></span>
+                </div>
+              </div>
+              </div>
+              <div id="layoutFields" class="panel-page" hidden>
+                <div class="section-head"><strong data-l10n="interface.layout-style"></strong><span id="layoutName" data-l10n="interface.classic"></span></div>
+                <div class="studio-stack style-fields">
+                  <div id="layoutChoices" class="design-grid" role="group" aria-label="" data-l10n-aria-label="interface.layout-style"></div>
+                  <label class="gen__link-option"><input type="checkbox" id="panelNotice" checked><span data-l10n="interface.show-notice-frame"></span></label>
+                  <div class="panel-color-tools" id="panelDecorations-tools"></div>
+                  <div class="gen__field">
+                    <div class="gen__credit-head">
+                      <label for="panelTitle" data-l10n="interface.beatmap-title"></label>
+                      <label class="gen__link-option"><input type="checkbox" id="panelTitleCenter" aria-label="" data-l10n-aria-label="interface.center-beatmap-title"><span data-l10n="interface.center"></span></label>
+                    </div>
+                    <div class="color-line" id="panelDecorations-title">
+                      <input type="text" id="panelTitle" class="gen__input" placeholder="" data-l10n-placeholder="interface.optional-for-example-summoning-101">
+                    </div>
+                  </div>
+                  <div class="gen__field">
+                    <div class="gen__credit-head">
+                      <label for="panelMessage" data-l10n="panel-editor.introduction-or-mapper-s-message"></label>
+                      <label class="gen__link-option"><input type="checkbox" id="panelMessageCenter" aria-label="" data-l10n-aria-label="interface.center-introduction-or-mapper-s-message"><span data-l10n="interface.center"></span></label>
+                    </div>
+                    <textarea class="gen__textarea" id="panelMessage" rows="3" placeholder="" data-l10n-placeholder="interface.write-a-message-to-your-players"></textarea>
+                  </div>
+                  <div class="panel-decorations" id="panelDecorations" role="group" aria-label="" data-l10n-aria-label="interface.panel-borders-and-divider"></div>
+                </div>
+              </div>
+              <div id="creditFields" class="panel-page" hidden>
+                <strong data-l10n="interface.related-links"></strong>
+                <div class="gen__grid">
+                  <label class="gen__field">
+                    <span class="gen__label" data-l10n="interface.music-video-url"></span>
+                    <input type="text" class="gen__input" id="genMv" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" spellcheck="false">
+                  </label>
+                  <label class="gen__field">
+                    <span class="gen__label" data-l10n="interface.background-url"></span>
+                    <input type="text" class="gen__input" id="genBg" placeholder="https://www.pixiv.net/artworks/..." autocomplete="off" spellcheck="false">
+                  </label>
+                  <label class="gen__field">
+                    <span class="gen__label" data-l10n="interface.hitsound-url"></span>
+                    <input type="text" class="gen__input" id="genHitsounds" placeholder="https://..." autocomplete="off" spellcheck="false">
+                  </label>
+                </div>
+                <strong data-l10n="interface.credits"></strong>
+                <div class="gen__grid">
+                  <div class="gen__field">
+                    <div class="gen__credit-head">
+                      <label class="gen__label" for="genBn" data-l10n="interface.bn-list-nominators"></label>
+                      <label class="gen__link-option"><input type="checkbox" id="genBnLinks" checked aria-label="" data-l10n-aria-label="interface.link-bn-names-to-profiles"><span data-l10n="interface.link-to-profiles"></span></label>
+                    </div>
+                    <textarea class="gen__textarea" id="genBn" rows="2" placeholder="Mochineko&#10;Critical_Star" spellcheck="false" aria-describedby="genNamesHelp"></textarea>
+                    <button type="button" class="gen__link" data-players="genBn" data-l10n="interface.choose-from-saved-players"></button>
+                  </div>
+                  <div class="gen__field">
+                    <div class="gen__credit-head">
+                      <label class="gen__label" for="genMods" data-l10n="interface.mods-list-mapping-feedback"></label>
+                      <label class="gen__link-option"><input type="checkbox" id="genModsLinks" aria-label="" data-l10n-aria-label="interface.link-mods-names-to-profiles"><span data-l10n="interface.link-to-profiles"></span></label>
+                    </div>
+                    <textarea class="gen__textarea" id="genMods" rows="2" placeholder="Slowpoke104&#10;Usagi_" spellcheck="false" aria-describedby="genNamesHelp"></textarea>
+                    <button type="button" class="gen__link" data-players="genMods" data-l10n="interface.choose-from-saved-players"></button>
+                  </div>
+                  <span class="gen__help gen__field--full" id="genNamesHelp"><span data-l10n="interface.enter-one-player-per-line-use"></span> <code>Mochineko | 3793196</code>。</span>
+                </div>
+              </div>
+            </div>
+            <div class="gen__preview" id="genPreview" tabindex="-1">
+              <div class="gen__preview-head"><span data-l10n="interface.live-preview"></span><span data-l10n="interface.osu-beatmap-page"></span></div>
+              <div class="gen__preview-body">
+                <div class="bbcode" id="tplPreview"></div>
+                <p class="gen__preview-empty" id="tplPreviewEmpty" hidden data-l10n="interface.fill-in-a-field-or-select"></p>
+              </div>
+            </div>
+            <div class="gen__actions">
+              <span class="gen__hint" id="genHint"></span>
+              <button type="button" class="gen__link" id="genShowPreview" data-l10n="interface.view-preview"></button>
+              <div class="gen__buttons">
+                <button type="button" class="btn btn--ghost" id="panelToBlocks" title="" data-l10n-title="interface.keep-the-current-order-and-colors" data-l10n="interface.split-into-blocks"></button>
+                <button type="button" class="btn btn--tinted" id="genQueueBtn" title="" data-l10n-title="interface.queue-this-panel-with-other-templates" disabled data-l10n="interface.add-to-queue"></button>
+                <button type="button" class="btn btn--primary" id="genViewQueue" hidden data-l10n="interface.view-queue"></button>
+                <button type="button" class="btn btn--ghost" id="genInsertBtn" disabled data-l10n="app.insert-at-cursor"></button>
+                <button type="button" class="btn btn--primary" id="genReplaceBtn" disabled data-l10n="app.replace-all-content"></button>
+                <button type="button" class="btn btn--primary" id="genIntroBtn" hidden><span data-l10n="interface.write-introduction"></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="tpl-panel" id="panelMaterials" role="tabpanel" aria-labelledby="tabMaterials" hidden>
+          <div class="gen">
+            <div class="gen__fields">
+              <div class="studio-heading"><b data-l10n="interface.decorative-materials"></b><span data-l10n="interface.choose-a-style-and-preview-its"></span>
+                <button type="button" class="gen__link" data-sources="materials" aria-haspopup="dialog" data-l10n="interface.material-sources"></button>
+                <button type="button" class="btn btn--small btn--tinted" id="importMaterial"><svg class="icon"><use href="#i-import"/></svg><span data-l10n="interface.import-material"></span></button>
+              </div>
+              <div class="material-kinds" id="materialKinds" role="group" aria-label="" data-l10n-aria-label="interface.material-categories"></div>
+              <div class="design-grid" id="materialGrid"></div>
+            </div>
+            <div class="gen__preview material-editor">
+              <div class="gen__preview-head"><span id="materialName"></span><button type="button" class="gen__link" id="removeMaterial" hidden data-l10n="custom-materials.remove-custom-material"></button><span data-l10n="interface.osu-preview"></span></div>
+              <div class="gen__preview-body"><div class="bbcode" id="materialPreview"></div></div>
+              <div class="studio-stack material-settings">
+                <label class="gen__field"><span data-l10n="materials.heading-text"></span><input class="gen__input" id="materialTitle" value="Title" placeholder="" data-l10n-placeholder="interface.enter-heading-text"></label>
+                <label class="gen__field"><span data-l10n="interface.body-text"></span><textarea class="gen__textarea" id="materialBody" rows="2" placeholder="" data-l10n-placeholder="interface.optional-for-example-mapping-notes-or"></textarea></label>
+                <div id="materialColors"></div>
+                <div class="gen__help" id="materialStyleName" hidden></div>
+                <div class="palette-row"><span data-l10n="interface.color-palettes"></span><div id="materialPalettes"></div></div>
+              </div>
+            </div>
+            <footer class="gen__actions">
+              <span id="materialHint" class="gen__hint"></span>
+              <div class="gen__buttons">
+                <button class="btn btn--tinted" id="materialQueue" data-l10n="interface.add-to-queue"></button>
+                <button class="btn btn--primary" id="materialInsert" data-l10n="app.insert-at-cursor"></button>
+              </div>
+            </footer>
+          </div>
+        </section>
+        <section class="tpl-panel" id="panelQuick" role="tabpanel" aria-labelledby="tabQuick" hidden>
+          <div class="tpl-cards" id="quickCards"></div>
+          <footer class="tpl-batch">
+            <div class="tpl-batch__selection">
+              <div class="tpl-batch__head">
+                <strong id="quickStatus" role="status" data-l10n="app.insertion-queue"></strong>
+                <button type="button" class="gen__link" id="quickClear" hidden data-l10n="interface.clear"></button>
+              </div>
+              <p id="quickHelp" data-l10n="interface.click-add-to-queue-to-choose"></p>
+              <ol id="quickQueue" class="tpl-batch__list" aria-label="" data-l10n-aria-label="interface.template-insertion-order" hidden></ol>
+            </div>
+            <button type="button" class="btn btn--primary" id="quickInsert" disabled data-l10n="app.insert-all"></button>
+          </footer>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="checkDialog" aria-labelledby="checkTitle">
+    <div class="dialog__panel">
+      <header class="dialog__head"><h2 class="dialog__title" id="checkTitle" data-l10n="interface.pre-publication-check"></h2><button class="dialog__close" aria-label="" data-l10n-aria-label="interface.close">×</button></header>
+      <div class="dialog__body studio-stack"><strong role="status"></strong><div id="checkList" class="studio-stack"></div>
+        <span class="gen__help" data-l10n="interface.click-a-check-result-to-locate"></span>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="actionDialog" aria-labelledby="actionTitle" aria-describedby="actionMessage">
+    <form class="dialog__panel" method="dialog" novalidate>
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="actionTitle"></h2>
+        <button type="button" class="dialog__close" aria-label="" data-l10n-aria-label="interface.close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="dialog__body studio-stack">
+        <p id="actionMessage"></p>
+        <label class="gen__field" id="actionField" hidden>
+          <span id="actionLabel"></span>
+          <input class="gen__input" id="actionName" autocomplete="off" aria-describedby="actionError" required>
+          <span class="gen__help gen__help--error" id="actionError" role="alert" hidden data-l10n="interface.enter-a-name-it-cannot-consist"></span>
+        </label>
+      </div>
+      <footer class="dialog__actions">
+        <button class="btn btn--ghost" type="button" id="actionCancel" data-l10n="interface.cancel"></button>
+        <button class="btn btn--primary" type="submit" id="actionAccept" value="accept"></button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="libraryDialog" aria-labelledby="libraryTitle">
+    <div class="dialog__panel">
+      <header class="dialog__head"><h2 class="dialog__title" id="libraryTitle" data-l10n="interface.my-work"></h2><button class="dialog__close" aria-label="" data-l10n-aria-label="interface.close">×</button></header>
+      <div class="dialog__body studio-stack">
+        <div class="material-kinds"><button data-group="drafts" data-l10n="library.drafts"></button><button data-group="templates" data-l10n="library.personal-templates"></button><button data-group="history" data-l10n="library.version-history"></button></div>
+        <div class="template-files" id="templateFiles" hidden>
+          <div>
+            <strong data-l10n="interface.saved-templates"></strong>
+            <div class="gen__help" data-l10n="interface.importing-a-txt-file-adds-a"></div>
+          </div>
+          <button type="button" class="btn btn--tinted" id="templateImport" data-l10n="interface.import-template"></button>
+          <input type="file" id="templateFile" accept=".txt" hidden>
+        </div>
+        <div role="status"></div><div id="libraryList"></div>
+        <span class="gen__help" id="libraryHelp" data-l10n="interface.drafts-exist-only-in-this-browser"></span>
+        <span class="gen__help" id="templateHelp" hidden data-l10n="interface.exported-txt-files-contain-bbcode-only"></span>
+      </div>
+      <div class="dialog__actions">
+        <span id="templateDraft" hidden></span>
+        <button type="button" class="btn btn--ghost" id="templateExport" title="" data-l10n-title="interface.export-the-current-draft-s-bbcode" hidden data-l10n="interface.export-template"></button>
+        <button class="btn btn--primary" id="libraryAdd"></button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="playersDialog" aria-labelledby="playersTitle">
+    <div class="dialog__panel">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="playersTitle" data-l10n="interface.saved-players"></h2>
+        <button type="button" class="dialog__close" aria-label="" data-l10n-aria-label="interface.done-and-close">×</button>
+      </header>
+      <div class="dialog__body studio-stack">
+        <form id="playerForm">
+          <label><span data-l10n="interface.player-name"></span><input class="gen__input" name="name" id="playerName" placeholder="" data-l10n-placeholder="interface.player-name" required></label>
+          <label><span data-l10n="interface.numeric-id-optional"></span><input class="gen__input" name="id" id="playerId" inputmode="numeric" placeholder="" data-l10n-placeholder="interface.for-example-3793196"></label>
+          <label><span data-l10n="interface.role"></span><select class="gen__input" name="role" id="playerRole"><option value="" data-l10n="interface.any"></option><option>Mapper</option><option>BN</option><option>Mods</option></select></label>
+          <button class="btn btn--tinted" id="playerSave" data-l10n="players.add-player"></button>
+          <button type="button" class="gen__link" id="playerCancel" hidden data-l10n="interface.cancel"></button>
+        </form>
+        <input class="gen__input" type="search" placeholder="" data-l10n-placeholder="interface.search-player-names-ids-or-roles" aria-label="" data-l10n-aria-label="interface.search-saved-players">
+        <div role="status"></div>
+        <div id="playerList"></div>
+        <span class="gen__help"><span data-l10n="interface.this-list-is-stored-in-your"></span><a href="players.example.json" download data-l10n="interface.download-example"></a></span>
+      </div>
+      <div class="dialog__actions">
+        <input type="file" accept=".json,application/json" hidden>
+        <button class="btn btn--ghost" id="playerImport" data-l10n="interface.import-json"></button><button class="btn btn--tinted" id="playerExport" data-l10n="interface.export-json"></button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="diff-menu" id="difficultyMenu" aria-labelledby="difficultyMenuName">
+    <div class="diff-menu__name" id="difficultyMenuName"></div>
+    <button type="button" data-action="name"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg><span data-l10n="interface.change-name"></span></button>
+    <button type="button" data-action="guestMappers"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span data-l10n="difficulty-editor.add-guest-mappers"></span></button>
+    <button type="button" data-action="badgeTier" data-l10n="interface.change-badge-color"></button>
+    <button type="button" data-action="duplicate" data-l10n="interface.duplicate-difficulty"></button>
+    <button type="button" data-action="reset" data-l10n="interface.restore-original-data"></button>
+    <button type="button" data-action="delete"><svg class="icon" aria-hidden="true"><use href="#i-delete"/></svg><span data-l10n="interface.delete-difficulty"></span></button>
+  </dialog>
+
+  <dialog class="dialog diff-edit" id="difficultyEdit" aria-labelledby="difficultyEditTitle">
+    <form class="dialog__panel" novalidate>
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="difficultyEditTitle"></h2>
+        <button type="button" class="dialog__close" aria-label="" data-l10n-aria-label="interface.close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="dialog__body">
+        <label class="gen__field">
+          <span class="gen__label" data-l10n="block-badges.difficulty-name"></span>
+          <input class="gen__input" name="name" id="difficultyName" autocomplete="off" spellcheck="false" aria-describedby="difficultyError">
+          <span class="gen__help" data-l10n="interface.only-the-name-in-the-description"></span>
+        </label>
+        <label class="gen__field">
+          <span class="gen__label" id="difficultyGuestLabel"></span>
+          <textarea class="gen__textarea" name="guestMappers" id="difficultyGuests" rows="3" placeholder="- Inui Toko -&#10;ExAlan" spellcheck="false" aria-describedby="difficultyGuestHelp difficultyError"></textarea>
+          <span class="gen__help" id="difficultyGuestHelp"><span data-l10n="interface.enter-one-player-per-line-to"></span> <code data-l10n="interface.player-name-numeric-id"></code> <span data-l10n="interface.to-specify-the-link-clear-the"></span></span>
+        </label>
+        <button type="button" class="gen__link" data-players="difficultyGuests" data-l10n="interface.choose-from-saved-players"></button>
+        <label class="gen__field"><span class="gen__label" data-l10n="interface.use-osu-difficulty-icons"></span>
+          <select class="gen__input" name="badgeTier" id="badgeColors">
+            <option value="" data-l10n="block-badges.original-badge"></option><option value="easy" data-l10n="interface.blue-easy"></option><option value="normal" data-l10n="interface.green-normal"></option>
+            <option value="hard" data-l10n="interface.yellow-hard"></option><option value="insane" data-l10n="interface.orange-insane"></option><option value="expert" data-l10n="interface.pink-expert"></option><option value="ultra" data-l10n="interface.purple-expert"></option>
+            <option value="stars" disabled data-l10n="interface.by-star-rating"></option>
+          </select>
+        </label>
+        <div class="gen__help gen__help--error" id="difficultyError" role="alert" hidden></div>
+      </div>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--ghost" data-l10n="interface.cancel"></button>
+        <button type="submit" class="btn btn--primary" data-l10n="library.save"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog dialog--narrow" id="imageDialog" aria-labelledby="imageDialogTitle">
+    <div class="dialog__panel">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="imageDialogTitle" data-l10n="blocks.insert-image"></h2>
+        <button type="button" class="dialog__close" id="imageDialogClose" aria-label="" data-l10n-aria-label="interface.close-image-insertion"><svg class="icon"><use href="#i-x"/></svg></button>
+      </header>
+      <form class="dialog__form" id="imageForm" novalidate>
+        <div class="dialog__body dialog__body--image">
+          <label class="img-field">
+            <span class="gen__label" data-l10n="preview-editor.image-url"></span>
+            <input type="text" class="gen__input" id="imageUrlInput" placeholder="" data-l10n-placeholder="interface.paste-an-image-or-beatmap-url" autocomplete="off" spellcheck="false">
+          </label>
+          <p class="img-help" id="imageHelp" aria-live="polite" data-l10n="interface.enter-an-image-url-or-paste"></p>
+          <div class="img-choices" id="imageChoices" hidden>
+            <p class="img-choices__head" id="imageChoicesHead"></p>
+            <div class="img-choices__grid">
+              <label class="img-choice" data-variant="fullsize">
+                <input type="radio" name="imageCoverVariant" value="fullsize">
+                <span class="img-choice__body">
+                  <span class="img-choice__thumb">
+                    <img alt="" referrerpolicy="no-referrer">
+                    <span class="img-choice__status"></span>
+                  </span>
+                  <span class="img-choice__meta">
+                    <span class="img-choice__name">covers/fullsize.jpg</span>
+                    <span class="img-choice__desc" data-l10n="interface.full-image-16-9"></span>
+                    <span class="img-choice__dims"></span>
+                  </span>
+                </span>
+              </label>
+              <label class="img-choice" data-variant="card">
+                <input type="radio" name="imageCoverVariant" value="card">
+                <span class="img-choice__body">
+                  <span class="img-choice__thumb">
+                    <img alt="" referrerpolicy="no-referrer">
+                    <span class="img-choice__status"></span>
+                  </span>
+                  <span class="img-choice__meta">
+                    <span class="img-choice__name">covers/card@2x.jpg</span>
+                    <span class="img-choice__desc" data-l10n="interface.card-cover-800-280"></span>
+                    <span class="img-choice__dims"></span>
+                  </span>
+                </span>
+              </label>
+            </div>
+          </div>
+          <div class="img-preview" id="imagePreview" hidden>
+            <div class="img-preview__thumb">
+              <img alt="" referrerpolicy="no-referrer">
+              <span class="img-preview__status" id="imagePreviewStatus"></span>
+            </div>
+            <div class="img-preview__meta">
+              <span class="img-preview__name" id="imagePreviewName"></span>
+              <span class="img-preview__dims" id="imagePreviewDims"></span>
+            </div>
+          </div>
+        </div>
+        <footer class="dialog__actions">
+          <button type="button" class="btn btn--ghost" id="imageCancelBtn" data-l10n="interface.cancel"></button>
+          <button type="submit" class="btn btn--primary" id="imageInsertBtn" disabled data-l10n="app.insert"></button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="dialog dialog--wide" id="collageDialog" aria-labelledby="collageTitle">
+    <div class="dialog__panel">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="collageTitle" data-l10n="interface.collab-cover-collage"></h2>
+        <button type="button" class="dialog__close" aria-label="" data-l10n-aria-label="interface.close-collage-editor"><svg class="icon"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="dialog__body collage-body">
+        <section class="collage-sources">
+          <div class="section-head"><h3 data-l10n="interface.image-order"></h3><button type="button" class="btn btn--tinted" id="collageBrowse" data-l10n="interface.choose-images"></button></div>
+          <input id="collageFiles" type="file" accept="image/*" multiple hidden>
+          <form id="collageRemote">
+            <input id="collageSource" class="gen__input" aria-label="" data-l10n-aria-label="interface.source-image-url-or-osu-beatmapset" placeholder="" data-l10n-placeholder="interface.image-url-or-beatmapset-id" required>
+            <button type="submit" class="btn btn--ghost" data-l10n="interface.add"></button>
+          </form>
+          <p data-l10n="interface.select-or-drag-in-several-files"></p>
+          <ol id="collageList" aria-label="" data-l10n-aria-label="interface.image-order"></ol>
+          <div id="collageSingle" hidden>
+            <label class="gen__field"><span data-l10n="interface.link-regions-for-a-single-image"></span><input id="collageSingleCount" class="gen__input" type="number" min="1" value="1"></label>
+            <p data-l10n="interface.already-have-a-finished-collage-divide"></p>
+            <p id="collageSingleError" role="alert" hidden></p>
+            <div id="collageSingleRegions" class="studio-stack" aria-label="" data-l10n-aria-label="interface.profile-links-for-single-image-regions" hidden></div>
+          </div>
+          <p id="collageError" role="alert" hidden></p>
+        </section>
+        <section class="collage-design">
+          <div class="section-head"><h3 data-l10n="interface.cover-preview"></h3><span id="collageStatus" role="status"></span></div>
+          <div id="collageStage">
+            <p id="collageEmpty" data-l10n="interface.after-adding-images-drag-to-adjust"></p>
+            <p id="collageLayoutError" role="alert" hidden></p>
+            <canvas id="collageCanvas" aria-label="" data-l10n-aria-label="interface.cover-collage-preview" aria-describedby="collageHint" hidden></canvas>
+          </div>
+          <div id="collageTools" hidden>
+            <div class="section-head">
+              <div class="collage-modes" role="group" aria-label="" data-l10n-aria-label="interface.preview-drag-mode">
+                <button type="button" class="btn" id="collageCrop" aria-pressed="true" data-l10n="interface.adjust-crop"></button>
+                <button type="button" class="btn" id="collageShift" aria-pressed="false" data-l10n="interface.move-vertically"></button>
+              </div>
+              <div class="collage-presets">
+                <button type="button" class="btn btn--tinted" id="collageStagger">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="5" height="13" rx="1"/><rect x="10" y="8" width="5" height="13" rx="1"/><rect x="18" y="3" width="5" height="13" rx="1"/></svg>
+                  <span data-l10n="interface.alternate-heights"></span>
+                </button>
+                <button type="button" class="btn btn--ghost" id="collageAlign" disabled data-l10n="interface.align-all"></button>
+              </div>
+            </div>
+            <div class="collage-guidance">
+              <p id="collageHint"></p>
+              <div id="collageSpaceControl" hidden>
+                <label for="collageSpace" data-l10n="interface.vertical-space"></label>
+                <input type="range" id="collageSpace" min="1" max="99" value="20">
+                <output id="collageSpaceValue" for="collageSpace"></output>
+              </div>
+            </div>
+          </div>
+          <div id="collageOptions">
+            <label><span data-l10n="interface.images-per-row"></span><input id="collageColumns" class="gen__input" type="number" min="1" placeholder="" data-l10n-placeholder="interface.all-in-one-row"></label>
+            <label><span data-l10n="interface.cover-ratio"></span><select id="collageRatio" class="gen__input"><option value="560" data-l10n="interface.osu-card"></option><option value="400">4 ∶ 1</option><option value="800">2 ∶ 1</option><option value="900">16 ∶ 9</option><option value="1600" data-l10n="interface.square"></option></select></label>
+            <label><span data-l10n="interface.spacing-px"></span><input id="collageGap" class="gen__input" type="number" value="0" min="0" required></label>
+            <label><span data-l10n="interface.background-color"></span><input id="collageBackground" class="gen__input" type="color" value="#171b1f"></label>
+          </div>
+          <div class="section-head"><span data-l10n="interface.materials-are-temporary-on-this-page"></span><button type="button" class="btn btn--tinted" id="collageDownload" disabled data-l10n="interface.download-png"></button></div>
+          <form id="collageForm">
+            <label class="gen__field"><span data-l10n="interface.public-url-of-the-finished-image"></span><input id="collageUrl" class="gen__input" required type="url" placeholder="https://…" spellcheck="false"></label>
+            <p data-l10n="interface.after-changing-the-layout-download-and"></p>
+            <label id="collageRegionMode" hidden><input id="collageUseNewRegions" type="checkbox"> <span data-l10n="interface.move-links-with-this-collage-uncheck"></span></label>
+            <div id="collageSavedRegions" class="studio-stack" aria-label="" data-l10n-aria-label="interface.saved-region-links" hidden></div>
+            <p id="collageUrlError" role="alert" hidden></p>
+          </form>
+        </section>
+      </div>
+      <footer class="dialog__actions">
+        <button type="button" class="btn btn--ghost" id="collageCancel" data-l10n="interface.close"></button>
+        <button type="submit" form="collageForm" class="btn btn--primary" id="collageApply" data-l10n="interface.set-as-top-cover"></button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="sourcesDialog" aria-labelledby="sourcesTitle">
+    <form class="dialog__panel" method="dialog">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="sourcesTitle" data-l10n="interface.material-sources-and-faq"></h2>
+        <button class="dialog__close" aria-label="" data-l10n-aria-label="interface.close-material-guide" autofocus><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="dialog__body sources-body">
+        <section>
+          <h3 data-l10n="interface.how-do-i-make-a-difficulty"></h3>
+          <p><span data-l10n="interface.in-the-block-editor-s-star"></span> <b>0</b> <span data-l10n="interface.for-gray-or"></span> <b>9</b> <span data-l10n="interface.or-higher-for-black-9-and"></span></p>
+          <div class="badge-examples" id="badgeExamples" role="group" aria-label="" data-l10n-aria-label="interface.osu-mania-star-rating-badge-example"></div>
+          <p data-l10n="interface.above-0-and-below-9-the"></p>
+        </section>
+        <section>
+          <h3 data-l10n="interface.what-happens-if-i-leave-the"></h3>
+          <p data-l10n="interface.clearing-a-manual-star-rating-restores"></p>
+        </section>
+        <section>
+          <h3 data-l10n="interface.where-do-badges-come-from-can"></h3>
+          <p><span data-l10n="interface.gray-na-and-the-fixed-color"></span> <a href="https://github.com/ppy/osu-wiki/tree/master/wiki/shared/diff" target="_blank" rel="noopener noreferrer">osu! wiki</a><span data-l10n="interface.star-rating-icons-are-pre-rendered"></span> <a href="https://github.com/hiderikzki/osu-difficulty-icons" target="_blank" rel="noopener noreferrer">osu-difficulty-icons</a>（<a href="https://github.com/hiderikzki/osu-difficulty-icons/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GPL-3.0</a><span data-l10n="interface.the-editor-includes-these-image-urls"></span></p>
+          <p><span data-l10n="interface.to-choose-custom-colors-open-the"></span> <a href="https://exalan7588.github.io/osu-diff-icon-generator/" target="_blank" rel="noopener noreferrer" data-l10n="interface.osu-difficulty-icon-generator"></a><span data-l10n="interface.custom-colors-apply-to-the-downloaded"></span> <code>[img]</code> <span data-l10n="interface.and"></span> <code>[/img]</code> <span data-l10n="interface.in-the-bbcode"></span></p>
+        </section>
+        <section id="decorationSources">
+          <h3 data-l10n="interface.how-are-the-borders-dividers-and"></h3>
+          <p><span data-l10n="interface.built-in-styles-use-text-and"></span> <code>[color]</code> <span data-l10n="interface.tag-using-colors-between-the-start"></span></p>
+        </section>
+        <section>
+          <h3 data-l10n="interface.where-do-beatmap-difficulties-star-ratings"></h3>
+          <p data-l10n="interface.read-beatmap-and-read-difficulties-send"></p>
+        </section>
+        <section>
+          <h3 data-l10n="interface.which-preview-styles-and-fonts-are"></h3>
+          <p><span data-l10n="interface.the-bbcode-preview-styles-are-adapted"></span> <a href="https://github.com/ppy/osu-web" target="_blank" rel="noopener noreferrer">ppy/osu-web</a><span data-l10n="interface.the-editor-bundles-the"></span> <a href="https://github.com/googlefonts/nunito" target="_blank" rel="noopener noreferrer">Nunito</a> <span data-l10n="interface.latin-font-sil-open-font-license"></span></p>
+        </section>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="helpDialog" aria-labelledby="helpTitle">
+    <div class="dialog__panel">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="helpTitle" data-l10n="interface.help-and-syntax-reference"></h2>
+        <button type="button" class="dialog__close" id="helpClose" aria-label="" data-l10n-aria-label="interface.close-syntax-reference"><svg class="icon"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="dialog__body">
+        <div class="section-head">
+          <h3 data-l10n="interface.quick-start"></h3>
+          <button type="button" class="gen__link" data-sources="badges" aria-haspopup="dialog" data-l10n="interface.material-sources-and-faq"></button>
+        </div>
+        <ul class="help-notes">
+          <li><span data-l10n="interface.click-the-top-left-icon-to"></span><b data-l10n="interface.my-work"></b><span data-l10n="interface.to-open-drafts-or-click"></span><b data-l10n="library.new-draft-2"></b><span data-l10n="interface.to-choose-a-name"></span></li>
+          <li><span data-l10n="interface.paste-a-beatmap-url-and-click"></span><b data-l10n="interface.read-beatmap"></b><span data-l10n="interface.to-load-its-cover-and-difficulties"></span><b data-l10n="interface.write-introduction"></b><span data-l10n="interface.if-the-beatmap-is-not-uploaded"></span><b data-l10n="interface.use-a-layout-template"></b><span data-l10n="interface.or"></span><b data-l10n="interface.start-from-scratch"></b>」。</li>
+          <li><span data-l10n="interface.choose-a-layout-write-your-introduction"></span><b data-l10n="app.use-in-editor"></b><span data-l10n="interface.use-the-block-editor-to-organize"></span></li>
+          <li data-l10n="interface.drag-blocks-or-use-alt-arrow"></li>
+          <li><span data-l10n="interface.click-2"></span><b>Notice</b><span data-l10n="interface.to-add-a-frame-then-drag"></span><b data-l10n="interface.move-out-of-notice"></b><span data-l10n="interface.or-choose"></span><b data-l10n="interface.remove-frame-only"></b><span data-l10n="interface.to-keep-all-content-while-removing"></span></li>
+          <li><span data-l10n="interface.click-2"></span><b data-l10n="interface.cover-collage"></b><span data-l10n="interface.to-add-images-leave-images-per"></span></li>
+          <li><span data-l10n="interface.click-2"></span><b data-l10n="interface.alternate-heights"></b><span data-l10n="interface.to-alternate-image-heights-or-choose"></span><b data-l10n="interface.move-vertically"></b><span data-l10n="interface.to-drag-each-image-vertically-adjust"></span></li>
+          <li><span data-l10n="interface.under"></span><b data-l10n="interface.more-blocks"></b><span data-l10n="interface.add-headings-top-borders-dividers-or"></span></li>
+          <li><span data-l10n="interface.under"></span><b data-l10n="interface.more-blocks"></b><span data-l10n="interface.to-add-difficulty-badges-enter"></span> <b>0★</b> <span data-l10n="interface.for-gray-or-2"></span><b data-l10n="interface.9-and-above"></b> <span data-l10n="interface.for-black-ratings-in-between-use"></span></li>
+          <li><span data-l10n="interface.on-the-home-page-click"></span><b data-l10n="interface.import-an-existing-description"></b><span data-l10n="interface.or-in-the-editor-click"></span><b data-l10n="interface.import-description"></b><span data-l10n="interface.paste-a-public-beatmap-url-and"></span><b data-l10n="interface.preview-description"></b><span data-l10n="interface.choose-open-as-new-draft-to"></span></li>
+          <li><span data-l10n="interface.to-import-a-public-description-by"></span><b data-l10n="interface.cmd"></b><span data-l10n="interface.from-the-project-folder-and-keep"></span></li>
+          <li><span data-l10n="interface.in"></span><b data-l10n="interface.my-work-personal-templates"></b><span data-l10n="interface.click-import-template-to-add-a"></span></li>
+          <li>「<b data-l10n="interface.build-panel"></b><span data-l10n="interface.select-difficulties-manually-or-click"></span><b data-l10n="app.read-difficulties"></b><span data-l10n="interface.to-read-public-beatmap-data-through"></span><b data-l10n="interface.edit-difficulties-links-and-credits"></b><span data-l10n="interface.to-edit-an-individual-panel-again"></span></li>
+          <li><span data-l10n="interface.difficulty-naming-sets-include-the-common"></span><b data-l10n="interface.advanced-options"></b><span data-l10n="interface.to-add-names-or-paste-one"></span></li>
+          <li><span data-l10n="interface.after-selecting"></span><b data-l10n="interface.beatmap-panel"></b><span data-l10n="interface.drag-to-reorder-its-contents-or"></span><b data-l10n="materials.hidden"></b><span data-l10n="interface.to-hide-a-decoration-after-clicking"></span><b data-l10n="interface.ungroup"></b><span data-l10n="interface.the-introduction-or-mapper-s-message"></span></li>
+          <li><span data-l10n="interface.for-a-simple-layout-click"></span><b data-l10n="interface.no-colors-for-all"></b><span data-l10n="interface.to-clear-colors-from-the-heading"></span></li>
+          <li><span data-l10n="interface.under"></span><b data-l10n="interface.materials"></b><span data-l10n="interface.to-add-an-entire-border-set"></span></li>
+          <li data-l10n="interface.in-the-panel-builder-double-click"></li>
+          <li data-l10n="interface.switch-to-links-and-thanks-to"></li>
+          <li><span data-l10n="interface.switch-to"></span><b data-l10n="interface.quick-templates"></b><span data-l10n="interface.and-click"></span><b data-l10n="interface.add-to-queue"></b><span data-l10n="interface.to-queue-templates-in-order-you"></span></li>
+          <li data-l10n="interface.use-in-the-queue-to-move"></li>
+          <li><span data-l10n="interface.you-can-also"></span><button class="gen__link" type="button" id="sampleBtn" data-l10n="interface.load-a-text-example"></button><span data-l10n="interface.to-see-a-sample-title-introduction"></span></li>
+        </ul>
+
+        <h3 data-l10n="interface.text-formatting"></h3>
+        <table class="help-table">
+          <tbody>
+            <tr><td><code data-l10n="interface.b-text-b"></code></td><td data-l10n="interface.bold-ctrl-b"></td></tr>
+            <tr><td><code data-l10n="interface.i-text-i"></code></td><td data-l10n="interface.italic-ctrl-i"></td></tr>
+            <tr><td><code data-l10n="interface.u-text-u"></code></td><td data-l10n="interface.underline-ctrl-u"></td></tr>
+            <tr><td><code data-l10n="interface.s-text-s"></code>、<code data-l10n="interface.strike-text-strike"></code></td><td data-l10n="interface.strikethrough"></td></tr>
+            <tr><td><code data-l10n="interface.spoiler-text-spoiler"></code></td><td data-l10n="interface.black-spoiler-text-visible-when-selected"></td></tr>
+            <tr><td><code data-l10n="interface.color-rrggbb-text-color"></code></td><td><span data-l10n="interface.text-color-english-color-names-also"></span> <code>red</code>）</td></tr>
+            <tr><td><code data-l10n="interface.size-150-text-size"></code></td><td><span data-l10n="interface.font-size-from-30-200-you"></span> <code>tiny</code>（50）、<code>small</code>（85）、<code>normal</code>（100）、<code>large</code>（150）</td></tr>
+            <tr><td><code data-l10n="interface.heading-heading-heading"></code></td><td data-l10n="interface.large-heading"></td></tr>
+            <tr><td><code data-l10n="interface.c-text-c"></code></td><td data-l10n="interface.inline-code"></td></tr>
+          </tbody>
+        </table>
+
+        <h3 data-l10n="interface.layout-blocks"></h3>
+        <table class="help-table">
+          <tbody>
+            <tr><td><code>[centre]…[/centre]</code>、<code>[left]</code>、<code>[right]</code></td><td data-l10n="interface.center-left-right-alignment"></td></tr>
+            <tr><td><code>[notice]…[/notice]</code></td><td data-l10n="interface.a-framed-notice-block"></td></tr>
+            <tr><td><code data-l10n="interface.box-title-box"></code></td><td><span data-l10n="interface.an-expandable-or-collapsible-block"></span><code>[spoilerbox]</code> <span data-l10n="interface.always-uses-the-title-spoiler"></span></td></tr>
+            <tr><td><code data-l10n="interface.quote-author-quote"></code></td><td data-l10n="interface.a-quote-block-author-is-optional"></td></tr>
+            <tr><td><code>[code]…[/code]</code></td><td data-l10n="interface.a-code-block-whose-content-is"></td></tr>
+            <tr><td><code><span data-l10n="interface.list-title"></span><br><span data-l10n="interface.item-one"></span><br><span data-l10n="interface.item-two"></span><br>[/list]</code></td><td><span data-l10n="interface.a-bulleted-list-use"></span> <code>[list=1]</code> <span data-l10n="interface.for-a-numbered-list-the-title"></span></td></tr>
+          </tbody>
+        </table>
+
+        <h3 data-l10n="interface.links-and-media"></h3>
+        <table class="help-table">
+          <tbody>
+            <tr><td><code data-l10n="interface.url-https-display-text-url"></code></td><td data-l10n="interface.a-hyperlink-ctrl-k-plain-text"></td></tr>
+            <tr><td><code data-l10n="interface.profile-user-id-username-profile"></code></td><td><span data-l10n="interface.an-interactive-user-card-the-id"></span> <code data-l10n="interface.url-url-name-url"></code>）</td></tr>
+            <tr><td><code>[img]https://…/image.png[/img]</code></td><td><span data-l10n="interface.an-image-the-toolbar-s-image"></span> <code>covers/fullsize.jpg</code> <span data-l10n="interface.or-2"></span> <code>covers/card@2x.jpg</code><span data-l10n="interface.when-the-cover-exists-hover-over"></span></td></tr>
+            <tr><td><code data-l10n="interface.youtube-video-id-youtube"></code></td><td data-l10n="interface.embed-a-youtube-video-full-urls"></td></tr>
+            <tr><td><code>[audio]https://…/<button type="button" class="help-audio" id="cialloTrigger">ciallo.mp3</button>[/audio]</code></td><td data-l10n="interface.audio-player"></td></tr>
+            <tr><td><code data-l10n="interface.email-address-text-email"></code></td><td data-l10n="interface.email-link"></td></tr>
+            <tr><td><code>[imagemap]<br><span data-l10n="preview-editor.image-url"></span><br><span data-l10n="interface.x-y-width-height-link-tooltip"></span><br>[/imagemap]</code></td><td><span data-l10n="interface.a-clickable-image-region-with-coordinates"></span> <code>#</code> <span data-l10n="interface.for-a-non-clickable-region"></span></td></tr>
+          </tbody>
+        </table>
+
+        <h3 data-l10n="interface.preview-behavior"></h3>
+        <ul class="help-notes">
+          <li data-l10n="interface.tags-must-be-paired-and-properly"></li>
+          <li><span data-l10n="interface.in-the-preview"></span> <code>[box]</code> <span data-l10n="interface.blocks-start-expanded-click-a-title"></span></li>
+          <li><span data-l10n="interface.the-preview-has-three-modes"></span><b>Full</b><span data-l10n="interface.full-panel-with-a-close-button"></span><b data-l10n="interface.web"></b><span data-l10n="interface.the-osu-beatmap-information-column-430px"></span><b data-l10n="interface.mobile"></b><span data-l10n="interface.390px-wide-with-10px-margins-all"></span></li>
+          <li><span data-l10n="interface.click-text-links-or-images-in"></span> <b>Ctrl</b><span data-l10n="interface.or-3"></span> <b>⌘</b><span data-l10n="interface.on-mac-while-clicking"></span></li>
+          <li><span data-l10n="interface.in-the-editor-hover-over-the"></span> <code data-l10n="interface.img-url-img"></code> <span data-l10n="interface.to-preview-the-image-the-preview"></span></li>
+          <li data-l10n="interface.drafts-are-saved-automatically-in-this"></li>
+        </ul>
+      </div>
+    </div>
+  </dialog>
+
+  <audio data-ciallo src="Ciallo.ogg" preload="none" hidden></audio>
+  <audio data-ciallo src="Meguru%20Ciallo.ogg" preload="none" hidden></audio>
+
+  <div class="img-hover" id="imgHover" role="tooltip" aria-hidden="true" hidden>
+    <div class="img-hover__frame">
+      <img id="imgHoverImg" alt="" referrerpolicy="no-referrer">
+      <span class="img-hover__status" id="imgHoverStatus" data-l10n="app.loading"></span>
+    </div>
+    <div class="img-hover__meta">
+      <span class="img-hover__url" id="imgHoverUrl"></span>
+      <span class="img-hover__dims" id="imgHoverDims"></span>
+    </div>
+  </div>
+
+  <dialog class="dialog" id="materialDialog" aria-labelledby="materialImportTitle">
+    <form class="dialog__panel" id="materialForm">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="materialImportTitle" data-l10n="interface.import-decorative-material"></h2>
+        <button type="button" class="dialog__close" aria-label="" data-l10n-aria-label="interface.close-material-import">×</button>
+      </header>
+      <div class="dialog__body studio-stack">
+        <div class="import-options">
+          <label class="gen__field"><span data-l10n="interface.material-type"></span><select class="gen__input" id="customKind">
+            <option data-l10n="interface.border" value="邊框"></option><option data-l10n="interface.divider" value="分隔線"></option><option value="漸層文字" data-l10n="materials.heading-text"></option>
+          </select></label>
+          <label class="gen__field"><span data-l10n="interface.material-name"></span><input class="gen__input" id="customName" required placeholder="" data-l10n-placeholder="interface.for-example-starry-journey" autocomplete="off"></label>
+        </div>
+        <div class="gen__field">
+          <div class="gen__credit-head"><label for="customText" data-l10n="interface.paste-a-text-pattern"></label>
+            <button type="button" class="gen__link" id="readMaterial" data-l10n="interface.read-from-txt"></button>
+            <input type="file" id="customFile" accept=".txt,text/plain" hidden>
+          </div>
+          <textarea class="gen__textarea" id="customText" rows="4" required spellcheck="false" aria-describedby="customGuide"></textarea>
+          <span class="gen__help" id="customGuide"></span>
+        </div>
+        <div class="custom-preview" id="customPreview"></div>
+        <span class="gen__help" data-l10n="interface.use-plain-text-you-can-choose"></span>
+        <div role="alert" class="gen__help--error" id="customError" hidden></div>
+      </div>
+      <footer class="dialog__actions">
+        <button type="button" class="btn btn--ghost" id="cancelMaterial" data-l10n="interface.cancel"></button>
+        <button type="submit" class="btn btn--primary" id="saveMaterial" data-l10n="interface.add-to-materials"></button>
+      </footer>
+    </form>
+  </dialog>
+  <template id="colorControl">
+    <div class="color-control">
+      <label class="color-mode"><span data-l10n="interface.colors"></span>
+        <select class="gen__input">
+          <option value="none" data-l10n="interface.no-color"></option>
+          <option value="solid" data-l10n="interface.solid"></option>
+          <option value="gradient" data-l10n="interface.gradient"></option>
+        </select>
+      </label>
+      <div class="color-stops">
+        <label><span data-l10n="materials.start"></span><input type="color" data-stop="start"></label>
+        <button type="button" class="gen__link" title="" data-l10n-title="interface.swap-start-and-end-colors" data-l10n="interface.reverse"></button>
+        <label><span data-l10n="interface.end"></span><input type="color" data-stop="end"></label>
+      </div>
+    </div>
+  </template>
+  <template id="panelColorTools">
+    <strong data-l10n="interface.heading-and-decoration-colors"></strong>
+    <button type="button" class="gen__link" value="none" data-l10n="interface.no-colors-for-all"></button>
+    <button type="button" class="gen__link" value="auto" data-l10n="interface.follow-layout-for-all"></button>
+  </template>
+  <script src="js/locale-zh-hant.js"></script>
+  <script src="js/locale-en.js"></script>
+  <script src="js/locale-labels.js"></script>
+  <script src="js/localization.js"></script>
+  <script src="js/local-access.js"></script>
+  <script src="js/access-ui.js"></script>
+  <script src="js/sample.js"></script>
+  <script src="js/bbcode.js"></script>
+  <script src="js/imagemap.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/reorder.js"></script>
+  <script src="js/action-dialog.js"></script>
+  <script src="js/players.js"></script>
+  <script src="js/designs.js"></script>
+  <script src="js/custom-materials.js"></script>
+  <script src="js/materials.js"></script>
+  <script src="js/library-store.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/checks.js"></script>
+  <script src="js/block-tree.js"></script>
+  <script src="js/block-badges.js"></script>
+  <script src="js/panel-editor.js"></script>
+  <script src="js/collage.js"></script>
+  <script src="js/blocks.js"></script>
+  <script src="js/preview-editor.js"></script>
+  <script src="js/description.js"></script>
+  <script src="js/description-dialog.js"></script>
+  <script src="js/difficulty-editor.js"></script>
+  <script src="js/difficulty-picker.js"></script>
+  <script src="js/start.js"></script>
+  <script src="js/changelog.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
