@@ -2,13 +2,13 @@
 
 公開入口為 `public-server.js`；`server.js` 仍是免登入的本機工具，不能對外發布。前端共用編輯器，但公開入口只載入 `js/access.js`，不提供 `js/local-access.js`，也不轉送至本機服務或匿名鏡像。
 
-## 目前狀態
+## 部署需求
 
-公開站已提供服務，包含 OAuth、後端工作階段、來源與玩家限流、全站配額、共用快取、跨程序查詢合併、登出及稽核紀錄。維運者已回報 HTTPS、Cloudflare 回源、Node.js、獨立 Redis 與登入正常；本機端另確認過 HTTPS 首頁及登入後畫面。這不代表負載、故障情境或本次滾動更新已通過正式環境驗證。
+公開版提供 OAuth、後端工作階段、玩家與來源限流、共用配額與快取，以及操作紀錄。部署需要 Node.js、Redis、HTTPS 反向代理及 osu! OAuth 應用程式。
 
-正式網域已確認為 `osulayout.com`，部署範例的 `PUBLIC_ORIGIN` 已填入 `https://osulayout.com`，對應的固定 OAuth 回呼為 `https://osulayout.com/auth/osu/callback`。此為本機專案設定；DNS、VPS 反向代理及 osu! 應用程式回呼仍須分別完成設定與驗證。
+環境範例採用本站公開網址；自行部署時，請換成自己的正式網域，並在 osu! 登記相符的 /auth/osu/callback 回呼網址。
 
-初始門檻、期限與大小已列於環境變數範例及下表。實際 OAuth、Redis 密碼與代理信任來源由部署者設定。公開原始碼及更新方式見[發布內容與更新](RELEASE_CONTENTS.md)，不要將私人主機交接檔放入公開版本。
+初始門檻、期限與大小列於環境變數範例及下表。實際 OAuth、Redis 密碼與代理信任來源由部署者設定。版本封裝與更新方式見[發布內容與更新](RELEASE_CONTENTS.md)。
 
 ## 啟動
 

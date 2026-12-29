@@ -1,12 +1,14 @@
-# osu! 譜面說明編輯器
+<h1 align="center">osu! 譜面說明編輯器</h1>
 
-[繁體中文](README.md) · [English](README.en.md) · [網站](https://osulayout.com/) · [文件](docs/README.md)
+<p align="center">
+  <a href="README.md">繁體中文</a> · <a href="README.en.md">English</a> · <a href="https://osulayout.com/">網站</a> · <a href="docs/README.md">文件</a>
+</p>
 
 支援繁體中文與英文介面的非官方 osu! 譜面說明工具。從空白或排版範本開始，用區塊排好標題、介紹、圖片和難度徽章，預覽後把 BBCode 複製到 osu!。也可以直接修改原文。
 
-**本機版免登入**，不用申請 API Key。公開站為 [osu! Layout](https://osulayout.com/)，已部署 osu! 登入與後端防濫用服務；正式站的 HTTPS、訪客首頁與登入後畫面已確認，容量與更新切換仍須依實際部署驗證。編輯器不會替你發表譜面說明、上傳圖片或同步草稿。部署方式見[公開版設定](docs/PUBLIC_DEPLOYMENT.md)。
+**本機版免登入**，不用申請 API Key；公開站為 [osu! Layout](https://osulayout.com/)。
 
-公開原始碼與正式執行檔使用不同檔案清單：程式碼、授權、依賴鎖定檔及部署工具會保留；彩蛋音檔、機密設定及私人交接紀錄不納入公開原始碼。詳見[發布內容與更新](docs/RELEASE_CONTENTS.md)。
+編輯器不會替你發表譜面說明、上傳圖片或同步草稿。部署方式見[公開版設定](docs/PUBLIC_DEPLOYMENT.md)。
 
 ## 第一次使用
 
@@ -64,13 +66,11 @@
 
 ## 開發與發布
 
-前端入口為 [index.html](index.html)，[js/](js/) 包含編輯器與 BBCode 處理邏輯，[css/](css/) 包含樣式。公開後端位於 [backend/](backend/)，依賴由 `npm ci` 安裝；本機版不需要 npm 套件。既有檢查位於 [tests/](tests/)，執行 `node --test` 時須設定 60 秒硬逾時。本次未新增或修改測試。
+前端入口為 [index.html](index.html)，[js/](js/) 包含編輯器與 BBCode 處理邏輯，[css/](css/) 包含樣式。公開後端位於 [backend/](backend/)，依賴由 `npm ci` 安裝；本機版不需要 npm 套件。既有檢查位於 [tests/](tests/)，執行 `node --test` 時須設定 60 秒硬逾時。
 
 [登入與防濫用規劃](docs/AUTH_PLAN.md) · [發布清單](docs/RELEASE_CHECKLIST.md) · [第三方來源與授權](THIRD_PARTY_NOTICES.md)
 
 ## AI 協助開發
-
-目前語言字典為 JavaScript 模組；可下載 JSON 的翻譯與貢獻功能將另行製作，本次尚未包含。
 
 本專案使用 AI 工具協助程式實作、除錯、介面文案、翻譯及文件整理。功能決策與專案維護由 ExAlan7588 負責。AI 產出仍可能包含錯誤，請依實際執行結果與原始碼判斷；這項說明不改變程式與第三方素材的授權。
 

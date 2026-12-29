@@ -1,6 +1,8 @@
-# osu! Layout — Beatmap Description Editor
+<h1 align="center">osu! Layout — Beatmap Description Editor</h1>
 
-[繁體中文](README.md) · [English](README.en.md) · [Website](https://osulayout.com/) · [Documentation](docs/README.md)
+<p align="center">
+  <a href="README.md">繁體中文</a> · <a href="README.en.md">English</a> · <a href="https://osulayout.com/">Website</a> · <a href="docs/README.md">Documentation</a>
+</p>
 
 An unofficial osu! beatmap description editor with Traditional Chinese and English interfaces. Arrange text, headings, images, credits and difficulty badges as blocks, or edit BBCode directly. Preview your description, then copy it to osu!.
 
@@ -58,13 +60,9 @@ These settings affect display only. Choosing a color preserves the difficulty na
 
 Lookups pass through the backend. The local edition reads public osu! pages; the public edition validates sessions and uses the official API, shared quotas and cache. Remote media still connects to its respective host. Drafts are not uploaded. See [third-party sources](THIRD_PARTY_NOTICES.md) and [deployment instructions](docs/PUBLIC_DEPLOYMENT.md).
 
-Public source exports include program code, dependency locks, licenses and deployment tools. Production-only Easter egg audio, credentials and private handover documents are excluded. The playback code remains available; self-hosters need separately authorized audio. See [release contents and rolling updates](docs/RELEASE_CONTENTS.md).
-
 ## Development
 
-The frontend starts at [index.html](index.html); [js/](js/) contains editor logic and [css/](css/) contains styles. The public backend lives in [backend/](backend/) and installs its locked dependencies with `npm ci`. Existing checks are in [tests/](tests/); run `node --test` with a hard 60-second process timeout. No tests were added for this release.
-
-The current translation catalogs are JavaScript modules. A downloadable JSON translation/contribution system is planned separately and is not included in this release.
+The frontend starts at [index.html](index.html); [js/](js/) contains editor logic and [css/](css/) contains styles. The public backend lives in [backend/](backend/) and installs its locked dependencies with `npm ci`. Existing checks are in [tests/](tests/); run `node --test` with a hard 60-second process timeout.
 
 ## AI-assisted development
 
