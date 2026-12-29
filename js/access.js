@@ -8,6 +8,12 @@
   const CHANNEL = 'osu-description-editor:session';
   const HTTP_UNAUTHORIZED = 401;
 
+  function validateSessionUser(value) {
+    if (!Number.isSafeInteger(value.user?.id) || value.user.id <= 0 || typeof value.user.username !== 'string' || !TOKEN.test(value.csrfToken)) {
+      throw l10n.error(() => (l10n.t("access.invalid-player-identity-data")));
+    }
+  }
+
   class Access {
     constructor() {
       this.state = Object.freeze({ authenticated: false, checking: true });
@@ -81,13 +87,23 @@
 
     async system(action, selection) {
       this.require();
-      if (!this.state.permissions?.systemSettings || !['status', 'check', 'install', 'rollback'].includes(action)) {
+      if (!this.state.permissions?.systemSettings || !['status', 'check', 'review', 'install', 'rollback'].includes(action)) {
         throw l10n.error(() => l10n.t('system.not-authorized'));
       }
       return this.siteRequest({
         path: '/api/admin/updates' + (action === 'status' ? '' : '/' + action),
         method: action === 'status' ? 'GET' : 'POST',
         headers: { 'X-CSRF-Token': this.state.csrfToken, ...(selection ? { 'X-Update-Selection': selection } : {}) },
+      });
+    }
+
+    mergeChangelog({ selection, revision, entries }) {
+      this.require();
+      if (!this.state.permissions?.systemSettings) throw l10n.error(() => l10n.t('system.not-authorized'));
+      return this.siteRequest({
+        path: '/api/admin/updates/changelog', method: 'POST',
+        headers: { 'X-CSRF-Token': this.state.csrfToken, 'X-Update-Selection': selection, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ revision, entries }),
       });
     }
 
@@ -132,9 +148,7 @@
     acceptSession(value, announce) {
       if (typeof value.authenticated !== 'boolean') throw l10n.error(() => (l10n.t("access.invalid-login-status-data")));
       if (!value.authenticated) return this.invalidate();
-      if (!Number.isSafeInteger(value.user?.id) || value.user.id <= 0 || typeof value.user.username !== 'string' || !TOKEN.test(value.csrfToken)) {
-        throw l10n.error(() => (l10n.t("access.invalid-player-identity-data")));
-      }
+      validateSessionUser(value);
       if (Object.hasOwn(value.user, 'coverUrl')) global.OsuAccountProfile.coverUrl(value.user.coverUrl);
       const changed = value.csrfToken !== this.lastCsrf;
       this.lastCsrf = value.csrfToken;

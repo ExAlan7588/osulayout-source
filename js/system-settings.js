@@ -6,8 +6,10 @@
   const get = id => document.getElementById(id);
 
   class SystemSettings {
-    constructor({ access }) {
+    constructor({ access, review }) {
       this.access = access;
+      this.review = review;
+      review.onChange(() => { if (this.value) this.render(); else review.controls(); });
       this.value = null;
       this.pending = false;
       this.timer = null;
@@ -19,7 +21,7 @@
       get('updateInstallBtn').onclick = () => this.confirm('install');
       get('updateRollbackBtn').onclick = () => this.confirm('rollback');
       get('updateCancelBtn').onclick = () => { get('updateConfirmation').hidden = true; };
-      get('updateConfirmBtn').onclick = () => this.perform(this.confirmation);
+      get('updateConfirmBtn').onclick = () => this.perform(this.confirmation.action, this.confirmation.selection);
       l10n.onChange(() => { if (this.value) this.render(); });
     }
 
@@ -29,6 +31,7 @@
       if (allowed) return;
       clearTimeout(this.timer);
       this.value = null;
+      this.review.reset();
       get('systemSettingsDialog').close();
       get('updateConfirmation').hidden = true;
     }
@@ -41,9 +44,11 @@
     }
 
     confirm(action) {
-      this.confirmation = action;
       const version = action === 'install' ? this.value.candidate.version : this.value.rollbackRevision;
+      const selection = action === 'install' ? this.value.candidate.selection : this.value.rollbackRevision;
+      this.confirmation = Object.freeze({ action, selection });
       l10n.text(get('updateConfirmationText'), () => l10n.t('system.confirm-' + action, [version]));
+      get('updateLogUnsaved').hidden = action !== 'install' || !this.review.dirty;
       get('updateConfirmation').hidden = false;
       get('updateConfirmBtn').focus();
     }
@@ -51,6 +56,8 @@
     render() {
       const value = this.value;
       const running = value.job?.status === 'running';
+      const pending = this.pending || this.review.pending;
+      this.review.setCandidate({ candidate: value.candidate, busy: this.pending || running });
       l10n.text(get('updateCurrent'), () => value.recoveryRequired ? l10n.t('system.current-uncertain', [value.current.version]) : value.current.version);
       get('updateRevision').textContent = value.current.revision;
       get('updateRecoveryWarning').hidden = !value.recoveryRequired;
@@ -58,12 +65,17 @@
       l10n.text(get('updateCandidate'), () => value.candidate?.version ?? l10n.t('system.no-candidate'));
       get('updateNotes').textContent = value.candidate?.notes ?? '';
       l10n.text(get('updateChecked'), () => value.checkedAt ? l10n.date(value.checkedAt) : l10n.t('system.not-checked'));
-      get('updateInstallBtn').disabled = this.pending || running || !value.available || value.recoveryRequired;
-      get('updateRollbackBtn').disabled = this.pending || running || !value.canRollback;
-      get('updateCheckBtn').disabled = this.pending || running;
-      get('updateRefreshBtn').disabled = this.pending;
+      this.renderControls({ value, pending, running });
       this.renderJob(value.job);
       this.renderHistory(value.history);
+    }
+
+    renderControls({ value, pending, running }) {
+      get('updateInstallBtn').disabled = pending || running || !value.available || value.recoveryRequired;
+      get('updateRollbackBtn').disabled = pending || running || !value.canRollback;
+      get('updateCheckBtn').disabled = pending || running;
+      get('updateRefreshBtn').disabled = pending;
+      get('updateConfirmBtn').disabled = pending || running;
     }
 
     renderJob(job) {
@@ -86,7 +98,7 @@
       get('updateHistoryEmpty').hidden = entries.length > 0;
     }
 
-    async perform(action) {
+    async perform(action, confirmedSelection) {
       if (this.pending) return;
       clearTimeout(this.timer);
       this.pending = true;
@@ -94,8 +106,7 @@
       get('updateConfirmation').hidden = true;
       if (this.value) this.render();
       try {
-        const selection = action === 'install' ? this.value.candidate.selection : this.value?.rollbackRevision;
-        this.value = await this.access.system(action, selection);
+        this.value = await this.access.system(action, confirmedSelection);
         this.render();
         if (this.value.job?.status === 'running' && get('systemSettingsDialog').open) {
           this.timer = setTimeout(() => this.perform('status'), POLL_INTERVAL_MS);
@@ -110,5 +121,5 @@
     }
   }
 
-  global.OsuSystemSettings = new SystemSettings({ access: global.OsuAccess });
+  global.OsuSystemSettings = new SystemSettings({ access: global.OsuAccess, review: global.OsuUpdateChangelog });
 })(window);

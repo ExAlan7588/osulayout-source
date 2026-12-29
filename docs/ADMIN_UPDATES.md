@@ -14,7 +14,7 @@
 
 更新器只讀取受保護伺服器環境檔中的 UPDATER_REPOSITORY（發布倉庫）與 UPDATER_SOURCE_REPOSITORY（對應的公開原始碼倉庫），兩者都必須明確填入 OWNER/REPOSITORY。合法自行部署者可設定自己的兩個受信任倉庫；程式沒有固定原作者倉庫，也不會在設定缺失時自動補入來源。原作者站與原作者倉庫的辨識連結不參與更新來源選擇。
 
-對於熱更新，瀏覽器只能提出固定的 status、check、install、rollback 操作及伺服器產生的版本 selection。公開更新管理 API 與本機更新 socket 都不接受請求本文，並拒絕查詢參數。沒有可提交 repository、owner、下載 URL、source URL 或 shell 指令的欄位。Release 的 sourceUrl 必須是 UPDATER_SOURCE_REPOSITORY 下的完整 commit 網址，且該公開 commit 可讀取；執行包 manifest 的 publicRepository 也必須等於設定的原始碼倉庫。
+對於熱更新，瀏覽器只能提出固定的 status、check、review、install、rollback 操作及伺服器產生的版本 selection。這些操作與本機更新 socket 不接受請求本文，並拒絕查詢參數。另有管理員更新紀錄合併 API，只接受 revision 與 entries 文字資料；selection 由標頭傳入。沒有可提交 repository、owner、下載 URL、source URL 或 shell 指令的欄位。Release 的 sourceUrl 必須是 UPDATER_SOURCE_REPOSITORY 下的完整 commit 網址，且該公開 commit 可讀取；執行包 manifest 的 publicRepository 也必須等於設定的原始碼倉庫。
 
 修改受信任來源需由部署者修改受保護設定並重啟更新器，再重新檢查版本。來源、權限、固定 commit、附件或雜湊不符會明確失敗；不切換至其他倉庫、鏡像站或下載網址，也不執行 Release 提供的命令。若更改原始碼倉庫，舊執行包的來源標記亦須符合目前設定，否則回復驗證會明確失敗。
 
@@ -22,7 +22,7 @@
 
 | 檔案 | 內容 |
 | --- | --- |
-| osulayout-update.json | schema、Release 標籤、完整 revision、公開 source commit、執行包 SHA256 與大小 |
+| osulayout-update.json | schema、Release 標籤、完整 revision、公開 source commit、執行包 SHA256 與大小，以及更新紀錄快照與其檔案 SHA256 |
 | osulayout-runtime.tar.gz | runtime、release.json、release-manifest.json 及版本化 public-assets |
 
 從完整 commit 匯出後產生附件。匯出及封裝時都必須明確設定 UPDATER_SOURCE_REPOSITORY，並與更新服務設定相同；兩個工具共用倉庫格式驗證，缺少或格式錯誤會直接停止。輸出目錄必須尚未存在，RELEASE_TAG 要與 Release 完全一致，公開來源網址要指向設定倉庫中的完整公開 commit。
@@ -45,7 +45,7 @@ PowerShell 使用 `$env:UPDATER_SOURCE_REPOSITORY = 'ExAlan7588/osulayout-source
 
 1. 核對服務帳號、PM2_HOME、應用名稱、Node/npm/PM2 路徑及網站環境檔，沿用原有 PM2 daemon。網站必須已是指定數量的 cluster worker；首次 fork 轉 cluster 另行維護。
 2. 手動部署包含本功能的完整 runtime，放在 UPDATER_RELEASES_DIR 內。將 .env.example 的 ADMIN_OSU_USER_ID、UPDATE_SOCKET_PATH、WORKER_EVENTS_DIR 合併進現有環境檔，沿用 OAuth、Redis、namespace 及網站來源。
-3. 將 updater/、backend/http.js、backend/errors.js、package.json 與鎖定檔放入固定工具目錄，例如 /opt/osulayout-updater，執行 npm ci --omit=dev --ignore-scripts。工具目錄獨立於網站版本，更新器自身需另行部署及重啟。
+3. 將 updater/、backend/http.js、backend/errors.js、js/changelog-model.js、package.json 與鎖定檔放入固定工具目錄，例如 /opt/osulayout-updater，執行 npm ci --omit=dev --ignore-scripts。工具目錄獨立於網站版本，更新器自身需另行部署及重啟。既有更新器加入紀錄比對功能時，也需更新這些工具檔；保留伺服器現有的環境設定與必要的 PM2 相容修改。
 4. 依 deploy/updater.env.example 建立受保護的 /etc/osulayout/updater.env，替換所有倉庫、INITIAL_RELEASE 與公開 commit 佔位內容。網站 WORKER_EVENTS_DIR 與更新器 UPDATER_WORKER_EVENTS_DIR 必須相同，socket 亦同。
 5. 依 deploy/osulayout-updater.service 調整帳號、群組、PM2_HOME 及路徑，再安裝 systemd 服務。更新器使用原服務帳號，需能操作原 PM2、讀取網站設定、寫入版本、狀態與資產目錄；不需 root。socket 與狀態僅允許該帳號讀寫。
 6. 建立狀態與 worker events 目錄，先重載網站，確認每個 worker 有 ready 紀錄，再啟動更新器。Caddy 須已使用 deploy/assets.Caddyfile 的版本資產路由，並可讀取資產目錄。更新期間不修改 Caddy 設定。
@@ -56,6 +56,19 @@ systemd 使用 RuntimeDirectory 管理 socket。手動啟動若因異常退出�
 首次啟動記錄現有部署，之後讀取持久化 state.json。執行中被停止的工作標記 interrupted，不自動重送或回復。狀態檔損壞會停止啟動，不會重建成假初始狀態。
 
 ## 切換、回復與資料
+
+### 在熱更新介面合併更新紀錄
+
+1. 檢查更新後，按「比對／重新載入紀錄」。伺服器重新核對所選 Release、附件與 selection，再讀取最新網站紀錄。
+2. 選擇一筆，並列查看網站與包內內容。預設保留網站既有內容，加入包內獨有紀錄；可逐筆按「保留網站這筆」、「採用包內這筆」，或編輯合併結果。更新紀錄及此編輯區保留繁體中文，不納入翻譯 JSON。
+3. 按「儲存合併紀錄（立即公開）」後寫入 Redis，所有訪客即可閱讀。此步驟與安裝分開；安裝失敗或回復程式不撤銷已公開的文字。尚未儲存的草稿不會隨安裝發布，可先下載 JSON 備份。
+4. 按「立即更新」並確認，才執行程式切換。關閉後重新開啟同一頁面的設定保留草稿；重新整理或登出不保留草稿。
+
+合併以 ID 優先配對，再比對版本；相同版本但 ID 不同時保留網站 ID，避免複製成兩筆。ID 與版本分別指向不同紀錄時明確報錯，需先透過「撰寫更新紀錄」處理識別衝突。合併保留雙方每筆紀錄，不提供刪除功能。儲存會重新驗證 Release selection，並使用 Redis 原子修訂比對；若其他分頁先發布，回傳 409 並保留草稿，需下載備份、重新比對後處理。
+
+新版打包工具把指定 runtime 的 js/changelog-data.js 內容及 SHA256 寫入 descriptor；安裝時核對 runtime manifest 的對應雜湊。紀錄快照隨 descriptor 一起受 GitHub 附件 digest 及 selection 綁定。舊 schema 1 附件仍可安裝，但缺少快照時明確顯示無法比對，不宣稱已合併；需要使用新版工具重新打包。網站與獨立更新服務都需更新後，才有完整比對操作。
+
+### 程式部署
 
 更新依序下載、驗證、安裝鎖定依賴、發布版本化資產、PM2 reload、逐一驗證所有 worker，最後保存啟動配置。依賴安裝使用 ignore-scripts；未來依賴若需要安裝腳本，需明確調整發布契約，不在執行時自動放寬。
 

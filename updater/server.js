@@ -3,7 +3,7 @@
 const { json, requireMethod, requireEmptyBody } = require('../backend/http');
 const { HttpError, HTTP } = require('../backend/errors');
 const { OWNER_ONLY_FILE } = require('./config');
-const PATHS = Object.freeze(['/status', '/check', '/install', '/rollback']);
+const PATHS = Object.freeze(['/status', '/check', '/review', '/install', '/rollback']);
 
 function createHandler({ config, controller, report }) {
   return async (request, response) => {
@@ -18,6 +18,7 @@ function createHandler({ config, controller, report }) {
       let value;
       if (request.url === '/status') value = controller.status();
       else if (request.url === '/check') value = await controller.check();
+      else if (request.url === '/review') value = await controller.review(request.headers['x-update-selection']);
       else value = await controller.start({ action: request.url.slice(1),
         selection: request.headers['x-update-selection'], userId: config.adminUserId });
       json(response, HTTP.OK, value);

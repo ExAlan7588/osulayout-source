@@ -66,6 +66,9 @@ async function prepare({ config, job, fs, tar, github, checksum, pipeline, creat
   await extractRuntime({ archive, directory: runtime, tar });
   const manifest = await verifyRuntime({ directory: runtime, revision: job.release.revision,
     sourceRepository: config.sourceRepository, fs, checksum });
+  if (job.release.changelog && manifest.files['js/changelog-data.js'] !== job.release.changelog.sha256) {
+    throw new Error('Runtime changelog does not match the reviewed release snapshot.');
+  }
   await stage('installing');
   await manager.install(runtime);
   return { target: { directory: runtime, revision: job.release.revision, version: job.release.version, sourceUrl: job.release.sourceUrl }, manifest };

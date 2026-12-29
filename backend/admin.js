@@ -6,6 +6,8 @@ const ACTIONS = Object.freeze({
   '/api/admin/changelog': { method: 'POST', action: 'changelog' },
   '/api/admin/updates': { method: 'GET', action: 'status' },
   '/api/admin/updates/check': { method: 'POST', action: 'check' },
+  '/api/admin/updates/review': { method: 'POST', action: 'review' },
+  '/api/admin/updates/changelog': { method: 'POST', action: 'merge' },
   '/api/admin/updates/install': { method: 'POST', action: 'install' },
   '/api/admin/updates/rollback': { method: 'POST', action: 'rollback' },
 });
@@ -20,7 +22,7 @@ function requireMutation({ context, session, config, digest }) {
 
 function updateSelection({ action, request }) {
   const selection = request.headers['x-update-selection'];
-  if (action === 'install' && !/^[a-f0-9]{64}$/.test(selection ?? '')) {
+  if (['install', 'review', 'merge'].includes(action) && !/^[a-f0-9]{64}$/.test(selection ?? '')) {
     throw new HttpError(HTTP.BAD_REQUEST, '請先檢查並選擇更新版本。', { code: 'invalid_update_selection' });
   }
   if (action === 'rollback' && !/^[a-f0-9]{40}$/.test(selection ?? '')) {
@@ -29,8 +31,25 @@ function updateSelection({ action, request }) {
   return selection;
 }
 
+function createChangelogActions({ changelog, sessions, control }) {
+  return async ({ context, session, action }) => {
+    const value = action === 'review' ? null : await changelog.readSubmission(context.request);
+    if (action === 'review') requireEmptyBody(context.request);
+    let release;
+    if (action !== 'changelog') {
+      const selection = updateSelection({ action, request: context.request });
+      release = await control({ action: 'review', selection, userId: session.value.user.id });
+    }
+    await sessions.recheck(session);
+    if (action === 'review') return { release, current: await changelog.current() };
+    context.trace.record({ operation: action === 'merge' ? 'changelog_merge' : 'changelog_publish' });
+    return action === 'merge' ? changelog.merge(value, release.changelog.entries) : changelog.publish(value);
+  };
+}
+
 function createAdmin({ config, sessions, digest, control, revision, changelog }) {
   const allowed = user => user.id === config.adminUserId;
+  const changelogAction = createChangelogActions({ changelog, sessions, control });
   const route = async context => {
     const session = await sessions.requireSession(context.request);
     context.trace.record({ userId: session.value.user.id, operation: 'admin_update' });
@@ -41,11 +60,9 @@ function createAdmin({ config, sessions, digest, control, revision, changelog })
     if (!command || context.url.search) throw new HttpError(HTTP.NOT_FOUND, '找不到系統操作。', { code: 'admin_route_not_found' });
     requireMethod(context.request, command.method);
     if (command.method === 'POST') requireMutation({ context, session, config, digest });
-    if (command.action === 'changelog') {
-      context.trace.record({ operation: 'changelog_publish' });
-      const value = await changelog.readSubmission(context.request);
-      await sessions.recheck(session);
-      return json(context.response, HTTP.OK, await changelog.publish(value));
+    if (['changelog', 'review', 'merge'].includes(command.action)) {
+      const value = await changelogAction({ context, session, action: command.action });
+      return json(context.response, HTTP.OK, value);
     }
     requireEmptyBody(context.request);
     const selection = updateSelection({ action: command.action, request: context.request });

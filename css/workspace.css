@@ -78,7 +78,7 @@ body:has(.app[data-view=home]) { overflow: auto; }
   transform: scaleX(0);
   transition: transform .14s ease-out;
 }
-.nav-current::after, .topbar__actions .btn:not(.btn--primary):hover::after,
+.nav-current[aria-current=page]::after, .topbar__actions .btn:not(.btn--primary):hover::after,
 :is(.edit-modes,.preview-modes,.panel-pages) [aria-pressed=true]::after { transform: scaleX(1); }
 #helpBtn { margin-left: auto; }
 #helpBtn .icon { width: 19px; height: 19px; }

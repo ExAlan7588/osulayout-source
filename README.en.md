@@ -25,6 +25,8 @@ System settings provide update checks, confirmed installation, and rollback to t
 
 Choose **Help translate** in the flag menu to download the Traditional Chinese source zh-Hant.json or an existing language JSON and view its string count and completion. The **Changelog** navigation button is translated; **release-note contents are excluded.** See [the contribution guide](docs/TRANSLATING.md).
 
+Administrators can compare website changelog entries with an update package in system settings, keep either version or edit each entry, and save the merged result. Saving publishes the text immediately; installing the application remains a separate action. This requires the updated release assets and independent updater service. See [administrator updates](docs/ADMIN_UPDATES.md).
+
 For problems, suggestions, or translation submissions, open **Contact and feedback** from the home footer or Help to find osu!, Discord, and Gmail contact details.
 
 ## Local service

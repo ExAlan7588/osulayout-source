@@ -8,7 +8,7 @@ const { LOCAL_ORIGIN, descriptionOf } = require('./js/description');
 
 const LOCAL = new URL(LOCAL_ORIGIN);
 const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', md: 'text/plain', ogg: 'audio/ogg' };
-const STATIC = /^\/(?:index\.html|README(?:\.en)?\.md|beatmark\.svg|guest-avatar\.png|(?:Ciallo|Meguru%20Ciallo)\.ogg|js\/[a-z-]+\.js|css\/[a-z-]+\.css|players\.example\.json)$/;
+const STATIC = /^\/(?:index\.html|README(?:\.en)?\.md|beatmark\.(?:svg|png)|guest-avatar\.png|(?:Ciallo|Meguru%20Ciallo)\.ogg|js\/[a-z-]+\.js|css\/[a-z-]+\.css|players\.example\.json)$/;
 const API = /^\/api\/(description|beatmapsets)\/([1-9]\d*)$/;
 const COVER = /^\/api\/cover\/([1-9]\d*)\/(card|fullsize)$/;
 const COVER_FILES = { card: 'card@2x.jpg', fullsize: 'fullsize.jpg' };

@@ -5,7 +5,7 @@ const { HttpError, HTTP } = require('../backend/errors');
 function publicRelease(value) {
   if (!value) return null;
   const { version, revision, notes, publishedAt, url, selection } = value;
-  return { version, revision, notes, publishedAt, url, selection };
+  return { version, revision, notes, publishedAt, url, selection, changelog: value.changelog ?? null };
 }
 
 function publicState(value) {
@@ -48,14 +48,25 @@ class UpdateController {
     if (!candidate || candidate.selection !== selection) throw new Error('Update selection changed; check releases again.');
     const release = await this.github.release(candidate.releaseId);
     if (release.selection !== selection) throw new Error('The selected GitHub release changed; check releases again.');
-    if (release.revision === this.state.current.revision) throw new Error('The selected revision is already deployed.');
     return release;
+  }
+
+  async review(selection) {
+    if (this.busy) throw new HttpError(HTTP.UNAVAILABLE, '更新服務正在處理另一項操作。', { code: 'update_busy' });
+    this.busy = true;
+    try {
+      const release = await this.selected(selection);
+      if (!release.changelog) throw new Error('此更新包未附更新紀錄快照，請使用新版工具重新打包。');
+      return publicRelease(release);
+    } finally { this.busy = false; }
   }
 
   async targetFor({ action, selection }) {
     if (action === 'install') {
       if (this.state.recovery) throw new Error('Inspect the failed deployment and restore the previous release before installing another version.');
-      return { release: await this.selected(selection), rollbackTarget: null };
+      const release = await this.selected(selection);
+      if (release.revision === this.state.current.revision) throw new Error('The selected revision is already deployed.');
+      return { release, rollbackTarget: null };
     }
     const rollbackTarget = this.state.recovery ?? this.state.previous;
     if (!rollbackTarget) throw new Error('No previous release is available.');

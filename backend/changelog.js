@@ -3,6 +3,7 @@
 const { HttpError, HTTP } = require('./errors');
 const { json, requireMethod } = require('./http');
 const model = require('../js/changelog-model');
+const { mergeSubmission } = require('./changelog-merge');
 
 async function readSubmission(request) {
   if (request.headers['content-type']?.split(';')[0].trim() !== 'application/json') {
@@ -29,15 +30,35 @@ function submission(value, random) {
   }
 }
 
-function createChangelog({ store, initial, random }) {
+function createView(initial) {
   const baseline = model.entries(initial);
-  const load = async () => model.document(await store.readJson('changelog') ?? { revision: 0, entries: [] });
-  const view = saved => {
+  return saved => {
     const ids = new Set(saved.entries.map(item => item.id));
-    const entries = [...saved.entries, ...baseline.filter(item => !ids.has(item.id))]
+    const versions = new Set(saved.entries.map(item => item.version));
+    const entries = [...saved.entries, ...baseline.filter(item => !ids.has(item.id) && !versions.has(item.version))]
       .sort((left, right) => right.date.localeCompare(left.date));
     return model.document({ revision: saved.revision, entries });
   };
+}
+
+function createCommit({ store, view }) {
+  return async ({ saved, command, next }) => {
+    const result = view(next);
+    if (saved.revision !== command.revision || !await store.publishChangelog({ revision: command.revision, value: next })) {
+      throw conflict();
+    }
+    return result;
+  };
+}
+
+function conflict() {
+  return new HttpError(HTTP.CONFLICT, '其他頁面已發布更新。請先備份文字，再重新載入清單核對後發布。', { code: 'changelog_conflict' });
+}
+
+function createChangelog({ store, initial, random }) {
+  const view = createView(initial);
+  const load = async () => model.document(await store.readJson('changelog') ?? { revision: 0, entries: [] });
+  const commit = createCommit({ store, view });
   const publish = async value => {
     const command = submission(value, random);
     const saved = await load();
@@ -49,11 +70,14 @@ function createChangelog({ store, initial, random }) {
       throw new HttpError(HTTP.CONFLICT, '此版本已有更新紀錄，請選取該紀錄編輯。', { code: 'changelog_version_exists' });
     }
     const next = { revision: saved.revision + 1, entries: [command.entry, ...saved.entries.filter(item => item.id !== command.entry.id)] };
-    const result = view(next);
-    if (saved.revision !== command.revision || !await store.publishChangelog({ revision: command.revision, value: next })) {
-      throw new HttpError(HTTP.CONFLICT, '其他頁面已發布更新。請先備份文字，再重新載入清單核對後發布。', { code: 'changelog_conflict' });
-    }
-    return result;
+    return commit({ saved, command, next });
+  };
+  const merge = async (value, incoming) => {
+    const saved = await load();
+    if (Number.isSafeInteger(value?.revision) && saved.revision !== value.revision) throw conflict();
+    const command = mergeSubmission({ value, current: view(saved), incoming });
+    const next = { revision: saved.revision + 1, entries: command.entries };
+    return commit({ saved, command, next });
   };
   const route = async context => {
     requireMethod(context.request, 'GET');
@@ -61,7 +85,7 @@ function createChangelog({ store, initial, random }) {
     context.trace.record({ operation: 'changelog_read' });
     return json(context.response, HTTP.OK, view(await load()));
   };
-  return Object.freeze({ route, publish, readSubmission });
+  return Object.freeze({ route, publish, merge, current: async () => view(await load()), readSubmission });
 }
 
 module.exports = { createChangelog };

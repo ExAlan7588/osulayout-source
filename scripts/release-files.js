@@ -1,7 +1,7 @@
 'use strict';
 
 const COMMON_FILES = Object.freeze([
-  'index.html', 'beatmark.svg', 'guest-avatar.png', 'public-server.js',
+  'index.html', 'beatmark.svg', 'beatmark.png', 'guest-avatar.png', 'public-server.js',
   'release.json', 'package.json', 'package-lock.json', 'LICENSE',
   'THIRD_PARTY_NOTICES.md', 'licenses/Tar.txt', 'backend', 'css', 'js',
 ]);

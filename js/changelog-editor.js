@@ -126,6 +126,7 @@
     }
   }
 
+  global.OsuChangelogDownload = download;
   global.OsuChangelogEditor = new ChangelogEditor({
     access: global.OsuAccess, changelog: global.OsuChangelog, renderEntry: global.OsuChangelogEntry,
   });

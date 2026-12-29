@@ -2,7 +2,7 @@
 
 const { HttpError, HTTP } = require('./errors');
 const MIME = Object.freeze({ html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', ogg: 'audio/ogg' });
-const ASSET = /^\/(?:index\.html|beatmark\.svg|guest-avatar\.png|(?:Ciallo|Meguru%20Ciallo)\.ogg|js\/[a-z-]+\.js|css\/[a-z-]+\.css)$/;
+const ASSET = /^\/(?:index\.html|beatmark\.(?:svg|png)|guest-avatar\.png|(?:Ciallo|Meguru%20Ciallo)\.ogg|js\/[a-z-]+\.js|css\/[a-z-]+\.css)$/;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, letter => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[letter]);
@@ -37,7 +37,8 @@ function createAssets({ read, config }) {
       body = body.toString('utf8').replace('src="js/local-access.js"', 'src="js/access.js"')
         .replace('id="sourceLink" href="README.md"', 'id="sourceLink" href="/source"')
         .replace('rel="canonical" href="https://osulayout.com/"', 'rel="canonical" href="' + escapeHtml(config.origin) + '/"')
-        .replace('property="og:url" content="https://osulayout.com/"', 'property="og:url" content="' + escapeHtml(config.origin) + '/"');
+        .replace('property="og:url" content="https://osulayout.com/"', 'property="og:url" content="' + escapeHtml(config.origin) + '/"')
+        .replace('property="og:image" content="https://osulayout.com/beatmark.png"', 'property="og:image" content="' + escapeHtml(config.origin) + '/beatmark.png"');
     }
     return { type: MIME[file.split('.').at(-1)], body };
   };

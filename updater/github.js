@@ -1,6 +1,7 @@
 'use strict';
 
-const { sourceUrl, REVISION, SCHEMA, DESCRIPTOR_NAME, ARCHIVE_NAME } = require('./config');
+const { sourceUrl, REVISION, SHA256, SCHEMA, DESCRIPTOR_NAME, ARCHIVE_NAME } = require('./config');
+const changelogModel = require('../js/changelog-model');
 const API_ORIGIN = 'https://api.github.com';
 const API_VERSION = '2022-11-28';
 const HTTP_NOT_FOUND = 404;
@@ -22,7 +23,15 @@ function validateDescriptor(value, { release, archive, config }) {
     throw new Error('Release descriptor does not match its GitHub release and runtime asset.');
   }
   sourceUrl(value.sourceUrl, config.sourceRepository);
+  validateChangelog(value);
   return value;
+}
+
+function validateChangelog(descriptor) {
+  if (!Object.hasOwn(descriptor, 'changelog')) return;
+  const snapshot = descriptor.changelog;
+  if (!SHA256.test(snapshot?.sha256 ?? '')) throw new Error('Invalid changelog snapshot checksum.');
+  changelogModel.entries(snapshot.entries);
 }
 
 function validateRelease(release) {
@@ -83,6 +92,7 @@ function createGitHub({ config, fetchPage, digest }) {
     return Object.freeze({
       releaseId: release.id, version: descriptor.version, revision: descriptor.revision, sourceUrl: descriptor.sourceUrl,
       notes: release.body ?? '', publishedAt: release.published_at, archive,
+      changelog: descriptor.changelog ?? null,
       selection: digest(identity), url: 'https://github.com/' + config.repository + '/releases/tag/' + encodeURIComponent(release.tag_name),
     });
   };

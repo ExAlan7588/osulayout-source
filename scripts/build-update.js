@@ -7,6 +7,12 @@ const { resolve, join } = require('node:path');
 const tar = require('tar');
 const { verifyRuntime, walk } = require('../updater/runtime-files');
 const { SCHEMA, ARCHIVE_NAME, DESCRIPTOR_NAME, sourceUrl, repositorySetting } = require('../updater/config');
+const changelogModel = require('../js/changelog-model');
+
+async function changelogSnapshot(directory) {
+  const path = join(directory, 'js', 'changelog-data.js');
+  return { sha256: await checksum(path), entries: changelogModel.entries(require(path)) };
+}
 
 async function checksum(file) {
   const hash = createHash('sha256');
@@ -31,6 +37,7 @@ async function main() {
   await tar.create({ file: archive, cwd: directory, gzip: true, portable: true, strict: true }, files.sort());
   const metadata = await fs.stat(archive);
   const descriptor = { schema: SCHEMA, version, revision: release.revision, sourceUrl: verifiedSourceUrl,
+    changelog: await changelogSnapshot(directory),
     runtime: { name: ARCHIVE_NAME, size: metadata.size, sha256: await checksum(archive) } };
   await fs.writeFile(join(destination, DESCRIPTOR_NAME), JSON.stringify(descriptor, null, 2) + String.fromCharCode(10), { flag: 'wx' });
   console.log(JSON.stringify({ directory: destination, version, revision: release.revision,

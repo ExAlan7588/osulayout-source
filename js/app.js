@@ -140,6 +140,7 @@
     const raw = view === 'source';
     const home = view === 'home';
     app.dataset.view = view;
+    $('.nav-current').setAttribute('aria-current', home ? 'false' : 'page');
     el.workspace.hidden = home;
     el.emptyState.hidden = !home;
     el.toolbar.hidden = el.editorWrap.hidden = !raw;
@@ -150,14 +151,13 @@
     if (raw) el.textarea.focus();
   }
 
-  function showDraft(draft) {
+  function showDraft(draft, view = draft.text || draft.blocks?.length ? 'blocks' : 'home') {
     pendingBlocks = undefined;
     clearTimeout(saveTimer);
     $('#rawHelp').hidden = true;
     setSource(draft.text);
     el.textarea.scrollTop = el.previewScroll.scrollTop = 0;
-    const occupied = draft.text || draft.blocks?.length;
-    showView(occupied ? 'blocks' : 'home');
+    showView(view);
     blocks.open(draft);
     restorePanel(draft.panel);
   }
@@ -2077,7 +2077,7 @@
   setPreviewMode(loadPreviewMode());
   el.colorTool.style.setProperty('--swatch', el.colorInput.value);
   renderQuickCards();
-  showDraft(library.current);
+  showDraft(library.current, 'home');
   function accessChanged(state) {
     if (!state.authenticated) {
       collage.clearRemote();

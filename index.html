@@ -16,7 +16,13 @@
   <meta property="og:site_name" content="osu! Layout">
   <meta property="og:title" content="osu! Layout | 譜面說明編輯器">
   <meta property="og:description" content="輕鬆製作 osu! 譜面說明，支援 BBCode 編輯、即時預覽、排版範本與本機草稿。">
+  <meta property="og:image" content="https://osulayout.com/beatmark.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:image:alt" content="osu! Layout Logo">
   <meta property="og:locale" content="zh_TW">
+  <meta name="twitter:card" content="summary">
   <meta name="theme-color" content="#66ccff">
   <link rel="icon" type="image/svg+xml" sizes="any" href="beatmark.svg">
   <link rel="stylesheet" href="css/nunito.css">
@@ -85,7 +91,7 @@
         <img src="beatmark.svg" alt="" draggable="false">
       </button>
       <nav class="topbar__actions" aria-label="" data-l10n-aria-label="interface.main-actions">
-        <span class="nav-current" data-help-topic="blocks" tabindex="0" aria-current="page" data-l10n="interface.editor"></span>
+        <span class="nav-current" data-help-topic="blocks" tabindex="0" aria-current="false" data-l10n="interface.editor"></span>
         <button type="button" class="btn editing-only" id="templatesBtn" data-help-topic="builder" title="" data-l10n-title="interface.build-panels-quick-templates-and-layouts" data-l10n="interface.build-panel"></button>
         <button type="button" class="btn" id="libraryBtn" data-help-topic="library" title="" data-l10n-title="interface.drafts-personal-templates-and-version-history" data-l10n="interface.my-work"></button>
         <button type="button" class="btn editing-only" id="materialsBtn" data-help-topic="materials" data-l10n="interface.materials"></button>
@@ -1432,6 +1438,7 @@
         <p class="gen__help--error" id="updateRecoveryWarning" role="status" hidden></p>
         <section class="system-settings__confirmation" id="updateConfirmation" hidden>
           <p id="updateConfirmationText"></p>
+          <p id="updateLogUnsaved" lang="zh-Hant" translate="no" hidden>尚有未儲存的合併草稿。安裝程式不會發布這些文字；如需公開，請先儲存合併紀錄。</p>
           <div class="system-settings__buttons">
             <button type="button" class="btn btn--primary" id="updateConfirmBtn" data-l10n="system.confirm"></button>
             <button type="button" class="btn" id="updateCancelBtn" data-l10n="interface.cancel"></button>
@@ -1441,6 +1448,39 @@
           <h3 id="updateJobStatus"></h3><p id="updateJobStage"></p><pre id="updateJobError" hidden></pre>
         </section>
         <h3 data-l10n="system.notes"></h3><pre class="system-settings__notes" id="updateNotes"></pre>
+        <section class="update-log" lang="zh-Hant" translate="no" aria-labelledby="updateLogHeading">
+          <h3 id="updateLogHeading">更新紀錄比對與合併</h3>
+          <p>比對網站現有紀錄與所選更新包。預設保留網站內容，並加入包內新增紀錄；同一筆可改用包內內容或手動編輯。儲存後立即公開，程式安裝須另行確認。</p>
+          <button type="button" class="btn" id="updateLogReviewBtn" disabled>比對／重新載入紀錄</button>
+          <p id="updateLogUnavailable" hidden>此更新包未附紀錄快照，或更新服務尚未支援比對。請使用新版工具打包，並更新獨立更新服務。</p>
+          <p class="gen__help--error" id="updateLogChanged" hidden>所選版本已改變。請先下載草稿備份，再重新比對。</p>
+          <p class="gen__help--error" id="updateLogError" role="alert" hidden></p>
+          <p id="updateLogStatus" role="status" hidden></p>
+          <div class="update-log__editor" id="updateLogEditor" hidden>
+            <p id="updateLogSummary"></p>
+            <label>選擇紀錄<select id="updateLogSelect"></select></label>
+            <div class="update-log__comparison">
+              <details open><summary>網站目前內容</summary><pre id="updateLogCurrent"></pre></details>
+              <details open><summary>更新包內內容</summary><pre id="updateLogIncoming"></pre></details>
+            </div>
+            <div class="system-settings__buttons">
+              <button type="button" class="btn" id="updateLogKeepBtn">保留網站這筆</button>
+              <button type="button" class="btn" id="updateLogTakeBtn">採用包內這筆</button>
+            </div>
+            <fieldset id="updateLogFields">
+              <legend>合併結果（可直接編輯）</legend>
+              <label>版本<input id="updateLogVersion" type="text" required></label>
+              <label>日期<input id="updateLogDate" type="date"></label>
+              <label>標題<input id="updateLogTitle" type="text" required></label>
+              <label>內容<textarea id="updateLogContent" rows="9" required></textarea></label>
+            </fieldset>
+            <div id="updateLogPreview" class="changelog-entries"></div>
+            <div class="system-settings__buttons">
+              <button type="button" class="btn btn--primary" id="updateLogSaveBtn">儲存合併紀錄（立即公開）</button>
+              <button type="button" class="btn" id="updateLogExportBtn">下載合併草稿 JSON</button>
+            </div>
+          </div>
+        </section>
         <h3 data-l10n="system.history"></h3><p id="updateHistoryEmpty" data-l10n="system.no-history"></p><ol class="system-settings__history" id="updateHistory"></ol>
       </div>
     </div>
@@ -1455,7 +1495,6 @@
   <script src="js/masthead-motion.js"></script>
   <script src="js/context-help.js"></script>
   <script src="js/local-access.js"></script>
-  <script src="js/system-settings.js"></script>
   <script src="js/access-ui.js"></script>
   <script src="js/sample.js"></script>
   <script src="js/bbcode.js"></script>
@@ -1483,8 +1522,11 @@
   <script src="js/start.js"></script>
   <script src="js/changelog-data.js"></script>
   <script src="js/changelog-model.js"></script>
+  <script src="js/changelog-merge.js"></script>
   <script src="js/changelog.js"></script>
   <script src="js/changelog-editor.js"></script>
+  <script src="js/update-changelog.js"></script>
+  <script src="js/system-settings.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
