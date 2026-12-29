@@ -270,6 +270,7 @@
                 <h3 data-l10n="interface.difficulty-badges"></h3>
                 <div class="option-row">
                   <label><input type="checkbox" id="blockIcons"><span data-l10n="interface.show-badges"></span></label>
+                  <label id="blockDifficultyAlignment" hidden><input type="checkbox" id="blockDifficultiesCenter" aria-label="" data-l10n-aria-label="interface.center-difficulty-badges"><span data-l10n="interface.center"></span></label>
                   <select class="gen__input" id="blockMode" aria-label="" data-l10n-aria-label="interface.game-mode-for-difficulty-badges">
                     <option value="mania">osu!mania</option><option value="osu">osu!standard</option>
                     <option value="taiko">osu!taiko</option><option value="fruits">osu!catch</option>
@@ -623,6 +624,7 @@
               <div class="gen__field gen__difficulties">
                 <div class="gen__selection-head">
                   <span class="gen__label" id="genDifficultyLabel" data-help-topic="difficulty" data-l10n="interface.difficulty-badges"></span>
+                  <label class="gen__link-option"><input type="checkbox" id="panelDifficultiesCenter" aria-label="" data-l10n-aria-label="interface.center-difficulty-badges"><span data-l10n="interface.center"></span></label>
                   <span class="gen__count" id="genDifficultyCount" role="status"></span>
                   <button type="button" class="gen__link" id="genSelectAll" data-l10n="interface.select-all"></button>
                   <button type="button" class="gen__link" id="genSelectNone" data-l10n="interface.deselect-all"></button>

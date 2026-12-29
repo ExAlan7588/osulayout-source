@@ -1433,6 +1433,7 @@
       layout: studio.layout, title: $('#panelTitle').value, message: $('#panelMessage').value,
       decorations: studio.decorations.read(),
       centerTitle: $('#panelTitleCenter').checked, centerMessage: $('#panelMessageCenter').checked,
+      centerDifficulties: $('#panelDifficultiesCenter').checked,
       display: Object.fromEntries($$('#badgeOptions input').map(input => [input.value, input.checked])),
       bnText: el.genBn.value,
       bnLinks: el.genBnLinks.checked,
@@ -1460,6 +1461,7 @@
     for (const [id, name] of Object.entries(fields)) document.getElementById(id).value = opts[name];
     $('#panelTitleCenter').checked = Boolean(opts.centerTitle);
     $('#panelMessageCenter').checked = Boolean(opts.centerMessage);
+    $('#panelDifficultiesCenter').checked = Boolean(opts.centerDifficulties);
     el.genBnLinks.checked = opts.bnLinks;
     el.genModsLinks.checked = opts.modsLinks;
     for (const input of $$('#badgeOptions input')) input.checked = Boolean(opts.display[input.value]);
@@ -1978,6 +1980,7 @@
   el.genBeatmapId.addEventListener('change', normalizeBeatmapIdInput);
   el.genAutoBtn.addEventListener('click', runAutoGenerate);
   $('#badgeOptions').addEventListener('change', updateGenerator);
+  $('#panelDifficultiesCenter').addEventListener('change', updateGenerator);
   $('#readMetadata').addEventListener('click', () => $('#metadataFile').click());
   $('#metadataFile').addEventListener('change', async event => {
     const [file] = event.target.files;

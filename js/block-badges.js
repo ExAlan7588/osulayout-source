@@ -40,6 +40,8 @@
       this.list = get('blockBadgeList');
       this.mode = get('blockMode');
       this.icons = get('blockIcons');
+      this.center = get('blockDifficultiesCenter');
+      this.center.onchange = () => this.change({ centerDifficulties: this.center.checked });
       this.paste = get('blockBadgeNames');
       this.mode.onchange = () => {
         this.change({ mode: this.mode.value });
@@ -74,6 +76,8 @@
 
     open(block, items) {
       this.isPanel = Boolean(block.badges);
+      this.get('blockDifficultyAlignment').hidden = !this.isPanel;
+      this.center.checked = Boolean(block.centerDifficulties);
       this.items = items.length ? items : [empty()];
       this.display = block.display;
       this.icons.checked = this.display?.badges !== false;

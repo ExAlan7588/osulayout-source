@@ -382,7 +382,8 @@
         return !item || typeof item !== 'object' || item.rating == null || item.mode === opts.mode;
       });
     }
-    var rows = difficultyBlock(difficulties, opts.mode, opts.display);
+    const difficultyText = difficultyBlock(difficulties, opts.mode, opts.display);
+    const rows = difficultyText && opts.centerDifficulties ? '[centre]' + difficultyText + '[/centre]' : difficultyText;
     var mods = buildModsBlock(opts.modsText, opts.modsLinks);
     var bn = buildBnBlock(opts.bnText, opts.bnLinks);
 

@@ -569,6 +569,7 @@
   "interface.beatmap-panel-content-order": "譜面面板內容順序",
   "interface.beatmap-title": "譜面標題",
   "interface.center-beatmap-title": "譜面標題置中",
+  "interface.center-difficulty-badges": "難度徽章與名稱置中",
   "interface.center": "置中",
   "interface.enter-a-title-optional": "輸入標題（選填）",
   "interface.center-introduction-or-mapper-s-message": "介紹或作者留言置中",

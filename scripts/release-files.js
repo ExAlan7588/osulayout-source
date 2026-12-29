@@ -9,6 +9,7 @@ const SOURCE_FILES = Object.freeze([
   ...COMMON_FILES, '.env.example', '.gitignore', 'README.md', 'README.en.md', 'server.js', 'players.example.json',
   '啟動編輯器.cmd', 'licenses', 'tests', 'scripts', 'deploy', 'updater',
   'docs/README.md', 'docs/AUTH_PLAN.md', 'docs/CHANGELOG.md', 'docs/PUBLIC_DEPLOYMENT.md',
+  'docs/DEVELOPMENT.md', 'docs/images',
   'docs/RELEASE_CHECKLIST.md', 'docs/RELEASE_CONTENTS.md',
   'docs/ADMIN_UPDATES.md',
   'docs/TRANSLATING.md',

@@ -569,6 +569,7 @@
   "interface.beatmap-panel-content-order": "Beatmap panel content order",
   "interface.beatmap-title": "Beatmap title",
   "interface.center-beatmap-title": "Center beatmap title",
+  "interface.center-difficulty-badges": "Center difficulty badges and names",
   "interface.center": "Center",
   "interface.enter-a-title-optional": "Enter a title (optional)",
   "interface.center-introduction-or-mapper-s-message": "Center introduction or mapper’s message",

@@ -65,7 +65,8 @@
     return {
       cover: cover && panelCoverBlock(cover, opts),
       difficulty: rows && make('difficulty', {
-        difficulties, mode: opts.mode, display: opts.display, value: difficulties.map(item => item.name).join('\n'),
+        difficulties, mode: opts.mode, display: opts.display, center: Boolean(opts.centerDifficulties),
+        value: difficulties.map(item => item.name).join('\n'),
       }),
       mods: mods && make('mods', { value: opts.modsText, links: opts.modsLinks }),
       bn: bn && make('bn', { value: opts.bnText, links: opts.bnLinks }),
@@ -327,6 +328,7 @@
     const { badges, mode } = panel;
     if (patch.mode) return { mode: patch.mode, badges: { ...badges, mode: patch.mode } };
     if (patch.display) return { display: patch.display };
+    if (Object.hasOwn(patch, 'centerDifficulties')) return { centerDifficulties: patch.centerDifficulties };
     const visible = patch.difficulties.map(({ source, ...item }) => {
       const entry = source ?? { original: item, extra: true, checked: true };
       return { ...entry, item };
