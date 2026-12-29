@@ -59,6 +59,13 @@ const AUDIT_SCRIPT = `
 redis.call('RPUSH', KEYS[1], ARGV[1])
 redis.call('EXPIRE', KEYS[1], ARGV[2])
 return 1`;
+const CHANGELOG_SCRIPT = `
+local current = redis.call('GET', KEYS[1])
+local revision = 0
+if current then revision = cjson.decode(current).revision end
+if revision ~= tonumber(ARGV[1]) then return 0 end
+redis.call('SET', KEYS[1], ARGV[2])
+return 1`;
 
 function createStore({ client, config, clock, random }) {
   const key = name => '{' + config.namespace + '}:' + name;
@@ -77,6 +84,7 @@ function createStore({ client, config, clock, random }) {
   };
   return Object.freeze({
     readJson, writeJson, session,
+    publishChangelog: ({ revision, value }) => evaluate(CHANGELOG_SCRIPT, ['changelog'], [revision, JSON.stringify(value)]),
     remove: name => client.del(key(name)),
     blocked: id => client.exists(key('blocked:' + id)),
     locked: name => client.exists(key('lock:' + name)),

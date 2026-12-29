@@ -1,66 +1,104 @@
-/* Bilingual release notes follow <html lang>; keep this catalog separate from automatic text extraction. */
-'use strict';
-{
+(function (global) {
+  'use strict';
 
-  const messages = Object.freeze({
-    zh: Object.freeze({
-      title: '更新紀錄',
-      intro: '在這裡查看各版本的新功能、調整與修正。',
-      current: '目前版本',
-      initial: '首次發布',
-      close: '關閉更新紀錄',
-      editingTitle: '編輯與即時預覽',
-      editing: '使用區塊或 BBCode 編輯譜面說明，並切換完整、網頁與手機預覽。',
-      materialsTitle: '排版範本與素材',
-      materials: '套用排版範本，加入圖片、難度徽章與玩家署名，也能製作多圖封面。',
-      draftsTitle: '草稿與歷史版本',
-      drafts: '在目前瀏覽器儲存草稿與個人範本，查看歷史版本，並保留分頁衝突時的雙方內容。',
-      exportTitle: '匯入與發布前檢查',
-      export: '匯入既有說明或 .txt 檔案，檢查語法與圖片，再複製 BBCode 或匯出個人範本。',
-    }),
-    en: Object.freeze({
-      title: 'Changelog',
-      intro: 'See new features, improvements, and fixes for each version.',
-      current: 'Current version',
-      initial: 'Initial release',
-      close: 'Close changelog',
-      editingTitle: 'Editing and live preview',
-      editing: 'Edit beatmap descriptions with blocks or BBCode, and switch between full, web, and mobile previews.',
-      materialsTitle: 'Layouts and assets',
-      materials: 'Apply layout templates, add images, difficulty badges, and player credits, or create a cover collage.',
-      draftsTitle: 'Drafts and version history',
-      drafts: 'Save drafts and personal templates in this browser, browse version history, and preserve both copies when tabs conflict.',
-      exportTitle: 'Import and pre-publish checks',
-      export: 'Import an existing description or a .txt file, check syntax and images, then copy BBCode or export a personal template.',
-    }),
-  });
-  const root = document.documentElement;
-  const trigger = document.getElementById('changelogBtn');
-  const dialog = document.getElementById('changelogDialog');
-  const close = dialog.querySelector('.dialog__close');
+  const get = id => document.getElementById(id);
+  const versionLabel = version => /^v/i.test(version) ? version : 'v' + version;
 
-  function updateLanguage() {
-    const language = new Intl.Locale(root.lang).language;
-    const text = messages[language];
-    if (!text) throw new Error('Unsupported changelog language: ' + root.lang);
-    for (const element of document.querySelectorAll('[data-changelog-text]')) {
-      element.textContent = text[element.dataset.changelogText];
-    }
-    const version = dialog.querySelector('[data-changelog-current]').textContent;
-    trigger.querySelector('.changelog-version').textContent = version;
-    trigger.setAttribute('aria-label', text.title + ' · ' + version);
-    trigger.title = text.title + ' · ' + version;
-    close.setAttribute('aria-label', text.close);
+  function textElement(tag, className, text) {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    return node;
   }
 
-  trigger.addEventListener('click', () => {
-    dialog.showModal();
-    dialog.querySelector('.dialog__body').scrollTop = 0;
+  function renderEntry(entry, { latest = false } = {}) {
+    const article = document.createElement('article');
+    article.className = 'release-entry';
+    const heading = document.createElement('header');
+    heading.className = 'release-heading';
+    heading.append(textElement('h3', 'release-version', versionLabel(entry.version)));
+    if (latest) heading.append(textElement('span', 'release-current', '最新紀錄'));
+    if (entry.date) {
+      const date = textElement('time', 'release-date', entry.date);
+      date.dateTime = entry.date;
+      heading.append(date);
+    }
+    article.append(heading, textElement('h4', 'release-title', entry.title),
+      textElement('p', 'release-content', entry.content));
+    return article;
+  }
+
+  class Changelog {
+    constructor({ access, initial, model, localization }) {
+      this.access = access;
+      this.model = model;
+      this.localization = localization;
+      this.loaded = false;
+      this.replace({ revision: 0, entries: initial });
+      get('changelogBtn').onclick = () => {
+        get('changelogDialog').showModal();
+        get('changelogDialog').querySelector('.dialog__body').scrollTop = 0;
+        this.refresh().catch(error => console.error('更新紀錄讀取失敗', error));
+      };
+      get('changelogRefreshBtn').onclick = () => this.refresh().catch(error => console.error('更新紀錄讀取失敗', error));
+      get('changelogClose').onclick = () => get('changelogDialog').close();
+      get('changelogDialog').addEventListener('click', event => {
+        if (event.target === get('changelogDialog')) get('changelogDialog').close();
+      });
+    }
+
+    changed(state) {
+      if (!state.checking && !this.loaded) this.refresh().catch(error => console.error('更新紀錄讀取失敗', error));
+    }
+
+    replace(value) {
+      this.value = this.model.document(value);
+      const entries = this.value.entries;
+      get('changelogEntries').replaceChildren(...entries.map((entry, index) => renderEntry(entry, { latest: index === 0 })));
+      get('changelogEmpty').hidden = entries.length > 0;
+      get('changelogError').hidden = true;
+      const version = entries.length ? versionLabel(entries[0].version) : '';
+      this.renderButton({ version });
+    }
+
+    renderButton({ version = '', failed = false }) {
+      const button = get('changelogBtn');
+      button.querySelector('.changelog-version').textContent = failed ? '！' : version;
+      const label = () => {
+        if (failed) return this.localization.t('changelog.button-load-failed');
+        return version ? this.localization.t('changelog.button-version', [version]) : this.localization.t('changelog.button');
+      };
+      this.localization.attr(button, 'title', label);
+      this.localization.attr(button, 'aria-label', label);
+    }
+
+    refresh() {
+      if (this.loading) return this.loading;
+      this.loading = this.load().finally(() => { this.loading = null; });
+      return this.loading;
+    }
+
+    async load() {
+      get('changelogRefreshBtn').disabled = true;
+      try {
+        this.replace(await this.access.changelog());
+        this.loaded = true;
+        return this.value;
+      } catch (error) {
+        this.loaded = false;
+        get('changelogEntries').replaceChildren();
+        get('changelogEmpty').hidden = true;
+        get('changelogError').textContent = '無法讀取更新紀錄：' + error.message;
+        get('changelogError').hidden = false;
+        this.renderButton({ failed: true });
+        throw error;
+      } finally { get('changelogRefreshBtn').disabled = false; }
+    }
+  }
+
+  global.OsuChangelogEntry = renderEntry;
+  global.OsuChangelog = new Changelog({
+    access: global.OsuAccess, initial: global.OsuChangelogData, model: global.OsuChangelogModel,
+    localization: global.OsuLocalization,
   });
-  close.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', event => {
-    if (event.target === dialog) dialog.close();
-  });
-  new MutationObserver(updateLanguage).observe(root, { attributes: true, attributeFilter: ['lang'] });
-  updateLanguage();
-}
+})(window);

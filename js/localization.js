@@ -137,7 +137,7 @@
       document.getElementById('languageFlag').setAttribute('href', flags[language]);
       for (const choice of choices) choice.setAttribute('aria-pressed', String(choice.dataset.language === language));
       const selected = choices.find(choice => choice.dataset.language === language);
-      localization.attr(toggle, 'aria-label', () => localization.t('language.label') + ': ' + selected.textContent);
+      localization.attr(toggle, 'aria-label', () => localization.t('language.label') + ': ' + selected.querySelector('[data-language-name]').textContent);
     };
     localization.onChange(sync);
     sync(localization.language);

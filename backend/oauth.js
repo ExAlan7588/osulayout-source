@@ -3,12 +3,19 @@
 const { HttpError, HTTP } = require('./errors');
 const { cookie, setCookies, redirect, enforceLimit, TOKEN_PATTERN, SESSION_COOKIE, FLOW_COOKIE } = require('./http');
 const AUTHORIZE_URL = 'https://osu.ppy.sh/oauth/authorize';
+const { coverUrl } = require('../js/account-profile');
+
+function profileCover(value) {
+  try { return coverUrl(value.cover?.url); } catch (error) {
+    throw new HttpError(HTTP.UPSTREAM_FAILURE, 'osu! 回傳的個人封面資料無效：' + error.message, { code: 'invalid_profile_cover' });
+  }
+}
 
 function validUser(value) {
   if (!Number.isSafeInteger(value?.id) || value.id <= 0 || typeof value.username !== 'string' || !value.username.trim()) {
     throw new HttpError(HTTP.UPSTREAM_FAILURE, 'osu! 沒有回傳有效的玩家身分。', { code: 'invalid_identity' });
   }
-  return { id: value.id, username: value.username };
+  return { id: value.id, username: value.username, coverUrl: profileCover(value) };
 }
 
 class OAuth {

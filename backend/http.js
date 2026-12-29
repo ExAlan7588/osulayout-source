@@ -49,6 +49,13 @@ function requireMethod(request, expected) {
   if (request.method !== expected) throw new HttpError(HTTP.METHOD_NOT_ALLOWED, '此路徑只接受 ' + expected + '。', { code: 'method_not_allowed' });
 }
 
+function requireEmptyBody(request) {
+  const length = request.headers['content-length'];
+  if (request.headers['transfer-encoding'] !== undefined || (length !== undefined && length !== '0')) {
+    throw new HttpError(HTTP.BAD_REQUEST, '此操作不接受請求本文；更新來源只能在伺服器設定。', { code: 'unexpected_update_body' });
+  }
+}
+
 async function enforceLimit(store, name, limit) {
   const retryAfter = await store.limit(name, limit);
   if (retryAfter) throw new HttpError(HTTP.TOO_MANY_REQUESTS, '操作太頻繁，請於 ' + retryAfter + ' 秒後重試。', { code: 'rate_limited', retryAfter });
@@ -74,6 +81,6 @@ function retrySeconds(value, clock) {
 }
 
 module.exports = {
-  json, redirect, cookie, setCookies, securityHeaders, requireMethod, enforceLimit, readBody,
+  json, redirect, cookie, setCookies, securityHeaders, requireMethod, requireEmptyBody, enforceLimit, readBody,
   retrySeconds, TOKEN_PATTERN, SESSION_COOKIE, FLOW_COOKIE,
 };

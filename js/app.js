@@ -2107,6 +2107,11 @@
   }
 
   const returnView = sessionStorage.getItem('osu-description-editor:return-view');
+  new window.OsuMastheadMotion({ document, environment: window, random: Math.random });
+  new window.OsuContextHelp({ document, localization: l10n, viewport: window });
+  new window.OsuCommunity({ document, localization: l10n, catalogs: window.OsuTranslationCatalog,
+    download: ({ filename, text }) => download(filename, text, 'application/json'),
+    copy: text => navigator.clipboard.writeText(text) });
   sessionStorage.removeItem('osu-description-editor:return-view');
   if (['home', 'blocks', 'source'].includes(returnView)) showView(returnView);
   window.OsuAccessUI.bind({ access, save: saveBeforeAuth, changed: accessChanged }).then(() => {

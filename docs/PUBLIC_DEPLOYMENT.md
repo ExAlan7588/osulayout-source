@@ -10,6 +10,16 @@
 
 初始門檻、期限與大小列於環境變數範例及下表。實際 OAuth、Redis 密碼與代理信任來源由部署者設定。版本封裝與更新方式見[發布內容與更新](RELEASE_CONTENTS.md)。
 
+## 自行部署的 OAuth 與營運者身分
+
+自行部署公開網站時，請在自己的 osu! 帳號設定建立 OAuth 應用程式，使用能辨識該站營運者的應用程式名稱。取得的 Client ID 與 Client Secret 屬於你的應用程式，不使用原作者網站的憑證、Redis 或玩家工作階段。應用程式要求的 identify public 權限維持原樣，不需玩家各自申請 API Key。
+
+將 PUBLIC_ORIGIN 設為你的 HTTPS 網址，並在 osu! 應用程式登記完全相符的 PUBLIC_ORIGIN/auth/osu/callback。把 OSU_CLIENT_ID、OSU_CLIENT_SECRET 與自己的 REDIS_URL 填入伺服器受保護的環境檔；Client Secret 不放進前端、Git 或公開下載內容。僅更換網域或上傳靜態檔案不會啟用登入後端。
+
+玩家授權的是該部署使用的 OAuth 應用程式。請將你的網站、OAuth 名稱、隱私聯絡方式及來源連結設為實際營運資訊，並明確標示為獨立部署或修改版。保留原有著作權、授權及必要的素材署名，不將原作者維護站的連結當作你的網站已獲認可的證明。詳見[安全與專案來源](SECURITY.md)。
+
+若啟用管理員更新功能，將 ADMIN_OSU_USER_ID 設為你自己的數字玩家 ID，並在更新器受保護設定中指定自己信任的發布與原始碼倉庫。不要直接沿用範例中的管理員或營運聯絡資料；設定方式見[管理員更新](ADMIN_UPDATES.md)。
+
 ## 啟動
 
 1. 安裝 Node.js 22.17.1 或更新的受支援版本，在專案目錄執行 `npm ci`。
@@ -77,6 +87,8 @@ Cookie 使用 `__Host-` 名稱、Secure、HttpOnly、SameSite=Lax 與 Path=/，�
 維運者可在 Redis 設定 `{REDIS_NAMESPACE}:blocked:玩家數字ID` 限制該玩家，移除該鍵即解除。沒有前端設定限制的 API。
 
 ## 紀錄與發布確認
+
+管理員系統設定另需 ADMIN_OSU_USER_ID、UPDATE_SOCKET_PATH、WORKER_EVENTS_DIR 及獨立更新服務；設定步驟與正式環境驗證見 [管理員更新](ADMIN_UPDATES.md)。缺少新增的必要網站設定會明確停止啟動。
 
 稽核紀錄僅包含時間、請求 ID、已驗證玩家 ID、操作、HTTP 結果、錯誤代碼及快取狀態。應用程式不記錄授權碼、權杖、Cookie、草稿或完整請求網址。反向代理和託管平台也須關閉 `/auth/` 查詢字串、Cookie 及 Authorization 的紀錄，避免外層服務額外保存敏感資料。
 

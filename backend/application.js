@@ -6,8 +6,8 @@ const { json, redirect, setCookies, requireMethod, enforceLimit, SESSION_COOKIE 
 const DATA_PATH = /^\/api\/(beatmapsets|description|cover)\/([1-9]\d*)(?:\/(card|fullsize))?$/;
 
 class Application {
-  constructor({ config, store, sessions, oauth, data, assets, digest, health }) {
-    Object.assign(this, { config, store, sessions, oauth, data, assets, digest, health });
+  constructor({ config, store, sessions, oauth, data, assets, digest, health, admin, changelog }) {
+    Object.assign(this, { config, store, sessions, oauth, data, assets, digest, health, admin, changelog });
   }
 
   context(request, response, { requestId, trace }) {
@@ -36,7 +36,10 @@ class Application {
     try {
       const session = await this.sessions.requireSession(context.request);
       context.trace.record({ userId: session.value.user.id });
-      return json(context.response, HTTP.OK, { authenticated: true, user: session.value.user, csrfToken: session.value.csrf });
+      return json(context.response, HTTP.OK, {
+        authenticated: true, user: session.value.user, csrfToken: session.value.csrf,
+        permissions: { systemSettings: this.admin.allowed(session.value.user), changelog: this.admin.allowed(session.value.user) },
+      });
     } catch (error) {
       if (error.status !== HTTP.UNAUTHORIZED) throw error;
       setCookies(context.response, [{ name: SESSION_COOKIE, value: '', seconds: 0 }]);
@@ -85,13 +88,26 @@ class Application {
       this.validateSite(context);
       context.trace.record({ operation: path.startsWith('/auth/') ? 'auth' : 'api' });
       await enforceLimit(this.store, 'source:' + context.source, this.config.sourceLimit);
+      return this.dynamicRoute(context);
     }
+    return this.staticRoute(context);
+  }
+
+  dynamicRoute(context) {
+    const path = context.url.pathname;
     if (path === '/api/session') return this.session(context);
+    if (path === '/api/changelog') return this.changelog.route(context);
+    if (path.startsWith('/api/admin/')) return this.admin.route(context);
     if (path === '/auth/logout') return this.logout(context);
     if (path === '/auth/osu/login' || path === '/auth/osu/callback') {
       return this.auth(context);
     }
     if (/^\/api\/(beatmapsets|description|cover)(?:\/|$)/.test(path)) return this.protectedData(context);
+    return this.staticRoute(context);
+  }
+
+  async staticRoute(context) {
+    const path = context.url.pathname;
     requireMethod(context.request, 'GET');
     if (path === '/source') return redirect(context.response, this.config.sourceUrl);
     const asset = await this.assets(path);

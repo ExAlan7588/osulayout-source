@@ -3,8 +3,6 @@
 
   const l10n = typeof module !== 'undefined' ? require('./localization') : globalThis.OsuLocalization;
 
-  const RESULT = l10n.t("description-dialog.reconstructed-from-the-public-layout-not");
-
   class DescriptionDialog {
     constructor({ dialog, description, render, load, apply, importFile, authorize }) {
       this.dialog = dialog;
@@ -16,7 +14,6 @@
       this.get = selector => dialog.querySelector(selector);
       this.input = this.get('#descriptionUrl');
       this.hint = this.get('#descriptionHint');
-      this.ready = this.hint.textContent;
       this.submit = this.get('[type=submit]');
       this.preview = this.get('#descriptionPreview');
       this.save = this.get('#descriptionApply');
@@ -68,7 +65,7 @@
       this.draft = null;
       this.submit.disabled = false;
       this.get('#descriptionResult').hidden = true;
-      l10n.text(this.hint, () => (this.ready));
+      l10n.restore(this.hint);
       this.save.hidden = true;
       this.preview.replaceChildren();
       this.message('');

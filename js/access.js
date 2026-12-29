@@ -79,12 +79,63 @@
       }
     }
 
+    async system(action, selection) {
+      this.require();
+      if (!this.state.permissions?.systemSettings || !['status', 'check', 'install', 'rollback'].includes(action)) {
+        throw l10n.error(() => l10n.t('system.not-authorized'));
+      }
+      return this.siteRequest({
+        path: '/api/admin/updates' + (action === 'status' ? '' : '/' + action),
+        method: action === 'status' ? 'GET' : 'POST',
+        headers: { 'X-CSRF-Token': this.state.csrfToken, ...(selection ? { 'X-Update-Selection': selection } : {}) },
+      });
+    }
+
+    changelog(options) {
+      if (options === undefined) return this.readChangelog();
+      this.require();
+      if (!this.state.permissions?.changelog) throw new Error('此帳號沒有更新紀錄管理權限。');
+      return this.siteRequest({
+        path: '/api/admin/changelog', method: 'POST',
+        headers: { 'X-CSRF-Token': this.state.csrfToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify(options),
+      });
+    }
+
+    async readChangelog() {
+      const response = await fetch('/api/changelog', {
+        credentials: 'omit', cache: 'no-store', headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+      const value = await response.json();
+      if (!response.ok) throw new Error(value.error);
+      return value;
+    }
+
+    async siteRequest({ path, method = 'GET', headers = {}, body }) {
+      const epoch = this.epoch;
+      const controller = new AbortController();
+      this.pending.add(controller);
+      try {
+        const response = await fetch(path, {
+          method, body, credentials: 'same-origin', cache: 'no-store',
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
+          headers: { Accept: 'application/json', ...headers },
+        });
+        if (!response.ok) return await this.error(response, epoch);
+        const value = await response.json();
+        if (epoch !== this.epoch) throw new DOMException(l10n.t('access.your-login-status-has-changed'), 'AbortError');
+        return value;
+      } finally { this.pending.delete(controller); }
+    }
+
     acceptSession(value, announce) {
       if (typeof value.authenticated !== 'boolean') throw l10n.error(() => (l10n.t("access.invalid-login-status-data")));
       if (!value.authenticated) return this.invalidate();
       if (!Number.isSafeInteger(value.user?.id) || value.user.id <= 0 || typeof value.user.username !== 'string' || !TOKEN.test(value.csrfToken)) {
         throw l10n.error(() => (l10n.t("access.invalid-player-identity-data")));
       }
+      if (Object.hasOwn(value.user, 'coverUrl')) global.OsuAccountProfile.coverUrl(value.user.coverUrl);
       const changed = value.csrfToken !== this.lastCsrf;
       this.lastCsrf = value.csrfToken;
       this.update({ ...value, checking: false });

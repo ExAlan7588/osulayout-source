@@ -8,8 +8,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="" data-l10n-content="interface.an-osu-beatmap-description-bbcode-editor">
-  <title data-l10n="interface.beatmap-description-editor-osu-bbcode"></title>
+  <meta name="description" content="osu! 譜面說明 BBCode 編輯器，支援即時預覽、排版範本與本機草稿。" data-l10n-content="interface.an-osu-beatmap-description-bbcode-editor">
+  <title data-l10n="interface.beatmap-description-editor-osu-bbcode">osu! Layout | 譜面說明編輯器</title>
+  <link rel="canonical" href="https://osulayout.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://osulayout.com/">
+  <meta property="og:site_name" content="osu! Layout">
+  <meta property="og:title" content="osu! Layout | 譜面說明編輯器">
+  <meta property="og:description" content="輕鬆製作 osu! 譜面說明，支援 BBCode 編輯、即時預覽、排版範本與本機草稿。">
+  <meta property="og:locale" content="zh_TW">
+  <meta name="theme-color" content="#66ccff">
   <link rel="icon" type="image/svg+xml" sizes="any" href="beatmark.svg">
   <link rel="stylesheet" href="css/nunito.css">
   <link rel="stylesheet" href="css/osu-preview.css">
@@ -18,6 +26,9 @@
   <link rel="stylesheet" href="css/workspace.css">
   <link rel="stylesheet" href="css/changelog.css">
   <link rel="stylesheet" href="css/localization.css">
+  <link rel="stylesheet" href="css/system-settings.css">
+  <link rel="stylesheet" href="css/community.css">
+  <link rel="stylesheet" href="css/context-help.css">
 </head>
 <body>
   <!-- Inline SVGs include Feather and Lucide artwork. See licenses/Feather.txt and licenses/Lucide.txt. -->
@@ -58,18 +69,9 @@
     <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 8V5h16v3M12 5v14m-4 0h8"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="i-grip" viewBox="0 0 24 24"><path stroke-width="3.2" d="M9 5v.01M15 5v.01M9 12v.01M15 12v.01M9 19v.01M15 19v.01"/></symbol>
-    <pattern id="triangles-far" width="560" height="180" patternUnits="userSpaceOnUse" fill="#4a95bc">
-      <path opacity=".13" d="M4 0h98L53 85zM155 0h46l-23 40zM226 0h84l-42 73zM414 0h54l-27 47zM482 0h78l-39 68z"/>
-      <path opacity=".18" d="M61 0h64L93 55zM122 0h54l-27 47zM186 0h76l-38 66zM340 0h60l-30 52z"/>
-    </pattern>
-    <pattern id="triangles-near" width="480" height="180" patternUnits="userSpaceOnUse" fill="#58b8e8">
-      <path opacity=".26" d="M18 0h42L39 36zM107 0h98l-49 85zM202 0h42l-21 36zM289 0h92l-46 80zM376 0h46l-23 40z"/>
-      <path opacity=".16" d="M60 0h64L92 55zM250 0h36l-18 31zM432 0h80l-40 69zM-48 0h80L-8 69z"/>
-    </pattern>
-    <pattern id="triangles-drift" width="628" height="180" patternUnits="userSpaceOnUse" fill="#66ccff">
-      <path opacity=".22" d="M6 18h24L18 39zM94 42h18l-9 16zM274 22h38l-19 33zM410 49h14l-7 12zM545 32h26l-13 23z"/>
-      <path opacity=".13" d="M61 62h14l-7 12zM187 35h30l-15 26zM351 56h24l-12 21zM478 13h40l-20 35zM596 58h16l-8 14z"/>
-    </pattern>
+    <pattern id="triangles-far" height="360" patternUnits="userSpaceOnUse" fill="#4a95bc"></pattern>
+    <pattern id="triangles-near" height="420" patternUnits="userSpaceOnUse" fill="#58b8e8"></pattern>
+    <pattern id="triangles-drift" height="480" patternUnits="userSpaceOnUse" fill="#66ccff"></pattern>
   </svg>
 
   <div class="app" data-view="home">
@@ -79,35 +81,53 @@
       <svg class="masthead__drift"><rect width="100%" height="100%" fill="url(#triangles-drift)"/></svg>
     </div>
     <header class="topbar">
-      <button class="brand" id="homeBtn" type="button" aria-label="" data-l10n-aria-label="interface.beatmap-description-editor-home" title="" data-l10n-title="interface.keep-the-current-draft-and-return">
+      <button class="brand" id="homeBtn" data-help-topic="logo" type="button" aria-label="" data-l10n-aria-label="interface.beatmap-description-editor-home" title="" data-l10n-title="interface.keep-the-current-draft-and-return">
         <img src="beatmark.svg" alt="" draggable="false">
       </button>
       <nav class="topbar__actions" aria-label="" data-l10n-aria-label="interface.main-actions">
-        <span class="nav-current" aria-current="page" data-l10n="interface.editor"></span>
-        <button type="button" class="btn editing-only" id="templatesBtn" title="" data-l10n-title="interface.build-panels-quick-templates-and-layouts" data-l10n="interface.build-panel"></button>
-        <button type="button" class="btn" id="libraryBtn" title="" data-l10n-title="interface.drafts-personal-templates-and-version-history" data-l10n="interface.my-work"></button>
-        <button type="button" class="btn editing-only" id="materialsBtn" data-l10n="interface.materials"></button>
-        <button type="button" class="btn editing-only" id="importBtn" title="" data-l10n-title="interface.import-a-public-osu-description-or" data-l10n="interface.import-description"></button>
+        <span class="nav-current" data-help-topic="blocks" tabindex="0" aria-current="page" data-l10n="interface.editor"></span>
+        <button type="button" class="btn editing-only" id="templatesBtn" data-help-topic="builder" title="" data-l10n-title="interface.build-panels-quick-templates-and-layouts" data-l10n="interface.build-panel"></button>
+        <button type="button" class="btn" id="libraryBtn" data-help-topic="library" title="" data-l10n-title="interface.drafts-personal-templates-and-version-history" data-l10n="interface.my-work"></button>
+        <button type="button" class="btn editing-only" id="materialsBtn" data-help-topic="materials" data-l10n="interface.materials"></button>
+        <button type="button" class="btn editing-only" id="importBtn" data-help-topic="import" title="" data-l10n-title="interface.import-a-public-osu-description-or" data-l10n="interface.import-description"></button>
         <details class="language-control" id="languagePicker">
           <summary id="languageToggle" aria-label="" data-l10n-aria-label="language.label" title="" data-l10n-title="language.label">
             <svg class="language-flag" aria-hidden="true"><use id="languageFlag" href="#flag-tw"/></svg>
           </summary>
           <div class="language-options" role="group" aria-label="" data-l10n-aria-label="language.label">
-            <button type="button" data-language="zh-Hant" lang="zh-Hant" aria-pressed="true"><svg class="language-flag" aria-hidden="true"><use href="#flag-tw"/></svg><span>繁體中文（台灣）</span></button>
-            <button type="button" data-language="en" lang="en" aria-pressed="false"><svg class="language-flag" aria-hidden="true"><use href="#flag-gb"/></svg><span>English</span></button>
+            <button type="button" data-language="zh-Hant" lang="zh-Hant" aria-pressed="true"><svg class="language-flag" aria-hidden="true"><use href="#flag-tw"/></svg><span data-language-name>繁體中文（台灣）</span><span class="language-completion" data-language-completion="zh-Hant"></span></button>
+            <button type="button" data-language="en" lang="en" aria-pressed="false"><svg class="language-flag" aria-hidden="true"><use href="#flag-gb"/></svg><span data-language-name>English</span><span class="language-completion" data-language-completion="en"></span></button>
+            <button type="button" class="language-help" id="translationHelpBtn" aria-haspopup="dialog" aria-controls="translationDialog" data-l10n="translation.help"></button>
           </div>
         </details>
-        <button type="button" class="btn" id="changelogBtn" aria-haspopup="dialog" aria-controls="changelogDialog" aria-label="更新紀錄" title="更新紀錄"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span class="changelog-label" data-changelog-text="title">更新紀錄</span><span class="changelog-version" aria-hidden="true"></span></button>
+        <button type="button" class="btn" id="changelogBtn" aria-haspopup="dialog" aria-controls="changelogDialog" aria-label="更新紀錄" data-l10n-aria-label="changelog.button" title="更新紀錄" data-l10n-title="changelog.button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span class="changelog-label" data-l10n="changelog.button">更新紀錄</span><span class="changelog-version" aria-hidden="true"></span></button>
         <button type="button" class="btn" id="helpBtn" aria-label="" data-l10n-aria-label="interface.help-and-syntax-reference" title="" data-l10n-title="interface.help-and-syntax-reference"><svg class="icon"><use href="#i-help"/></svg><span data-l10n="interface.help"></span></button>
         <button type="button" class="btn btn--primary editing-only" id="copyBtn" title="" data-l10n-title="interface.copy-all-bbcode"><svg class="icon"><use href="#i-copy"/></svg><span class="btn__label" data-l10n="interface.copy-bbcode"></span></button>
-        <span id="authControls" class="auth-controls" hidden>
-          <span id="authStatus"></span>
+        <div id="authControls" class="auth-controls" hidden>
           <button type="button" class="auth-login" id="loginBtn" disabled aria-label="" data-l10n-aria-label="access-ui.checking-login" title="" data-l10n-title="access-ui.checking-login">
             <img class="guest-avatar" src="guest-avatar.png" alt="" draggable="false">
             <span class="visually-hidden" id="loginLabel" data-l10n="access-ui.checking-login"></span>
           </button>
-          <button type="button" class="btn" id="logoutBtn" hidden data-l10n="interface.log-out"></button>
-        </span>
+          <details class="account-control" id="accountMenu" hidden>
+            <summary id="accountToggle">
+              <img class="guest-avatar" id="accountAvatar" alt="" referrerpolicy="no-referrer" draggable="false">
+            </summary>
+            <div class="account-options" id="accountOptions">
+              <a class="account-profile" id="accountProfile" target="_blank" rel="noopener noreferrer" data-l10n-aria-label="access-ui.open-profile">
+                <img class="account-cover" id="accountCover" alt="" referrerpolicy="no-referrer" hidden>
+                <span class="account-profile__content">
+                  <img class="account-profile__avatar" id="accountMenuAvatar" alt="" referrerpolicy="no-referrer" draggable="false">
+                  <span class="account-name" id="authStatus"></span>
+                  <span class="account-profile__label" data-l10n="access-ui.osu-profile"></span>
+                </span>
+                <span class="account-cover-status" id="accountCoverStatus" role="status" hidden></span>
+              </a>
+              <button type="button" id="systemSettingsBtn" aria-haspopup="dialog" aria-controls="systemSettingsDialog" data-l10n="system.title" hidden></button>
+              <button type="button" id="changelogManageBtn" lang="zh-Hant" translate="no" aria-haspopup="dialog" aria-controls="changelogEditorDialog" hidden>撰寫更新紀錄</button>
+              <button type="button" id="logoutBtn" data-l10n="access-ui.sign-out"></button>
+            </div>
+          </details>
+        </div>
       </nav>
       <input type="file" id="importInput" accept=".txt,text/plain" hidden>
     </header>
@@ -148,27 +168,27 @@
           <strong data-l10n="interface.import-an-existing-description"></strong><span id="readOriginalHint" data-l10n="access-ui.log-in-with-osu-to-import"></span>
         </button>
       </section>
-      <footer class="start-footer"><span data-l10n="interface.unofficial-tool-drafts-are-stored-in"></span>　<a id="sourceLink" href="README.md" data-l10n="interface.source-code"></a>　<a id="privacyLink" href="/privacy" hidden data-l10n="interface.privacy-and-usage-limits"></a></footer>
+      <footer class="start-footer"><span data-l10n="interface.unofficial-tool-drafts-are-stored-in"></span>　<a href="https://osulayout.com/" target="_blank" rel="noopener noreferrer" data-l10n-title="project.maintainer-site">osulayout.com</a>　<a id="sourceLink" href="README.md" data-l10n="interface.source-code"></a>　<a id="privacyLink" href="/privacy" hidden data-l10n="interface.privacy-and-usage-limits"></a>　<button type="button" class="gen__link" data-open-contact aria-haspopup="dialog" aria-controls="contactDialog" data-l10n="contact.title"></button></footer>
     </main>
 
     <main class="workspace" id="workspace" hidden>
       <section class="pane pane--editor" id="editorPane" aria-label="" data-l10n-aria-label="interface.bbcode-editor">
         <header class="pane__head">
           <div class="edit-modes" role="group" aria-label="" data-l10n-aria-label="interface.editing-mode">
-            <button type="button" id="blocksBtn" aria-pressed="true"><svg class="icon"><use href="#i-blocks"/></svg><span data-l10n="interface.block-editor"></span></button>
-            <button type="button" id="sourceBtn" aria-pressed="false"><svg class="icon"><use href="#i-code"/></svg>BBCode</button>
+            <button type="button" id="blocksBtn" data-help-topic="blocks" aria-pressed="true"><svg class="icon"><use href="#i-blocks"/></svg><span data-l10n="interface.block-editor"></span></button>
+            <button type="button" id="sourceBtn" data-help-topic="source" aria-pressed="false"><svg class="icon"><use href="#i-code"/></svg>BBCode</button>
           </div>
-          <span class="pane__meta"><span id="charCount">0</span> <span data-l10n="interface.characters"></span></span>
+          <span class="pane__meta"><span id="charCount" data-help-topic="characters">0</span> <span data-l10n="interface.characters"></span></span>
           <button type="button" class="btn btn--small btn--ghost pane__action" id="showPreview" hidden data-l10n="interface.show-preview"></button>
         </header>
-        <div id="blockPane" hidden>
+        <div id="blockPane" data-help-topic="blocks" hidden>
           <div class="block-tools" role="group" aria-label="" data-l10n-aria-label="interface.add-block">
-            <button type="button" class="btn" id="blockAdd"><svg class="icon"><use href="#i-text"/></svg><span data-l10n="interface.text"></span></button>
-            <button type="button" class="btn" id="blockAddImage"><svg class="icon"><use href="#i-image"/></svg><span data-l10n="interface.image"></span></button>
-            <button type="button" class="btn" id="blockAddCollage"><svg class="icon"><use href="#i-blocks"/></svg><span data-l10n="interface.cover-collage"></span></button>
-            <button type="button" class="btn" id="blockAddLink"><svg class="icon"><use href="#i-link"/></svg><span data-l10n="interface.link"></span></button>
-            <button type="button" class="btn" id="blockAddNotice" title="" data-l10n-title="interface.add-a-frame-then-drag-blocks"><svg class="icon"><use href="#i-notice"/></svg>Notice</button>
-            <label class="btn more-blocks"><svg class="icon"><use href="#i-add"/></svg><span data-l10n="interface.more-blocks"></span><select id="blockType" aria-label="" data-l10n-aria-label="interface.more-blocks"></select></label>
+            <button type="button" class="btn" id="blockAdd" data-help-topic="text"><svg class="icon"><use href="#i-text"/></svg><span data-l10n="interface.text"></span></button>
+            <button type="button" class="btn" id="blockAddImage" data-help-topic="image"><svg class="icon"><use href="#i-image"/></svg><span data-l10n="interface.image"></span></button>
+            <button type="button" class="btn" id="blockAddCollage" data-help-topic="collage"><svg class="icon"><use href="#i-blocks"/></svg><span data-l10n="interface.cover-collage"></span></button>
+            <button type="button" class="btn" id="blockAddLink" data-help-topic="link"><svg class="icon"><use href="#i-link"/></svg><span data-l10n="interface.link"></span></button>
+            <button type="button" class="btn" id="blockAddNotice" data-help-topic="notice" title="" data-l10n-title="interface.add-a-frame-then-drag-blocks"><svg class="icon"><use href="#i-notice"/></svg>Notice</button>
+            <label class="btn more-blocks" data-help-topic="more"><svg class="icon"><use href="#i-add"/></svg><span data-l10n="interface.more-blocks"></span><select id="blockType" data-help-topic="more" aria-label="" data-l10n-aria-label="interface.more-blocks"></select></label><button type="button" class="help-inline" data-open-help="blocks" aria-haspopup="dialog" aria-controls="contextHelpDialog" data-l10n-aria-label="help.whats-this" data-l10n-title="help.whats-this"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></button>
           </div>
           <div class="block-body" id="blockBody">
             <div class="section-head"><h3><span data-l10n="interface.content-blocks"></span> <span id="blockCount"></span></h3><button class="gen__link" id="undoBlock" hidden data-l10n="interface.undo-deletion"></button><span data-l10n="interface.drag-to-reorder"></span></div>
@@ -177,7 +197,7 @@
             <div id="blockParent" hidden>
               <span data-l10n="interface.inside-a-notice-frame"></span><button class="gen__link" type="button" id="leaveNotice" data-l10n="interface.move-out-of-notice"></button>
             </div>
-            <div id="noticeFields" class="studio-stack" hidden>
+            <div id="noticeFields" data-help-topic="notice" class="studio-stack" hidden>
               <div class="section-head"><h3 data-l10n="interface.notice-frame"></h3><button type="button" class="gen__link" id="unwrapNotice" data-l10n="interface.remove-frame-only"></button></div>
               <span class="gen__help" data-l10n="interface.drag-blocks-from-above-into-this"></span>
               <div class="notice-insert">
@@ -185,7 +205,7 @@
                 <button type="button" class="btn btn--tinted" id="noticeText" data-l10n="interface.add-text"></button>
               </div>
             </div>
-            <div id="panelFields" class="studio-stack" hidden>
+            <div id="panelFields" data-help-topic="layout" class="studio-stack" hidden>
               <div class="section-head panel-heading">
                 <h3 data-l10n="interface.beatmap-panel"></h3>
                 <button type="button" class="gen__link" id="ungroupPanel" title="" data-l10n-title="interface.split-into-regular-blocks-in-the" data-l10n="interface.ungroup"></button>
@@ -214,7 +234,7 @@
                 </div>
                 <textarea id="inlineMessage" class="gen__textarea" rows="3" placeholder="" data-l10n-placeholder="interface.write-a-message-to-your-players"></textarea>
               </div>
-              <div id="panelBadges" data-part="difficulty"></div>
+              <div id="panelBadges" data-help-topic="difficulty" data-part="difficulty"></div>
               <div class="panel-extra" data-part="links"><strong data-l10n="interface.related-links"></strong><span></span></div>
               <div class="panel-extra" data-part="mods"><strong data-l10n="interface.mods-list"></strong><span></span></div>
               </div>
@@ -347,7 +367,7 @@
 
       <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" aria-label="" data-l10n-aria-label="interface.adjust-editor-and-preview-widths" aria-valuemin="28" aria-valuemax="72" aria-valuenow="50" tabindex="0" title="" data-l10n-title="interface.drag-to-resize-double-click-to"></div>
 
-      <section class="pane pane--preview" id="previewPane" aria-label="" data-l10n-aria-label="interface.live-preview">
+      <section class="pane pane--preview" id="previewPane" data-help-topic="preview" aria-label="" data-l10n-aria-label="interface.live-preview">
         <header class="pane__head">
           <div class="pane__heading">
             <span class="live-dot" aria-hidden="true"></span>
@@ -390,33 +410,56 @@
     </main>
   </div>
 
-  <dialog class="dialog" id="changelogDialog" aria-labelledby="changelogTitle" aria-describedby="changelogIntro">
+  <dialog class="dialog" id="changelogDialog" translate="no" aria-labelledby="changelogTitle" aria-describedby="changelogIntro">
     <div class="dialog__panel">
       <header class="dialog__head">
-        <h2 class="dialog__title" id="changelogTitle" data-changelog-text="title">更新紀錄</h2>
-        <button type="button" class="dialog__close" aria-label="關閉更新紀錄" autofocus><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <h2 class="dialog__title" id="changelogTitle" lang="zh-Hant">更新紀錄</h2>
+        <button type="button" class="dialog__close" id="changelogClose" lang="zh-Hant" aria-label="關閉更新紀錄" autofocus><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
       </header>
       <div class="dialog__body changelog-body">
-        <p id="changelogIntro" data-changelog-text="intro">在這裡查看各版本的新功能、調整與修正。</p>
-        <!-- Add new releases above the previous entries. Keep historical version numbers unchanged. -->
-        <article class="release-entry" aria-labelledby="release-1-0">
-          <header class="release-heading">
-            <h3 class="release-version" id="release-1-0" data-changelog-current>v1.0</h3>
-            <span class="release-current" data-changelog-text="current">目前版本</span>
-          </header>
-          <h4 class="release-title" data-changelog-text="initial">首次發布</h4>
-          <ul class="release-changes">
-            <li><strong data-changelog-text="editingTitle">編輯與即時預覽</strong><span data-changelog-text="editing">使用區塊或 BBCode 編輯譜面說明，並切換完整、網頁與手機預覽。</span></li>
-            <li><strong data-changelog-text="materialsTitle">排版範本與素材</strong><span data-changelog-text="materials">套用排版範本，加入圖片、難度徽章與玩家署名，也能製作多圖封面。</span></li>
-            <li><strong data-changelog-text="draftsTitle">草稿與歷史版本</strong><span data-changelog-text="drafts">在目前瀏覽器儲存草稿與個人範本，查看歷史版本，並保留分頁衝突時的雙方內容。</span></li>
-            <li><strong data-changelog-text="exportTitle">匯入與發布前檢查</strong><span data-changelog-text="export">匯入既有說明或 .txt 檔案，檢查語法與圖片，再複製 BBCode 或匯出個人範本。</span></li>
-          </ul>
-        </article>
+        <p id="changelogIntro" lang="zh-Hant">在這裡查看各版本的新功能、調整與修正。內容保留作者原文。</p>
+        <div class="changelog-actions" lang="zh-Hant"><button type="button" class="btn" id="changelogRefreshBtn">重新載入</button></div>
+        <p class="gen__help--error" id="changelogError" lang="zh-Hant" role="alert" hidden></p>
+        <p id="changelogEmpty" lang="zh-Hant" hidden>尚無更新紀錄。</p>
+        <div id="changelogEntries"></div>
       </div>
     </div>
   </dialog>
 
-  <dialog class="dialog" id="descriptionDialog" aria-labelledby="descriptionTitle">
+  <dialog class="dialog changelog-editor" id="changelogEditorDialog" lang="zh-Hant" translate="no" aria-labelledby="changelogEditorTitle">
+    <div class="dialog__panel">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="changelogEditorTitle">撰寫更新紀錄</h2>
+        <button type="button" class="dialog__close" id="changelogEditorClose" aria-label="關閉更新紀錄編輯器">×</button>
+      </header>
+      <div class="dialog__body changelog-editor__body">
+        <p class="changelog-editor__intro">填寫後可預覽並發布，所有訪客都能閱讀。內容保留原文，支援純文字與換行。</p>
+        <div class="changelog-actions">
+          <button type="button" class="btn" id="changelogEditorReload">重新載入清單</button>
+          <button type="button" class="btn" id="changelogExportBtn" disabled>下載已發布紀錄 JSON</button>
+        </div>
+        <form id="changelogForm">
+          <fieldset id="changelogFields" disabled>
+            <legend class="visually-hidden">更新紀錄內容</legend>
+            <label>選擇紀錄<select id="changelogSelect"><option value="">新增更新紀錄</option></select></label>
+            <div class="changelog-editor__row">
+              <label>版本<input type="text" id="changelogVersion" placeholder="例如 1.1" required></label>
+              <label>日期（可留空）<input type="date" id="changelogDate"></label>
+            </div>
+            <label>標題<input type="text" id="changelogEntryTitle" required></label>
+            <label>更新內容<textarea id="changelogContent" rows="12" aria-describedby="changelogContentHelp" required></textarea></label>
+            <p class="changelog-editor__intro" id="changelogContentHelp">每段內容可用空行分隔。HTML、Markdown 與 BBCode 會以原文字面顯示。</p>
+          </fieldset>
+          <details class="changelog-editor__preview" open><summary>發布預覽</summary><div id="changelogPreview"></div></details>
+          <p class="gen__help--error" id="changelogEditorError" role="alert" hidden></p>
+          <p id="changelogEditorStatus" role="status" hidden></p>
+          <div class="changelog-actions"><button type="submit" class="btn btn--primary" id="changelogPublishBtn" disabled>發布更新紀錄</button></div>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="descriptionDialog" data-help-topic="import" aria-labelledby="descriptionTitle">
     <div class="dialog__panel">
       <header class="dialog__head">
         <h2 class="dialog__title" id="descriptionTitle"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><span data-l10n="interface.import-beatmap-description"></span></h2>
@@ -483,17 +526,17 @@
     </form>
   </dialog>
 
-  <dialog class="dialog dialog--wide" id="templatesDialog" aria-labelledby="templatesTitle">
+  <dialog class="dialog dialog--wide" id="templatesDialog" data-help-topic="builder" aria-labelledby="templatesTitle">
     <div class="dialog__panel">
       <header class="dialog__head">
-        <h2 class="dialog__title" id="templatesTitle" data-l10n="app.templates-and-panel-builder"></h2>
+        <h2 class="dialog__title" id="templatesTitle" data-l10n="app.templates-and-panel-builder"></h2><button type="button" class="help-inline" data-open-help="builder" aria-haspopup="dialog" aria-controls="contextHelpDialog" data-l10n-aria-label="help.whats-this" data-l10n-title="help.whats-this"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></button>
         <button type="button" class="btn btn--small btn--ghost" id="managePlayers" data-players=""><svg class="icon"><use href="#i-user"/></svg><span data-l10n="interface.saved-players"></span></button>
         <button type="button" class="dialog__close" id="templatesClose" aria-label="" data-l10n-aria-label="interface.close-templates"><svg class="icon"><use href="#i-x"/></svg></button>
       </header>
       <div class="dialog__tabs" role="tablist" aria-label="" data-l10n-aria-label="interface.template-mode">
-        <button type="button" class="dialog__tab is-active" role="tab" id="tabGenerator" aria-selected="true" aria-controls="panelGenerator" data-tab="generator" data-l10n="interface.panel-builder"></button>
-        <button type="button" class="dialog__tab" role="tab" id="tabQuick" aria-selected="false" aria-controls="panelQuick" data-tab="quick"><span data-l10n="interface.quick-templates"></span><span class="tpl-count" id="quickCount" hidden></span></button>
-        <button type="button" class="dialog__tab" role="tab" id="tabMaterials" aria-selected="false" aria-controls="panelMaterials" data-tab="materials" data-l10n="interface.materials"></button>
+        <button type="button" class="dialog__tab is-active" role="tab" id="tabGenerator" data-help-topic="builder" aria-selected="true" aria-controls="panelGenerator" data-tab="generator" data-l10n="interface.panel-builder"></button>
+        <button type="button" class="dialog__tab" role="tab" id="tabQuick" data-help-topic="quick" aria-selected="false" aria-controls="panelQuick" data-tab="quick"><span data-l10n="interface.quick-templates"></span><span class="tpl-count" id="quickCount" hidden></span></button>
+        <button type="button" class="dialog__tab" role="tab" id="tabMaterials" data-help-topic="materials" aria-selected="false" aria-controls="panelMaterials" data-tab="materials" data-l10n="interface.materials"></button>
       </div>
       <div class="dialog__body dialog__body--templates">
         <section class="tpl-panel" id="panelGenerator" role="tabpanel" aria-labelledby="tabGenerator">
@@ -501,8 +544,8 @@
             <div class="gen__fields">
               <div class="panel-pages" role="group" aria-label="" data-l10n-aria-label="interface.panel-content">
                 <button aria-controls="mapFields" aria-pressed="true"><svg class="icon"><use href="#i-map"/></svg><span data-l10n="interface.beatmap-and-difficulties"></span></button>
-                <button aria-controls="layoutFields" aria-pressed="false"><svg class="icon"><use href="#i-grid"/></svg><span data-l10n="interface.layout-and-introduction"></span></button>
-                <button aria-controls="creditFields" aria-pressed="false"><svg class="icon"><use href="#i-user"/></svg><span data-l10n="interface.links-and-thanks"></span></button>
+                <button aria-controls="layoutFields" data-help-topic="layout" aria-pressed="false"><svg class="icon"><use href="#i-grid"/></svg><span data-l10n="interface.layout-and-introduction"></span></button>
+                <button aria-controls="creditFields" data-help-topic="credits" aria-pressed="false"><svg class="icon"><use href="#i-user"/></svg><span data-l10n="interface.links-and-thanks"></span></button>
               </div>
               <span class="gen__help gen__fetch" id="genFetchStatus" role="status" aria-live="polite" hidden></span>
               <div id="mapFields" class="panel-page">
@@ -573,12 +616,12 @@
               </div>
               <div class="gen__field gen__difficulties">
                 <div class="gen__selection-head">
-                  <span class="gen__label" id="genDifficultyLabel" data-l10n="interface.difficulty-badges"></span>
+                  <span class="gen__label" id="genDifficultyLabel" data-help-topic="difficulty" data-l10n="interface.difficulty-badges"></span>
                   <span class="gen__count" id="genDifficultyCount" role="status"></span>
                   <button type="button" class="gen__link" id="genSelectAll" data-l10n="interface.select-all"></button>
                   <button type="button" class="gen__link" id="genSelectNone" data-l10n="interface.deselect-all"></button>
                 </div>
-                <div class="gen__checks gen__checks--difficulty" id="genDifficultyChecks" role="group" aria-labelledby="genDifficultyLabel" aria-describedby="genBadgeHelp"></div>
+                <div class="gen__checks gen__checks--difficulty" id="genDifficultyChecks" data-help-topic="difficulty" role="group" aria-labelledby="genDifficultyLabel" aria-describedby="genBadgeHelp"></div>
                 <div class="gen__removed" id="genRemoved" hidden>
                   <span role="status" id="genRemovedName"></span>
                   <button type="button" class="gen__link" id="genRestore" data-l10n="interface.undo-deletion"></button>
@@ -623,7 +666,7 @@
                 </div>
               </div>
               </div>
-              <div id="layoutFields" class="panel-page" hidden>
+              <div id="layoutFields" data-help-topic="layout" class="panel-page" hidden>
                 <div class="section-head"><strong data-l10n="interface.layout-style"></strong><span id="layoutName" data-l10n="interface.classic"></span></div>
                 <div class="studio-stack style-fields">
                   <div id="layoutChoices" class="design-grid" role="group" aria-label="" data-l10n-aria-label="interface.layout-style"></div>
@@ -648,7 +691,7 @@
                   <div class="panel-decorations" id="panelDecorations" role="group" aria-label="" data-l10n-aria-label="interface.panel-borders-and-divider"></div>
                 </div>
               </div>
-              <div id="creditFields" class="panel-page" hidden>
+              <div id="creditFields" data-help-topic="credits" class="panel-page" hidden>
                 <strong data-l10n="interface.related-links"></strong>
                 <div class="gen__grid">
                   <label class="gen__field">
@@ -707,7 +750,7 @@
             </div>
           </div>
         </section>
-        <section class="tpl-panel" id="panelMaterials" role="tabpanel" aria-labelledby="tabMaterials" hidden>
+        <section class="tpl-panel" id="panelMaterials" data-help-topic="materials" role="tabpanel" aria-labelledby="tabMaterials" hidden>
           <div class="gen">
             <div class="gen__fields">
               <div class="studio-heading"><b data-l10n="interface.decorative-materials"></b><span data-l10n="interface.choose-a-style-and-preview-its"></span>
@@ -737,7 +780,7 @@
             </footer>
           </div>
         </section>
-        <section class="tpl-panel" id="panelQuick" role="tabpanel" aria-labelledby="tabQuick" hidden>
+        <section class="tpl-panel" id="panelQuick" data-help-topic="quick" role="tabpanel" aria-labelledby="tabQuick" hidden>
           <div class="tpl-cards" id="quickCards"></div>
           <footer class="tpl-batch">
             <div class="tpl-batch__selection">
@@ -785,9 +828,9 @@
     </form>
   </dialog>
 
-  <dialog class="dialog" id="libraryDialog" aria-labelledby="libraryTitle">
+  <dialog class="dialog" id="libraryDialog" data-help-topic="library" aria-labelledby="libraryTitle">
     <div class="dialog__panel">
-      <header class="dialog__head"><h2 class="dialog__title" id="libraryTitle" data-l10n="interface.my-work"></h2><button class="dialog__close" aria-label="" data-l10n-aria-label="interface.close">×</button></header>
+      <header class="dialog__head"><h2 class="dialog__title" id="libraryTitle" data-l10n="interface.my-work"></h2><button type="button" class="help-inline" data-open-help="library" aria-haspopup="dialog" aria-controls="contextHelpDialog" data-l10n-aria-label="help.whats-this" data-l10n-title="help.whats-this"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></button><button class="dialog__close" aria-label="" data-l10n-aria-label="interface.close">×</button></header>
       <div class="dialog__body studio-stack">
         <div class="material-kinds"><button data-group="drafts" data-l10n="library.drafts"></button><button data-group="templates" data-l10n="library.personal-templates"></button><button data-group="history" data-l10n="library.version-history"></button></div>
         <div class="template-files" id="templateFiles" hidden>
@@ -880,10 +923,10 @@
     </form>
   </dialog>
 
-  <dialog class="dialog dialog--narrow" id="imageDialog" aria-labelledby="imageDialogTitle">
+  <dialog class="dialog dialog--narrow" id="imageDialog" data-help-topic="image" aria-labelledby="imageDialogTitle">
     <div class="dialog__panel">
       <header class="dialog__head">
-        <h2 class="dialog__title" id="imageDialogTitle" data-l10n="blocks.insert-image"></h2>
+        <h2 class="dialog__title" id="imageDialogTitle" data-l10n="blocks.insert-image"></h2><button type="button" class="help-inline" data-open-help="image" aria-haspopup="dialog" aria-controls="contextHelpDialog" data-l10n-aria-label="help.whats-this" data-l10n-title="help.whats-this"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></button>
         <button type="button" class="dialog__close" id="imageDialogClose" aria-label="" data-l10n-aria-label="interface.close-image-insertion"><svg class="icon"><use href="#i-x"/></svg></button>
       </header>
       <form class="dialog__form" id="imageForm" novalidate>
@@ -945,10 +988,10 @@
     </div>
   </dialog>
 
-  <dialog class="dialog dialog--wide" id="collageDialog" aria-labelledby="collageTitle">
+  <dialog class="dialog dialog--wide" id="collageDialog" data-help-topic="collage" aria-labelledby="collageTitle">
     <div class="dialog__panel">
       <header class="dialog__head">
-        <h2 class="dialog__title" id="collageTitle" data-l10n="interface.collab-cover-collage"></h2>
+        <h2 class="dialog__title" id="collageTitle" data-l10n="interface.collab-cover-collage"></h2><button type="button" class="help-inline" data-open-help="collage" aria-haspopup="dialog" aria-controls="contextHelpDialog" data-l10n-aria-label="help.whats-this" data-l10n-title="help.whats-this"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></button>
         <button type="button" class="dialog__close" aria-label="" data-l10n-aria-label="interface.close-collage-editor"><svg class="icon"><use href="#i-x"/></svg></button>
       </header>
       <div class="dialog__body collage-body">
@@ -1056,48 +1099,148 @@
           <h3 data-l10n="interface.which-preview-styles-and-fonts-are"></h3>
           <p><span data-l10n="interface.the-bbcode-preview-styles-are-adapted"></span> <a href="https://github.com/ppy/osu-web" target="_blank" rel="noopener noreferrer">ppy/osu-web</a><span data-l10n="interface.the-editor-bundles-the"></span> <a href="https://github.com/googlefonts/nunito" target="_blank" rel="noopener noreferrer">Nunito</a> <span data-l10n="interface.latin-font-sil-open-font-license"></span></p>
         </section>
+        <section>
+          <h3 data-l10n="interface.guest-avatar-source-title"></h3>
+          <p><span data-l10n="interface.guest-avatar-source-prefix"></span> <a href="https://github.com/ppy/osu-web/blob/415642a1749946fb78b9eea71f7ced07c72b1c94/public/images/layout/avatar-guest%402x.png" target="_blank" rel="noopener noreferrer">ppy/osu-web · avatar-guest@2x.png</a><span data-l10n="interface.guest-avatar-source-credit"></span> <a href="https://github.com/ppy/osu-web/blob/415642a1749946fb78b9eea71f7ced07c72b1c94/README.md#licence" target="_blank" rel="noopener noreferrer">AGPL-3.0-or-later</a><span data-l10n="interface.guest-avatar-source-suffix"></span></p>
+        </section>
       </div>
     </form>
   </dialog>
 
-  <dialog class="dialog" id="helpDialog" aria-labelledby="helpTitle">
+  <dialog class="dialog" id="helpDialog" aria-labelledby="helpTitle" aria-describedby="helpIntro">
     <div class="dialog__panel">
       <header class="dialog__head">
         <h2 class="dialog__title" id="helpTitle" data-l10n="interface.help-and-syntax-reference"></h2>
-        <button type="button" class="dialog__close" id="helpClose" aria-label="" data-l10n-aria-label="interface.close-syntax-reference"><svg class="icon"><use href="#i-x"/></svg></button>
+        <button type="button" class="dialog__close" id="helpClose" data-l10n-aria-label="interface.close-syntax-reference"><svg class="icon"><use href="#i-x"/></svg></button>
       </header>
-      <div class="dialog__body">
-        <div class="section-head">
-          <h3 data-l10n="interface.quick-start"></h3>
+      <div class="dialog__body help-overview">
+        <p class="help-intro" id="helpIntro" data-l10n="help.intro"></p>
+        <h3 data-l10n="interface.quick-start"></h3>
+        <ol class="help-steps">
+          <li data-l10n="help.start"></li>
+          <li data-l10n="help.arrange"></li>
+          <li data-l10n="help.publish"></li>
+        </ol>
+        <h3 id="helpTopicsTitle" data-l10n="help.topics"></h3>
+        <div class="help-topics" id="helpTopics" role="group" aria-labelledby="helpTopicsTitle"></div>
+        <footer class="help-footer">
+          <p><span data-l10n="interface.you-can-also"></span><button class="gen__link" type="button" id="sampleBtn" data-l10n="interface.load-a-text-example"></button><span data-l10n="interface.to-see-a-sample-title-introduction"></span></p>
           <button type="button" class="gen__link" data-sources="badges" aria-haspopup="dialog" data-l10n="interface.material-sources-and-faq"></button>
-        </div>
-        <ul class="help-notes">
-          <li><span data-l10n="interface.click-the-top-left-icon-to"></span><b data-l10n="interface.my-work"></b><span data-l10n="interface.to-open-drafts-or-click"></span><b data-l10n="library.new-draft-2"></b><span data-l10n="interface.to-choose-a-name"></span></li>
-          <li><span data-l10n="interface.paste-a-beatmap-url-and-click"></span><b data-l10n="interface.read-beatmap"></b><span data-l10n="interface.to-load-its-cover-and-difficulties"></span><b data-l10n="interface.write-introduction"></b><span data-l10n="interface.if-the-beatmap-is-not-uploaded"></span><b data-l10n="interface.use-a-layout-template"></b><span data-l10n="interface.or"></span><b data-l10n="interface.start-from-scratch"></b>」。</li>
-          <li><span data-l10n="interface.choose-a-layout-write-your-introduction"></span><b data-l10n="app.use-in-editor"></b><span data-l10n="interface.use-the-block-editor-to-organize"></span></li>
-          <li data-l10n="interface.drag-blocks-or-use-alt-arrow"></li>
-          <li><span data-l10n="interface.click-2"></span><b>Notice</b><span data-l10n="interface.to-add-a-frame-then-drag"></span><b data-l10n="interface.move-out-of-notice"></b><span data-l10n="interface.or-choose"></span><b data-l10n="interface.remove-frame-only"></b><span data-l10n="interface.to-keep-all-content-while-removing"></span></li>
-          <li><span data-l10n="interface.click-2"></span><b data-l10n="interface.cover-collage"></b><span data-l10n="interface.to-add-images-leave-images-per"></span></li>
-          <li><span data-l10n="interface.click-2"></span><b data-l10n="interface.alternate-heights"></b><span data-l10n="interface.to-alternate-image-heights-or-choose"></span><b data-l10n="interface.move-vertically"></b><span data-l10n="interface.to-drag-each-image-vertically-adjust"></span></li>
-          <li><span data-l10n="interface.under"></span><b data-l10n="interface.more-blocks"></b><span data-l10n="interface.add-headings-top-borders-dividers-or"></span></li>
-          <li><span data-l10n="interface.under"></span><b data-l10n="interface.more-blocks"></b><span data-l10n="interface.to-add-difficulty-badges-enter"></span> <b>0★</b> <span data-l10n="interface.for-gray-or-2"></span><b data-l10n="interface.9-and-above"></b> <span data-l10n="interface.for-black-ratings-in-between-use"></span></li>
-          <li><span data-l10n="interface.on-the-home-page-click"></span><b data-l10n="interface.import-an-existing-description"></b><span data-l10n="interface.or-in-the-editor-click"></span><b data-l10n="interface.import-description"></b><span data-l10n="interface.paste-a-public-beatmap-url-and"></span><b data-l10n="interface.preview-description"></b><span data-l10n="interface.choose-open-as-new-draft-to"></span></li>
-          <li><span data-l10n="interface.to-import-a-public-description-by"></span><b data-l10n="interface.cmd"></b><span data-l10n="interface.from-the-project-folder-and-keep"></span></li>
-          <li><span data-l10n="interface.in"></span><b data-l10n="interface.my-work-personal-templates"></b><span data-l10n="interface.click-import-template-to-add-a"></span></li>
-          <li>「<b data-l10n="interface.build-panel"></b><span data-l10n="interface.select-difficulties-manually-or-click"></span><b data-l10n="app.read-difficulties"></b><span data-l10n="interface.to-read-public-beatmap-data-through"></span><b data-l10n="interface.edit-difficulties-links-and-credits"></b><span data-l10n="interface.to-edit-an-individual-panel-again"></span></li>
-          <li><span data-l10n="interface.difficulty-naming-sets-include-the-common"></span><b data-l10n="interface.advanced-options"></b><span data-l10n="interface.to-add-names-or-paste-one"></span></li>
-          <li><span data-l10n="interface.after-selecting"></span><b data-l10n="interface.beatmap-panel"></b><span data-l10n="interface.drag-to-reorder-its-contents-or"></span><b data-l10n="materials.hidden"></b><span data-l10n="interface.to-hide-a-decoration-after-clicking"></span><b data-l10n="interface.ungroup"></b><span data-l10n="interface.the-introduction-or-mapper-s-message"></span></li>
-          <li><span data-l10n="interface.for-a-simple-layout-click"></span><b data-l10n="interface.no-colors-for-all"></b><span data-l10n="interface.to-clear-colors-from-the-heading"></span></li>
-          <li><span data-l10n="interface.under"></span><b data-l10n="interface.materials"></b><span data-l10n="interface.to-add-an-entire-border-set"></span></li>
-          <li data-l10n="interface.in-the-panel-builder-double-click"></li>
-          <li data-l10n="interface.switch-to-links-and-thanks-to"></li>
-          <li><span data-l10n="interface.switch-to"></span><b data-l10n="interface.quick-templates"></b><span data-l10n="interface.and-click"></span><b data-l10n="interface.add-to-queue"></b><span data-l10n="interface.to-queue-templates-in-order-you"></span></li>
-          <li data-l10n="interface.use-in-the-queue-to-move"></li>
-          <li><span data-l10n="interface.you-can-also"></span><button class="gen__link" type="button" id="sampleBtn" data-l10n="interface.load-a-text-example"></button><span data-l10n="interface.to-see-a-sample-title-introduction"></span></li>
-        </ul>
+          <button type="button" class="gen__link" data-open-contact aria-haspopup="dialog" aria-controls="contactDialog" data-l10n="contact.title"></button>
+        </footer>
+      </div>
+    </div>
+  </dialog>
 
-        <h3 data-l10n="interface.text-formatting"></h3>
-        <table class="help-table">
+  <dialog class="context-help-menu" id="contextHelpMenu" aria-labelledby="contextHelpMenuTitle">
+    <div class="context-help-menu__title" id="contextHelpMenuTitle"></div>
+    <button type="button" id="contextHelpAction" aria-haspopup="dialog" aria-controls="contextHelpDialog"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg><span data-l10n="help.whats-this"></span></button>
+  </dialog>
+
+  <dialog class="dialog context-help-dialog" id="contextHelpDialog" aria-labelledby="contextHelpTitle">
+    <div class="dialog__panel">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="contextHelpTitle" tabindex="-1"></h2>
+        <button type="button" class="dialog__close" id="contextHelpClose" data-l10n-aria-label="help.close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="dialog__body" id="contextHelpBody"></div>
+    </div>
+  </dialog>
+
+  <div id="helpContent" hidden>
+    <section data-help-content="blocks" data-help-title="interface.block-editor">
+<ul class="help-notes">
+<li data-l10n="interface.drag-blocks-or-use-alt-arrow"></li>
+</ul>
+    </section>
+    <section data-help-content="text" data-help-title="interface.text">
+<p data-l10n="help.text"></p>
+    </section>
+    <section data-help-content="image" data-help-title="interface.image">
+<p data-l10n="help.image"></p>
+    </section>
+    <section data-help-content="link" data-help-title="interface.link">
+<p data-l10n="help.link"></p>
+    </section>
+    <section data-help-content="notice" data-help-title="interface.notice-frame">
+<ul class="help-notes">
+<li><span data-l10n="interface.click-2"></span><b>Notice</b><span data-l10n="interface.to-add-a-frame-then-drag"></span><b data-l10n="interface.move-out-of-notice"></b><span data-l10n="interface.or-choose"></span><b data-l10n="interface.remove-frame-only"></b><span data-l10n="interface.to-keep-all-content-while-removing"></span></li>
+</ul>
+    </section>
+    <section data-help-content="collage" data-help-title="interface.cover-collage">
+<ul class="help-notes">
+<li><span data-l10n="interface.click-2"></span><b data-l10n="interface.cover-collage"></b><span data-l10n="interface.to-add-images-leave-images-per"></span></li>
+<li><span data-l10n="interface.click-2"></span><b data-l10n="interface.alternate-heights"></b><span data-l10n="interface.to-alternate-image-heights-or-choose"></span><b data-l10n="interface.move-vertically"></b><span data-l10n="interface.to-drag-each-image-vertically-adjust"></span></li>
+</ul>
+    </section>
+    <section data-help-content="more" data-help-title="interface.more-blocks">
+<ul class="help-notes">
+<li><span data-l10n="interface.under"></span><b data-l10n="interface.more-blocks"></b><span data-l10n="interface.add-headings-top-borders-dividers-or"></span></li>
+</ul>
+    </section>
+    <section data-help-content="builder" data-help-title="interface.build-panel">
+<ul class="help-notes">
+<li><span data-l10n="interface.paste-a-beatmap-url-and-click"></span><b data-l10n="interface.read-beatmap"></b><span data-l10n="interface.to-load-its-cover-and-difficulties"></span><b data-l10n="interface.write-introduction"></b><span data-l10n="interface.if-the-beatmap-is-not-uploaded"></span><b data-l10n="interface.use-a-layout-template"></b><span data-l10n="interface.or"></span><b data-l10n="interface.start-from-scratch"></b>」。</li>
+<li><span data-l10n="interface.choose-a-layout-write-your-introduction"></span><b data-l10n="app.use-in-editor"></b><span data-l10n="interface.use-the-block-editor-to-organize"></span></li>
+<li>「<b data-l10n="interface.build-panel"></b><span data-l10n="interface.select-difficulties-manually-or-click"></span><b data-l10n="app.read-difficulties"></b><span data-l10n="interface.to-read-public-beatmap-data-through"></span><b data-l10n="interface.edit-difficulties-links-and-credits"></b><span data-l10n="interface.to-edit-an-individual-panel-again"></span></li>
+</ul>
+    </section>
+    <section data-help-content="layout" data-help-title="interface.layout-and-introduction">
+<ul class="help-notes">
+<li><span data-l10n="interface.after-selecting"></span><b data-l10n="interface.beatmap-panel"></b><span data-l10n="interface.drag-to-reorder-its-contents-or"></span><b data-l10n="materials.hidden"></b><span data-l10n="interface.to-hide-a-decoration-after-clicking"></span><b data-l10n="interface.ungroup"></b><span data-l10n="interface.the-introduction-or-mapper-s-message"></span></li>
+<li><span data-l10n="interface.for-a-simple-layout-click"></span><b data-l10n="interface.no-colors-for-all"></b><span data-l10n="interface.to-clear-colors-from-the-heading"></span></li>
+</ul>
+    </section>
+    <section data-help-content="credits" data-help-title="interface.links-and-thanks">
+      <p data-l10n="interface.switch-to-links-and-thanks-to"></p>
+    </section>
+    <section data-help-content="difficulty" data-help-title="interface.difficulty-badges">
+<ul class="help-notes">
+<li><span data-l10n="interface.under"></span><b data-l10n="interface.more-blocks"></b><span data-l10n="interface.to-add-difficulty-badges-enter"></span> <b>0★</b> <span data-l10n="interface.for-gray-or-2"></span><b data-l10n="interface.9-and-above"></b> <span data-l10n="interface.for-black-ratings-in-between-use"></span></li>
+<li><span data-l10n="interface.difficulty-naming-sets-include-the-common"></span><b data-l10n="interface.advanced-options"></b><span data-l10n="interface.to-add-names-or-paste-one"></span></li>
+<li data-l10n="interface.in-the-panel-builder-double-click"></li>
+</ul>
+    </section>
+    <section data-help-content="materials" data-help-title="interface.materials">
+<ul class="help-notes">
+<li><span data-l10n="interface.under"></span><b data-l10n="interface.materials"></b><span data-l10n="interface.to-add-an-entire-border-set"></span></li>
+</ul>
+    </section>
+    <section data-help-content="library" data-help-title="interface.my-work">
+<ul class="help-notes">
+<li><span data-l10n="interface.click-the-top-left-icon-to"></span><b data-l10n="interface.my-work"></b><span data-l10n="interface.to-open-drafts-or-click"></span><b data-l10n="library.new-draft-2"></b><span data-l10n="interface.to-choose-a-name"></span></li>
+<li><span data-l10n="interface.in"></span><b data-l10n="interface.my-work-personal-templates"></b><span data-l10n="interface.click-import-template-to-add-a"></span></li>
+</ul>
+    </section>
+    <section data-help-content="import" data-help-title="interface.import-description">
+<ul class="help-notes">
+<li><span data-l10n="interface.on-the-home-page-click"></span><b data-l10n="interface.import-an-existing-description"></b><span data-l10n="interface.or-in-the-editor-click"></span><b data-l10n="interface.import-description"></b><span data-l10n="interface.paste-a-public-beatmap-url-and"></span><b data-l10n="interface.preview-description"></b><span data-l10n="interface.choose-open-as-new-draft-to"></span></li>
+<li data-help-edition="public" data-l10n="help.import-public" hidden></li>
+<li data-help-edition="local" data-l10n="help.import-local" hidden></li>
+</ul>
+    </section>
+    <section data-help-content="quick" data-help-title="interface.quick-templates">
+<ul class="help-notes">
+<li><span data-l10n="interface.switch-to"></span><b data-l10n="interface.quick-templates"></b><span data-l10n="interface.and-click"></span><b data-l10n="interface.add-to-queue"></b><span data-l10n="interface.to-queue-templates-in-order-you"></span></li>
+<li data-l10n="interface.use-in-the-queue-to-move"></li>
+</ul>
+    </section>
+    <section data-help-content="preview" data-help-title="interface.live-preview">
+<ul class="help-notes">
+          <li data-l10n="interface.tags-must-be-paired-and-properly"></li>
+          <li><span data-l10n="interface.in-the-preview"></span> <code>[box]</code> <span data-l10n="interface.blocks-start-expanded-click-a-title"></span></li>
+          <li><span data-l10n="interface.the-preview-has-three-modes"></span><b>Full</b><span data-l10n="interface.full-panel-with-a-close-button"></span><b data-l10n="interface.web"></b><span data-l10n="interface.the-osu-beatmap-information-column-430px"></span><b data-l10n="interface.mobile"></b><span data-l10n="interface.390px-wide-with-10px-margins-all"></span></li>
+          <li><span data-l10n="interface.click-text-links-or-images-in"></span> <b>Ctrl</b><span data-l10n="interface.or-3"></span> <b>⌘</b><span data-l10n="interface.on-mac-while-clicking"></span></li>
+          <li><span data-l10n="interface.in-the-editor-hover-over-the"></span> <code data-l10n="interface.img-url-img"></code> <span data-l10n="interface.to-preview-the-image-the-preview"></span></li>
+          <li data-l10n="interface.drafts-are-saved-automatically-in-this"></li>
+        </ul>
+    </section>
+    <section data-help-content="source" data-help-title="interface.bbcode-editor">
+<p data-l10n="help.source"></p>
+    </section>
+    <section data-help-content="syntax" data-help-title="help.syntax">
+<details class="help-reference"><summary data-l10n="interface.text-formatting"></summary>
+<table class="help-table">
           <tbody>
             <tr><td><code data-l10n="interface.b-text-b"></code></td><td data-l10n="interface.bold-ctrl-b"></td></tr>
             <tr><td><code data-l10n="interface.i-text-i"></code></td><td data-l10n="interface.italic-ctrl-i"></td></tr>
@@ -1110,9 +1253,9 @@
             <tr><td><code data-l10n="interface.c-text-c"></code></td><td data-l10n="interface.inline-code"></td></tr>
           </tbody>
         </table>
-
-        <h3 data-l10n="interface.layout-blocks"></h3>
-        <table class="help-table">
+</details>
+<details class="help-reference"><summary data-l10n="interface.layout-blocks"></summary>
+<table class="help-table">
           <tbody>
             <tr><td><code>[centre]…[/centre]</code>、<code>[left]</code>、<code>[right]</code></td><td data-l10n="interface.center-left-right-alignment"></td></tr>
             <tr><td><code>[notice]…[/notice]</code></td><td data-l10n="interface.a-framed-notice-block"></td></tr>
@@ -1122,9 +1265,9 @@
             <tr><td><code><span data-l10n="interface.list-title"></span><br><span data-l10n="interface.item-one"></span><br><span data-l10n="interface.item-two"></span><br>[/list]</code></td><td><span data-l10n="interface.a-bulleted-list-use"></span> <code>[list=1]</code> <span data-l10n="interface.for-a-numbered-list-the-title"></span></td></tr>
           </tbody>
         </table>
-
-        <h3 data-l10n="interface.links-and-media"></h3>
-        <table class="help-table">
+</details>
+<details class="help-reference"><summary data-l10n="interface.links-and-media"></summary>
+<table class="help-table">
           <tbody>
             <tr><td><code data-l10n="interface.url-https-display-text-url"></code></td><td data-l10n="interface.a-hyperlink-ctrl-k-plain-text"></td></tr>
             <tr><td><code data-l10n="interface.profile-user-id-username-profile"></code></td><td><span data-l10n="interface.an-interactive-user-card-the-id"></span> <code data-l10n="interface.url-url-name-url"></code>）</td></tr>
@@ -1135,19 +1278,27 @@
             <tr><td><code>[imagemap]<br><span data-l10n="preview-editor.image-url"></span><br><span data-l10n="interface.x-y-width-height-link-tooltip"></span><br>[/imagemap]</code></td><td><span data-l10n="interface.a-clickable-image-region-with-coordinates"></span> <code>#</code> <span data-l10n="interface.for-a-non-clickable-region"></span></td></tr>
           </tbody>
         </table>
-
-        <h3 data-l10n="interface.preview-behavior"></h3>
-        <ul class="help-notes">
-          <li data-l10n="interface.tags-must-be-paired-and-properly"></li>
-          <li><span data-l10n="interface.in-the-preview"></span> <code>[box]</code> <span data-l10n="interface.blocks-start-expanded-click-a-title"></span></li>
-          <li><span data-l10n="interface.the-preview-has-three-modes"></span><b>Full</b><span data-l10n="interface.full-panel-with-a-close-button"></span><b data-l10n="interface.web"></b><span data-l10n="interface.the-osu-beatmap-information-column-430px"></span><b data-l10n="interface.mobile"></b><span data-l10n="interface.390px-wide-with-10px-margins-all"></span></li>
-          <li><span data-l10n="interface.click-text-links-or-images-in"></span> <b>Ctrl</b><span data-l10n="interface.or-3"></span> <b>⌘</b><span data-l10n="interface.on-mac-while-clicking"></span></li>
-          <li><span data-l10n="interface.in-the-editor-hover-over-the"></span> <code data-l10n="interface.img-url-img"></code> <span data-l10n="interface.to-preview-the-image-the-preview"></span></li>
-          <li data-l10n="interface.drafts-are-saved-automatically-in-this"></li>
-        </ul>
-      </div>
-    </div>
-  </dialog>
+</details>
+    </section>
+    <section data-help-content="project" data-help-title="project.identity-title">
+<section id="projectIdentity" aria-labelledby="projectIdentityTitle">
+          <h3 id="projectIdentityTitle" data-l10n="project.identity-title"></h3>
+          <ul class="help-notes">
+            <li><span data-l10n="project.maintainer-site"></span>：<a href="https://osulayout.com/" target="_blank" rel="noopener noreferrer">osulayout.com</a> · ExAlan7588</li>
+            <li><span data-l10n="project.source-repository"></span>：<a href="https://github.com/ExAlan7588/osulayout-source" target="_blank" rel="noopener noreferrer">ExAlan7588/osulayout-source</a></li>
+            <li data-l10n="project.independent-deployments"></li>
+            <li data-l10n="project.oauth-safety"></li>
+            <li><span data-l10n="project.report-prefix"></span> <a href="https://github.com/ExAlan7588/osulayout-source/blob/main/docs/SECURITY.md" target="_blank" rel="noopener noreferrer" data-l10n="project.security-guide"></a></li>
+          </ul>
+        </section>
+    </section>
+    <section data-help-content="logo" data-help-title="help.logo-title" data-help-unlisted>
+<p data-l10n="help.logo"></p>
+    </section>
+    <section data-help-content="characters" data-help-title="interface.characters" data-help-unlisted>
+<p data-l10n="help.characters"></p>
+    </section>
+  </div>
 
   <audio data-ciallo src="Ciallo.ogg" preload="none" hidden></audio>
   <audio data-ciallo src="Meguru%20Ciallo.ogg" preload="none" hidden></audio>
@@ -1215,11 +1366,96 @@
     <button type="button" class="gen__link" value="none" data-l10n="interface.no-colors-for-all"></button>
     <button type="button" class="gen__link" value="auto" data-l10n="interface.follow-layout-for-all"></button>
   </template>
+  <dialog class="dialog dialog--wide translation-dialog" id="translationDialog" aria-labelledby="translationTitle" aria-describedby="translationIntro">
+    <div class="dialog__panel">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="translationTitle" data-l10n="translation.title"></h2>
+        <button type="button" class="dialog__close" id="translationClose" data-l10n-aria-label="translation.close">×</button>
+      </header>
+      <div class="dialog__body">
+        <p class="translation-intro" id="translationIntro" data-l10n="translation.intro"></p>
+        <p class="translation-summary" id="translationSummary"></p>
+        <div class="translation-layout">
+          <section class="translation-list" id="translationList" data-l10n-aria-label="translation.available"></section>
+          <aside class="translation-guide">
+            <h3 data-l10n="translation.how-title"></h3>
+            <ol>
+              <li data-l10n="translation.step-download"></li>
+              <li data-l10n="translation.step-edit"></li>
+              <li data-l10n="translation.step-submit"></li>
+            </ol>
+            <p class="translation-scope" data-l10n="translation.scope"></p>
+            <button type="button" class="btn btn--tinted" data-open-contact aria-haspopup="dialog" aria-controls="contactDialog" data-l10n="translation.contact"></button>
+            <h3 data-l10n="translation.contributors"></h3>
+            <p data-l10n="translation.contributors-empty"></p>
+          </aside>
+        </div>
+        <p id="translationStatus" class="gen__help--error" role="alert" hidden></p>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="dialog dialog--narrow contact-dialog" id="contactDialog" aria-labelledby="contactTitle" aria-describedby="contactIntro">
+    <div class="dialog__panel">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="contactTitle" data-l10n="contact.title"></h2>
+        <button type="button" class="dialog__close" id="contactClose" data-l10n-aria-label="contact.close">×</button>
+      </header>
+      <div class="dialog__body">
+        <p id="contactIntro" data-l10n="contact.intro"></p>
+        <div class="contact-details" data-contact-details></div>
+        <p class="contact-guide" data-l10n="contact.feedback-guide"></p>
+        <p class="contact-guide" data-l10n="contact.translation-guide"></p>
+        <p class="contact-guide" id="contactStatus" role="status" hidden></p>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="dialog system-settings" id="systemSettingsDialog" aria-labelledby="systemSettingsTitle">
+    <div class="dialog__panel">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="systemSettingsTitle" data-l10n="system.title"></h2>
+        <button type="button" class="dialog__close" id="systemSettingsClose" data-l10n-aria-label="system.close">×</button>
+      </header>
+      <div class="dialog__body system-settings__body">
+        <p class="system-settings__intro" data-l10n="system.intro"></p>
+        <dl class="system-settings__versions">
+          <div><dt data-l10n="system.current"></dt><dd id="updateCurrent">—</dd><dd><code id="updateRevision"></code></dd></div>
+          <div><dt data-l10n="system.candidate"></dt><dd id="updateCandidate">—</dd></div>
+          <div><dt data-l10n="system.last-checked"></dt><dd id="updateChecked">—</dd></div>
+        </dl>
+        <div class="system-settings__buttons">
+          <button type="button" class="btn" id="updateCheckBtn" data-l10n="system.check"></button>
+          <button type="button" class="btn" id="updateRefreshBtn" data-l10n="system.refresh"></button>
+          <button type="button" class="btn btn--primary" id="updateInstallBtn" data-l10n="system.install" disabled></button>
+          <button type="button" class="btn" id="updateRollbackBtn" data-l10n="system.rollback" disabled></button>
+        </div>
+        <p class="gen__help--error" id="updateError" role="alert" hidden></p>
+        <p class="gen__help--error" id="updateRecoveryWarning" role="status" hidden></p>
+        <section class="system-settings__confirmation" id="updateConfirmation" hidden>
+          <p id="updateConfirmationText"></p>
+          <div class="system-settings__buttons">
+            <button type="button" class="btn btn--primary" id="updateConfirmBtn" data-l10n="system.confirm"></button>
+            <button type="button" class="btn" id="updateCancelBtn" data-l10n="interface.cancel"></button>
+          </div>
+        </section>
+        <section class="system-settings__job" id="updateJob" aria-live="polite" hidden>
+          <h3 id="updateJobStatus"></h3><p id="updateJobStage"></p><pre id="updateJobError" hidden></pre>
+        </section>
+        <h3 data-l10n="system.notes"></h3><pre class="system-settings__notes" id="updateNotes"></pre>
+        <h3 data-l10n="system.history"></h3><p id="updateHistoryEmpty" data-l10n="system.no-history"></p><ol class="system-settings__history" id="updateHistory"></ol>
+      </div>
+    </div>
+  </dialog>
   <script src="js/locale-zh-hant.js"></script>
   <script src="js/locale-en.js"></script>
   <script src="js/locale-labels.js"></script>
   <script src="js/localization.js"></script>
+  <script src="js/account-profile.js"></script>
+  <script src="js/translation-catalog.js"></script>
+  <script src="js/community.js"></script>
+  <script src="js/masthead-motion.js"></script>
+  <script src="js/context-help.js"></script>
   <script src="js/local-access.js"></script>
+  <script src="js/system-settings.js"></script>
   <script src="js/access-ui.js"></script>
   <script src="js/sample.js"></script>
   <script src="js/bbcode.js"></script>
@@ -1245,7 +1481,10 @@
   <script src="js/difficulty-editor.js"></script>
   <script src="js/difficulty-picker.js"></script>
   <script src="js/start.js"></script>
+  <script src="js/changelog-data.js"></script>
+  <script src="js/changelog-model.js"></script>
   <script src="js/changelog.js"></script>
+  <script src="js/changelog-editor.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

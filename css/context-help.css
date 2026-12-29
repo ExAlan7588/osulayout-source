@@ -1,0 +1,34 @@
+.help-overview { padding: 22px 24px 24px; }
+.help-intro { margin: 0 0 22px; line-height: 1.8; }
+.help-steps { display: grid; gap: 12px; padding-left: 24px; margin: 10px 0 24px; line-height: 1.8; }
+.help-steps li { padding-left: 5px; }
+.help-steps li::marker { color: var(--accent); font-weight: 800; }
+.help-topics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 22px; }
+.help-topic { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border: 1px solid var(--border-soft); border-radius: 6px; background: var(--surface-2); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.help-topic::after { content: '›'; color: var(--accent); font-size: 18px; }
+.help-topic:hover { background: var(--surface-3); border-color: var(--accent); }
+.help-topic:focus-visible, .help-inline:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.help-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; border-top: 1px solid var(--border-soft); padding-top: 18px; }
+.help-footer p { margin: 0; }
+.help-inline { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+.help-inline:hover { color: var(--accent); background: var(--surface-3); }
+.help-inline .icon { width: 17px; height: 17px; }
+.dialog__head > .help-inline { margin-left: auto; }
+.context-help-menu { position: fixed; inset: auto; margin: 0; padding: 5px; width: 220px; max-width: calc(100vw - 16px); border: 1px solid var(--border-soft); border-radius: 8px; background: var(--surface); color: var(--text); box-shadow: 0 12px 35px #0008; font: inherit; }
+.context-help-menu::backdrop { background: transparent; }
+.context-help-menu__title { padding: 6px 10px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.context-help-menu button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 10px; border: 0; border-radius: 4px; background: transparent; color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.context-help-menu button:hover, .context-help-menu button:focus-visible { background: var(--surface-3); color: var(--accent); outline: none; }
+.context-help-dialog { width: min(640px, calc(100vw - 32px)); }
+.context-help-dialog .dialog__body { padding: 22px 24px 26px; font-size: 14px; line-height: 1.85; }
+.context-help-dialog .help-notes { display: grid; gap: 14px; margin: 0; padding-left: 20px; }
+.context-help-dialog .help-notes li { margin: 0; padding-left: 3px; }
+.context-help-dialog p { margin: 0; }
+.help-reference + .help-reference { border-top: 1px solid var(--border-soft); }
+.help-reference summary { padding: 12px 0; color: var(--text); cursor: pointer; font-weight: 700; }
+.help-reference table { margin: 0 0 16px; font-size: 13px; line-height: 1.65; }
+@media (max-width: 600px) {
+  .help-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .help-overview, .context-help-dialog .dialog__body { padding: 18px; }
+  .help-table td { padding-inline: 4px; }
+}

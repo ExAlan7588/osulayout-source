@@ -35,7 +35,9 @@ function createAssets({ read, config }) {
     }
     if (file === '/index.html') {
       body = body.toString('utf8').replace('src="js/local-access.js"', 'src="js/access.js"')
-        .replace('id="sourceLink" href="README.md"', 'id="sourceLink" href="/source"');
+        .replace('id="sourceLink" href="README.md"', 'id="sourceLink" href="/source"')
+        .replace('rel="canonical" href="https://osulayout.com/"', 'rel="canonical" href="' + escapeHtml(config.origin) + '/"')
+        .replace('property="og:url" content="https://osulayout.com/"', 'property="og:url" content="' + escapeHtml(config.origin) + '/"');
     }
     return { type: MIME[file.split('.').at(-1)], body };
   };

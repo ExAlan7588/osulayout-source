@@ -1,6 +1,7 @@
 'use strict';
 
 const { isIP } = require('node:net');
+const { isAbsolute } = require('node:path');
 const MINUTE_SECONDS = 60;
 const MAX_PORT = 65535;
 
@@ -51,8 +52,12 @@ function loadConfig(env) {
     jsonBytes: positive(env, 'MAX_UPSTREAM_JSON_BYTES'), coverBytes: positive(env, 'MAX_COVER_BYTES'),
     auditDays: positive(env, 'AUDIT_RETENTION_DAYS'), sourceUrl: required(env, 'SOURCE_URL'),
     contact: required(env, 'PRIVACY_CONTACT'),
+    adminUserId: positive(env, 'ADMIN_OSU_USER_ID'), updateSocket: required(env, 'UPDATE_SOCKET_PATH'),
+    workerEventsDirectory: required(env, 'WORKER_EVENTS_DIR'),
   };
   if (config.idleSeconds > config.absoluteSeconds) throw new Error('閒置期限不可超過工作階段絕對期限。');
+  if (!isAbsolute(config.updateSocket)) throw new Error('UPDATE_SOCKET_PATH 必須是絕對路徑。');
+  if (!isAbsolute(config.workerEventsDirectory)) throw new Error('WORKER_EVENTS_DIR 必須是絕對路徑。');
   if (!/^rediss?:$/.test(new URL(config.redisUrl).protocol)) throw new Error('REDIS_URL 必須使用 redis: 或 rediss:。');
   if (new URL(config.sourceUrl).protocol !== 'https:') throw new Error('SOURCE_URL 必須是 HTTPS 原始碼下載網址。');
   return Object.freeze(config);

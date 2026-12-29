@@ -17,12 +17,13 @@ function closeHttp(server) {
   });
 }
 
-function bindLifecycle({ server, activity, client, runtime, onFailure }) {
+function bindLifecycle({ server, activity, client, runtime, onFailure, workerEvents }) {
   let closing;
   const shutdown = signal => {
     if (closing) return closing;
     console.log(JSON.stringify({ event: 'shutdown_started', signal }));
-    closing = closeHttp(server).then(() => activity.drain()).then(() => client.close());
+    closing = workerEvents.record('shutdownStartedAt').then(() => closeHttp(server))
+      .then(() => activity.drain()).then(() => client.close()).then(() => workerEvents.record('shutdownCompleteAt'));
     void closing.then(() => {
       console.log(JSON.stringify({ event: 'shutdown_complete' }));
       if (runtime.connected) runtime.disconnect();

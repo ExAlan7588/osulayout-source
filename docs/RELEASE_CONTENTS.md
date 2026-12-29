@@ -13,9 +13,10 @@
 
 ## 產生版本
 
-先提交變更，再從該完整 Git commit 匯出。輸出目錄必須尚未存在，不覆寫舊發布包。
+先提交變更，再從該完整 Git commit 匯出。輸出目錄必須尚未存在，不覆寫舊發布包。UPDATER_SOURCE_REPOSITORY 必須明確指定對應的公開原始碼倉庫；自行部署可填自己的 OWNER/REPOSITORY，並與更新服務設定一致。
 
 ~~~sh
+export UPDATER_SOURCE_REPOSITORY=ExAlan7588/osulayout-source
 node scripts/export-release.js source /absolute/path/source-snapshot COMMIT
 node scripts/export-release.js runtime /absolute/path/runtime-release COMMIT
 ~~~

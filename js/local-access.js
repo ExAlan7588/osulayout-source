@@ -19,6 +19,10 @@
     version: () => 0,
     require() {},
     read,
+    changelog: async options => {
+      if (options !== undefined) throw new Error('本機版請編輯 js/changelog-data.js 維護更新紀錄。');
+      return { revision: 0, entries: global.OsuChangelogData };
+    },
     start: changed => { changed({ authenticated: true, checking: false, local: true }); return Promise.resolve(); },
   });
 })(window);

@@ -42,6 +42,10 @@ Copyright 2014 The Nunito Project Authors ([googlefonts/nunito](https://github.c
 
 ## 執行時載入或連結的內容
 
+登入後的玩家頭像由 a.ppy.sh 載入；個人 Banner 使用登入身分回應中通過校驗的 osu! 官方圖片網址，可能連線至 osu.ppy.sh 或其 ppy.sh 圖片來源。本站只保存顯示所需的封面網址，開啟選單不會增加官方 API 查詢。玩家上傳圖片的權利仍屬原權利人。
+
+更新工具使用 [node-tar](https://github.com/isaacs/node-tar) 8.2.3 讀寫與驗證執行包，套件採 Blue Oak Model License 1.0.0；授權原文見 [licenses/Tar.txt](licenses/Tar.txt)，安裝的 npm 套件亦保留其授權聲明。此依賴只處理封裝，不會載入外部媒體。
+
 以下服務及其圖片檔案未打包在編輯器中。產出的 BBCode 可包含圖片網址，發表後仍需原站提供圖片。轉載、下載再散布或商業使用前，應核對各素材的權利與適用條件。
 
 | 來源 | 用途與資料流 |

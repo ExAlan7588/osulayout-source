@@ -6,18 +6,30 @@
 
 An unofficial osu! beatmap description editor with Traditional Chinese and English interfaces. Arrange text, headings, images, credits and difficulty badges as blocks, or edit BBCode directly. Preview your description, then copy it to osu!.
 
-The **local edition works without an account or API credentials**. On the [public website](https://osulayout.com/), osu! login unlocks online beatmap lookups and description imports. The editor does not publish descriptions, upload images or sync drafts to a server.
+The [public website](https://osulayout.com/) works directly in your browser. Sign in with osu! for online beatmap lookups and description imports; there is nothing to download or run. The **downloaded local edition works without an account or API credentials**. The editor does not publish descriptions, upload images or sync drafts to a server.
+
+The website maintained by ExAlan7588 is **[osulayout.com](https://osulayout.com/)**, and the public source repository is **[ExAlan7588/osulayout-source](https://github.com/ExAlan7588/osulayout-source)**. Deployments on other domains are operated independently. A similar name, matching interface, or osu! login button does not imply endorsement by the maintainer. See [security and project identity](docs/SECURITY.md) for verification and reporting guidance.
 
 ## Getting started
 
-1. Keep the downloaded folder structure and open [index.html](index.html) in your browser. For online lookups, start the local service as described below.
+1. On the website, open the site and sign in with osu! for online lookups and URL imports. For the downloaded local edition, keep the folder structure and open [index.html](index.html); URL imports also need the local service described below.
 2. Choose **Start from scratch** or **Use a layout template**. To look up a beatmap, paste its URL or enter its beatmapset ID: the number after /beatmapsets/, before any # fragment.
 3. Arrange blocks, colors and credits, or switch to BBCode. Use the full, website and mobile previews; clicking preview content locates its editor.
 4. Run **Pre-publish check**, choose **Copy BBCode**, then paste it into osu! and check the result there before saving.
 
-Clicking the **logo** saves the current draft and returns home. **My work** opens drafts and history or creates a named draft. The **flag button** switches interface language without translating draft contents or custom names. The white character avatar starts osu! login on the public website. The changelog also follows the selected language.
+Clicking the **logo** saves the current draft and returns home. **My work** opens drafts and history or creates a named draft. The **flag button** switches interface language without translating draft contents or custom names. The white character avatar starts osu! login on the public website; after login, click your avatar to open the account menu and sign out. Release notes retain the author's original text when the interface language changes. Administrators can use **撰寫更新紀錄** in the account menu to write, preview, and publish notes. File-based maintenance is also available; see [the changelog guide](docs/CHANGELOG.md).
+
+The signed-in account menu shows your profile banner, name, and osu! profile link, along with sign out and administrator-only settings. Banner details are captured at login; existing sessions and cover changes require signing in again.
+
+System settings provide update checks, confirmed installation, and rollback to the previous version. The backend authorizes these operations using ADMIN_OSU_USER_ID. The updater accepts stable GitHub Releases only from the server-configured UPDATER_REPOSITORY and verifies the fixed source commit, asset hashes, and manifest. Independent deployments can configure their own trusted release and public source repositories in protected server settings. Export and packaging tools must use the same UPDATER_SOURCE_REPOSITORY; the browser cannot choose an update source. See [administrator updates](docs/ADMIN_UPDATES.md) for setup and publishing instructions. Local integration is complete; Release downloads and PM2 switching still require verification in the deployment environment.
+
+Choose **Help translate** in the flag menu to download the Traditional Chinese source zh-Hant.json or an existing language JSON and view its string count and completion. The **Changelog** navigation button is translated; **release-note contents are excluded.** See [the contribution guide](docs/TRANSLATING.md).
+
+For problems, suggestions, or translation submissions, open **Contact and feedback** from the home footer or Help to find osu!, Discord, and Gmail contact details.
 
 ## Local service
+
+These startup instructions apply only to the downloaded local edition. Website users do not need to run a .cmd file or start a local service.
 
 | Feature | Open HTML directly | Network required |
 | --- | --- | --- |

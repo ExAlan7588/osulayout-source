@@ -30,11 +30,21 @@
 .dialog__body .release-version { margin: 0; color: var(--text); font-size: 28px; line-height: 1.2; letter-spacing: 0; text-transform: none; }
 .release-current { border-radius: 4px; padding: 3px 8px; color: var(--accent-hover); background: hsl(200 60% 70% / 10%); font-size: 11px; font-weight: 700; }
 .release-title { margin: 16px 0; color: var(--text); font-size: 16px; font-weight: 600; }
-.release-changes { display: grid; gap: 16px; padding-left: 18px; margin: 0; }
-.release-changes li { padding-left: 2px; }
-.release-changes li::marker { color: var(--accent-hover); }
-.release-changes strong { color: var(--text); font-size: 14px; font-weight: 600; }
-.release-changes span { display: block; margin-top: 4px; line-height: 1.7; }
+.release-date { color: var(--muted); font-size: 12px; }
+.release-content { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; line-height: 1.8; }
+.release-version, .release-title { overflow-wrap: anywhere; }
+.changelog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.changelog-editor { width: min(760px, calc(100vw - 28px)); }
+.changelog-editor__body { display: grid; gap: 18px; }
+.changelog-editor__intro { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.changelog-editor fieldset { display: grid; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.changelog-editor label { display: grid; gap: 8px; min-width: 0; color: var(--text); font-size: 13px; }
+.changelog-editor input, .changelog-editor select, .changelog-editor textarea { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--border-soft); border-radius: 7px; background: var(--surface-2); color: var(--text); font: inherit; }
+.changelog-editor textarea { resize: vertical; line-height: 1.8; }
+.changelog-editor__row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.changelog-editor__preview { margin: 22px 0; padding: 16px; border: 1px solid var(--border-soft); border-radius: 9px; }
+.changelog-editor__preview summary { cursor: pointer; margin-bottom: 16px; }
+.changelog-editor #changelogEditorStatus { color: var(--accent-hover); line-height: 1.7; }
 @media (max-width: 1100px) {
   .app:not([data-view=home]) .changelog-version { display: none; }
 }
@@ -42,6 +52,7 @@
   #changelogBtn .changelog-label, #changelogBtn .changelog-version { display: none; }
 }
 @media (max-width: 560px) {
+  .changelog-editor__row { grid-template-columns: 1fr; }
   #changelogDialog .dialog__head { padding-left: 18px; }
   .changelog-body { padding: 18px 18px 24px; }
   .release-entry { padding-left: 16px; }
