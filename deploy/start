@@ -3,7 +3,7 @@ set -eu
 umask 077
 # PM2 owns the process. The web app sees only its own files and shares the host's network.
 exec 3>&-
-exec /usr/bin/bwrap --unshare-all --share-net --disable-userns --new-session --die-with-parent \
+exec /usr/bin/bwrap --unshare-all --unshare-user --share-net --disable-userns --new-session --die-with-parent \
   --clearenv --setenv PATH /usr/local/bin:/usr/bin:/bin --setenv NODE_ENV production \
   --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
   --ro-bind /etc/ssl/certs /etc/ssl/certs --ro-bind /etc/hosts /etc/hosts \
