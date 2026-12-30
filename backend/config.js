@@ -31,17 +31,17 @@ function proxyAddresses(value = '') {
   return Object.freeze(addresses);
 }
 
-function loadConfig(env) {
+function loadConfig(env, revision) {
   const origin = originOf(required(env, 'PUBLIC_ORIGIN'));
   const apiLimit = positive(env, 'GLOBAL_API_REQUESTS_PER_MINUTE');
   const port = positive(env, 'PORT');
-  const namespace = required(env, 'REDIS_NAMESPACE');
+  const repository = required(env, 'SOURCE_REPOSITORY');
   if (apiLimit > MINUTE_SECONDS) throw new Error('全站官方 API 額度不可超過每 60 秒 60 次。');
   if (port > MAX_PORT) throw new Error('PORT 超出有效範圍。');
-  if (!/^[a-zA-Z0-9_-]+$/.test(namespace)) throw new Error('REDIS_NAMESPACE 只接受英數字、底線及連字號。');
+  if (!/^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(repository)) throw new Error('SOURCE_REPOSITORY 應為 GitHub 擁有者／倉庫名稱。');
   const config = {
-    origin, callback: origin + '/auth/osu/callback', host: required(env, 'HOST'), port, namespace,
-    redisUrl: required(env, 'REDIS_URL'), clientId: positive(env, 'OSU_CLIENT_ID'),
+    origin, callback: origin + '/auth/osu/callback', host: required(env, 'HOST'), port, repository, revision,
+    database: required(env, 'DATABASE_PATH'), clientId: positive(env, 'OSU_CLIENT_ID'),
     clientSecret: required(env, 'OSU_CLIENT_SECRET'), trustedProxies: proxyAddresses(env.TRUSTED_PROXY_IPS),
     apiLimit, userLimit: positive(env, 'USER_REQUESTS_PER_MINUTE'),
     sourceLimit: positive(env, 'SOURCE_REQUESTS_PER_MINUTE'), loginLimit: positive(env, 'LOGIN_REQUESTS_PER_MINUTE'),
@@ -50,16 +50,14 @@ function loadConfig(env) {
     stateSeconds: positive(env, 'OAUTH_STATE_TTL_SECONDS'), cacheSeconds: positive(env, 'CACHE_TTL_SECONDS'),
     coverSeconds: positive(env, 'COVER_CACHE_TTL_SECONDS'), timeoutMs: positive(env, 'UPSTREAM_TIMEOUT_MS'),
     jsonBytes: positive(env, 'MAX_UPSTREAM_JSON_BYTES'), coverBytes: positive(env, 'MAX_COVER_BYTES'),
-    auditDays: positive(env, 'AUDIT_RETENTION_DAYS'), sourceUrl: required(env, 'SOURCE_URL'),
+    auditDays: positive(env, 'AUDIT_RETENTION_DAYS'), sourceUrl: 'https://github.com/' + repository + (revision ? '/tree/' + revision : ''),
     contact: required(env, 'PRIVACY_CONTACT'),
-    adminUserId: positive(env, 'ADMIN_OSU_USER_ID'), updateSocket: required(env, 'UPDATE_SOCKET_PATH'),
-    workerEventsDirectory: required(env, 'WORKER_EVENTS_DIR'),
+    adminUserId: positive(env, 'ADMIN_OSU_USER_ID'), media: env.MEDIA_DIRECTORY, assets: env.ASSETS_DIRECTORY,
   };
   if (config.idleSeconds > config.absoluteSeconds) throw new Error('閒置期限不可超過工作階段絕對期限。');
-  if (!isAbsolute(config.updateSocket)) throw new Error('UPDATE_SOCKET_PATH 必須是絕對路徑。');
-  if (!isAbsolute(config.workerEventsDirectory)) throw new Error('WORKER_EVENTS_DIR 必須是絕對路徑。');
-  if (!/^rediss?:$/.test(new URL(config.redisUrl).protocol)) throw new Error('REDIS_URL 必須使用 redis: 或 rediss:。');
-  if (new URL(config.sourceUrl).protocol !== 'https:') throw new Error('SOURCE_URL 必須是 HTTPS 原始碼下載網址。');
+  if (!isAbsolute(config.database)) throw new Error('DATABASE_PATH 必須是絕對路徑。');
+  if (revision && !isAbsolute(required(env, 'ASSETS_DIRECTORY'))) throw new Error('ASSETS_DIRECTORY 必須是絕對路徑。');
+  if (config.media && !isAbsolute(config.media)) throw new Error('MEDIA_DIRECTORY 必須是絕對路徑。');
   return Object.freeze(config);
 }
 

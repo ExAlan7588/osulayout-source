@@ -35,7 +35,7 @@ function restrictionOf(raw) {
 }
 
 function createSitePolicy({ storage, clock }) {
-  const settings = async () => validateSettings(await storage.read('site-settings') ?? DEFAULT_SETTINGS);
+  const settings = async () => validateSettings(storage.read('site-settings') ?? DEFAULT_SETTINGS);
   const status = async () => {
     const value = await settings();
     const notice = value.announcement;
@@ -52,7 +52,7 @@ function createSitePolicy({ storage, clock }) {
     if (context.url.search) throw input.invalid('網站狀態不接受查詢參數。');
     return json(context.response, HTTP.OK, await status());
   };
-  return Object.freeze({ settings, status, requireFeature, route, restriction: async id => restrictionOf(await storage.raw('blocked:' + id)) });
+  return Object.freeze({ settings, status, requireFeature, route, restriction: async id => restrictionOf(storage.raw('blocked:' + id)) });
 }
 
 module.exports = { createSitePolicy, validateSettings, restrictionOf };

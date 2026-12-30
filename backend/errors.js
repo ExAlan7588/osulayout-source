@@ -8,7 +8,7 @@ const HTTP = Object.freeze({
 
 class HttpError extends Error {
   constructor(status, message, details = {}) {
-    super(message);
+    super(message, { cause: details.cause });
     this.name = 'HttpError';
     this.status = status;
     this.code = details.code ?? 'request_failed';

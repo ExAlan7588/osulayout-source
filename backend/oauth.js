@@ -27,7 +27,7 @@ class OAuth {
     await enforceLimit(this.store, 'login:' + context.source, this.config.loginLimit);
     const state = this.random();
     const binding = this.random();
-    await this.store.writeJson('state:' + this.digest(state), { binding: this.digest(binding) }, this.config.stateSeconds);
+    this.store.set('state:' + this.digest(state), { binding: this.digest(binding) }, this.config.stateSeconds);
     setCookies(context.response, [{ name: FLOW_COOKIE, value: binding, seconds: this.config.stateSeconds }]);
     const url = new URL(AUTHORIZE_URL);
     url.search = new URLSearchParams({
@@ -44,7 +44,7 @@ class OAuth {
     if (!binding || !TOKEN_PATTERN.test(state ?? '') || context.url.searchParams.getAll('state').length !== 1) {
       throw new HttpError(HTTP.BAD_REQUEST, '登入驗證失敗，請重新登入。', { code: 'invalid_oauth_state' });
     }
-    const flow = await this.store.takeState(this.digest(state), this.digest(binding));
+    const flow = this.store.takeState(this.digest(state), this.digest(binding));
     if (!flow) throw new HttpError(HTTP.BAD_REQUEST, '登入流程已過期或已使用。', { code: 'expired_oauth_state' });
     if (context.url.searchParams.has('error')) throw new HttpError(HTTP.BAD_REQUEST, 'osu! 授權未完成。', { code: 'oauth_denied' });
   }
@@ -61,7 +61,7 @@ class OAuth {
     context.trace.record({ userId: user.id });
     const session = await this.sessions.create(grant, user);
     const previous = cookie(context.request, SESSION_COOKIE);
-    if (previous) await this.store.remove('session:' + this.digest(previous));
+    if (previous) this.store.remove('session:' + this.digest(previous));
     setCookies(context.response, [
       { name: FLOW_COOKIE, value: '', seconds: 0 },
       { name: SESSION_COOKIE, value: session, seconds: this.config.absoluteSeconds },

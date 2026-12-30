@@ -44,8 +44,6 @@ Copyright 2014 The Nunito Project Authors ([googlefonts/nunito](https://github.c
 
 登入後的玩家頭像由 a.ppy.sh 載入；個人 Banner 使用登入身分回應中通過校驗的 osu! 官方圖片網址，可能連線至 osu.ppy.sh 或其 ppy.sh 圖片來源。本站只保存顯示所需的封面網址，開啟選單不會增加官方 API 查詢。玩家上傳圖片的權利仍屬原權利人。
 
-更新工具使用 [node-tar](https://github.com/isaacs/node-tar) 8.2.3 讀寫與驗證執行包，套件採 Blue Oak Model License 1.0.0；授權原文見 [licenses/Tar.txt](licenses/Tar.txt)，安裝的 npm 套件亦保留其授權聲明。此依賴只處理封裝，不會載入外部媒體。
-
 以下服務及其圖片檔案未打包在編輯器中。產出的 BBCode 可包含圖片網址，發表後仍需原站提供圖片。轉載、下載再散布或商業使用前，應核對各素材的權利與適用條件。
 
 | 來源 | 用途與資料流 |
@@ -56,4 +54,4 @@ Copyright 2014 The Nunito Project Authors ([googlefonts/nunito](https://github.c
 | `osu.ppy.sh`、`assets.ppy.sh` | 本機服務讀取公開頁面與指定封面；公開版經後端使用 osu! OAuth 與官方 API v2，圖片請求不附權杖。編輯器也會顯示公開圖片直連及玩家個人頁連結。已移除匿名鏡像查詢。內容權利屬各權利人 |
 | YouTube、使用者填入的圖片和音訊網站 | [預覽器](js/bbcode.js)依內容載入外部媒體。該網站可能取得使用者的連線資訊 |
 
-公開後端使用 `redis` npm 套件及其鎖定依賴，套件個別授權隨安裝內容提供。資料流及部署要求見[公開版設定](docs/PUBLIC_DEPLOYMENT.md)，設計依據見[登入與防濫用規劃](docs/AUTH_PLAN.md)與 [osu! API 使用條款](https://osu.ppy.sh/docs/#terms-of-use)。正式 OAuth 尚未設定，未完成真實帳號驗證。
+公開後端使用 Node.js 內建 SQLite。資料流與設定見[公開版設定](docs/PUBLIC_DEPLOYMENT.md)、[登入與防濫用規劃](docs/AUTH_PLAN.md)與 [osu! API 使用條款](https://osu.ppy.sh/docs/#terms-of-use)。

@@ -26,11 +26,11 @@ function catalog(value) {
 }
 
 function createOfficialTemplates({ storage }) {
-  const current = async () => catalog(await storage.read('official-templates') ?? { revision: 0, entries: [] });
+  const current = async () => catalog(storage.read('official-templates') ?? { revision: 0, entries: [] });
   const save = async value => {
     const command = catalog(value);
     const next = { ...command, revision: command.revision + 1 };
-    if (!await storage.save({ name: 'official-templates', revision: command.revision, value: next })) {
+    if (!storage.save({ name: 'official-templates', revision: command.revision, value: next })) {
       throw new HttpError(HTTP.CONFLICT, '官方範本已被其他頁面修改，請先保留內容再重新載入。', { code: 'templates_conflict' });
     }
     return next;

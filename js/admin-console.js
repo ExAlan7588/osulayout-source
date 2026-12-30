@@ -129,12 +129,9 @@
     async overview() {
       const value = await this.read('overview');
       const website = value.website;
-      const updater = value.updater;
       this.facts('opsOverview', [
-        ['網站與資料儲存', website.status === 'ok' ? '正常（Redis PING 成功）' : '失敗：' + website.error],
+        ['網站與資料儲存', website.status === 'ok' ? '正常' : '失敗：' + website.error],
         ['目前程式版本', website.status === 'ok' ? website.value.revision : '無法確認'],
-        ['更新服務', updater.status === 'ok' ? '連線正常' : '失敗：' + updater.error],
-        ['部署版本', updater.status === 'ok' ? updater.value.current.version : '無法確認'],
         ['今日活躍帳號', value.today.activeAccounts], ['今日動態請求', value.today.requests],
         ['今日失敗請求', value.today.errors], ['今日快取命中率', ratio(value.today)],
       ]);

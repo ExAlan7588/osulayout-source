@@ -57,7 +57,7 @@ function requireEmptyBody(request) {
 }
 
 async function enforceLimit(store, name, limit) {
-  const retryAfter = await store.limit(name, limit);
+  const retryAfter = store.limit(name, limit);
   if (retryAfter) throw new HttpError(HTTP.TOO_MANY_REQUESTS, '操作太頻繁，請於 ' + retryAfter + ' 秒後重試。', { code: 'rate_limited', retryAfter });
 }
 

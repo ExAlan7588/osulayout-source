@@ -1,41 +1,29 @@
 'use strict';
 
-function createActivity() {
-  const pending = new Set();
-  return Object.freeze({
-    track(task) {
-      pending.add(task);
-      void task.finally(() => pending.delete(task));
-    },
-    drain: () => Promise.all([...pending]),
-  });
+const { once } = require('node:events');
+
+function manageServer(server, storage, pending) {
+  let closing = false;
+  async function shutdown(reason) {
+    if (closing) return;
+    closing = true;
+    console.log(JSON.stringify({ event: 'shutdown_started', reason }));
+    const deadline = setTimeout(() => {
+      console.error('請求未能在期限內結束，網站即將重新啟動。');
+      process.exit(1);
+    }, 45000);
+    const closed = once(server, 'close');
+    server.close();
+    await closed;
+    await Promise.all(pending);
+    storage.close();
+    clearTimeout(deadline);
+    if (process.connected) process.disconnect();
+    console.log(JSON.stringify({ event: 'shutdown_complete' }));
+  }
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  return () => shutdown('update');
 }
 
-function closeHttp(server) {
-  return new Promise((resolve, reject) => {
-    server.close(error => error ? reject(error) : resolve());
-  });
-}
-
-function bindLifecycle({ server, activity, client, runtime, onFailure, workerEvents }) {
-  let closing;
-  const shutdown = signal => {
-    if (closing) return closing;
-    console.log(JSON.stringify({ event: 'shutdown_started', signal }));
-    closing = workerEvents.record('shutdownStartedAt').then(() => closeHttp(server))
-      .then(() => activity.drain()).then(() => client.close()).then(() => workerEvents.record('shutdownCompleteAt'));
-    void closing.then(() => {
-      console.log(JSON.stringify({ event: 'shutdown_complete' }));
-      if (runtime.connected) runtime.disconnect();
-    }, error => {
-      onFailure(error);
-      client.destroy();
-      if (runtime.connected) runtime.disconnect();
-    });
-    return closing;
-  };
-  runtime.on('SIGINT', () => { void shutdown('SIGINT'); });
-  runtime.on('SIGTERM', () => { void shutdown('SIGTERM'); });
-}
-
-module.exports = { createActivity, bindLifecycle };
+module.exports = { manageServer };

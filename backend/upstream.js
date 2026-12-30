@@ -11,7 +11,7 @@ class Upstream {
   }
 
   async reserve(kind) {
-    const retryAfter = await this.store.cooldown(kind);
+    const retryAfter = this.store.cooldown(kind);
     if (retryAfter) throw new HttpError(HTTP.TOO_MANY_REQUESTS, 'osu! 要求暫停查詢，請稍後重試。', { code: 'upstream_cooldown', retryAfter });
     if (kind === 'api') return enforceLimit(this.store, 'global-api', this.config.apiLimit);
     if (kind === 'token') return enforceLimit(this.store, 'global-token', this.config.tokenLimit);
@@ -24,7 +24,7 @@ class Upstream {
     }
     if (response.status === HTTP.TOO_MANY_REQUESTS) {
       const retryAfter = retrySeconds(response.headers.get('retry-after'), this.clock) ?? MINUTE_SECONDS;
-      await this.store.setCooldown(kind, retryAfter);
+      this.store.setCooldown(kind, retryAfter);
       throw new HttpError(HTTP.TOO_MANY_REQUESTS, 'osu! 暫時限制查詢，請稍後重試。', { code: 'upstream_rate_limited', retryAfter });
     }
     if (response.status === HTTP.UNAUTHORIZED) throw new HttpError(HTTP.UNAUTHORIZED, 'osu! 授權已失效，請重新登入。', { code: 'upstream_unauthorized' });

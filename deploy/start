@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+umask 077
+# PM2 owns the process. The web app sees only its own files and shares the host's network.
+exec 3>&-
+exec /usr/bin/bwrap --unshare-all --share-net --disable-userns --new-session --die-with-parent \
+  --clearenv --setenv PATH /usr/local/bin:/usr/bin:/bin --setenv NODE_ENV production \
+  --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
+  --ro-bind /etc/ssl/certs /etc/ssl/certs --ro-bind /etc/hosts /etc/hosts \
+  --ro-bind /etc/resolv.conf /etc/resolv.conf --ro-bind /etc/nsswitch.conf /etc/nsswitch.conf \
+  --ro-bind /etc/localtime /etc/localtime --proc /proc --dev /dev --tmpfs /tmp \
+  --ro-bind /etc/osulayout/osulayout.env /etc/osulayout/osulayout.env \
+  --ro-bind /opt/osulayout/boot.cjs /opt/osulayout/boot.cjs \
+  --bind /opt/osulayout/releases /opt/osulayout/releases \
+  --bind /var/lib/osulayout/data /var/lib/osulayout/data \
+  --bind /var/lib/osulayout/public/assets /var/lib/osulayout/public/assets \
+  --ro-bind /var/lib/osulayout/media /var/lib/osulayout/media \
+  --chdir /opt/osulayout -- /usr/local/bin/node --env-file=/etc/osulayout/osulayout.env /opt/osulayout/boot.cjs

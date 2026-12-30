@@ -41,6 +41,10 @@ function createAssets({ read, config }) {
         .replace('rel="canonical" href="https://osulayout.com/"', 'rel="canonical" href="' + escapeHtml(config.origin) + '/"')
         .replace('property="og:url" content="https://osulayout.com/"', 'property="og:url" content="' + escapeHtml(config.origin) + '/"')
         .replace('property="og:image" content="https://osulayout.com/beatmark.png"', 'property="og:image" content="' + escapeHtml(config.origin) + '/beatmark.png"');
+      if (config.revision) {
+        body = body.replace(/((?:src|href)=")((?:js|css)\/[a-z-]+\.(?:js|css)|beatmark\.svg|guest-avatar\.png)"/g,
+          (_, attribute, name) => attribute + '/assets/' + config.revision + '/' + name + '"');
+      }
     }
     return { type: MIME[file.split('.').at(-1)], body };
   };

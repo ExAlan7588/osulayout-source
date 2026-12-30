@@ -13,7 +13,7 @@ function mergeSubmission({ value, current, incoming }) {
     const rows = pairEntries({ current: current.entries, incoming });
     const ids = new Set(result.entries.map(entry => entry.id));
     if (ids.size !== rows.length || rows.some(row => !ids.has(row.key))) {
-      throw new TypeError('合併需保留網站及更新包的每筆紀錄，請重新比對。');
+      throw new TypeError('合併需保留網站及新版的每筆紀錄，請重新比對。');
     }
     return result;
   } catch (error) {

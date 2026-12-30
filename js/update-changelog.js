@@ -5,7 +5,7 @@
   const FIELDS = Object.freeze({ version: 'updateLogVersion', date: 'updateLogDate',
     title: 'updateLogTitle', content: 'updateLogContent' });
   const LABELS = Object.freeze({ same: '完全相同', different: '內容不同',
-    'current-only': '網站獨有', 'incoming-only': '更新包獨有' });
+    'current-only': '網站獨有', 'incoming-only': '新版獨有' });
 
   function describe(entry) {
     return entry ? [entry.version + ' · ' + entry.title, entry.date, '', entry.content].join('\n') : '此來源沒有這筆紀錄。';

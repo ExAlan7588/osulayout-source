@@ -8,4 +8,4 @@ handle @versionedAssets {
     header X-Content-Type-Options nosniff
     file_server
 }
-# 其餘路由使用既有的 handle / reverse_proxy，不可再把 assets 轉給不同版本 worker。
+# 其餘路由使用既有的 handle / reverse_proxy，保留上一版資產供已開啟的頁面使用。

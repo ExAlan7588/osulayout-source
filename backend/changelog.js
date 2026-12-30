@@ -44,7 +44,7 @@ function createView(initial) {
 function createCommit({ store, view }) {
   return async ({ saved, command, next }) => {
     const result = view(next);
-    if (saved.revision !== command.revision || !await store.publishChangelog({ revision: command.revision, value: next })) {
+    if (saved.revision !== command.revision || !store.save({ name: 'changelog', revision: command.revision, value: next })) {
       throw conflict();
     }
     return result;
@@ -57,7 +57,7 @@ function conflict() {
 
 function createChangelog({ store, initial, random }) {
   const view = createView(initial);
-  const load = async () => model.document(await store.readJson('changelog') ?? { revision: 0, entries: [] });
+  const load = async () => model.document(store.read('changelog') ?? { revision: 0, entries: [] });
   const commit = createCommit({ store, view });
   const publish = async value => {
     const command = submission(value, random);

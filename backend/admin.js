@@ -22,11 +22,8 @@ function requireMutation({ context, session, config, digest }) {
 
 function updateSelection({ action, request }) {
   const selection = request.headers['x-update-selection'];
-  if (['install', 'review', 'merge'].includes(action) && !/^[a-f0-9]{64}$/.test(selection ?? '')) {
-    throw new HttpError(HTTP.BAD_REQUEST, '請先檢查並選擇更新版本。', { code: 'invalid_update_selection' });
-  }
-  if (action === 'rollback' && !/^[a-f0-9]{40}$/.test(selection ?? '')) {
-    throw new HttpError(HTTP.BAD_REQUEST, '請先確認要回復的版本。', { code: 'invalid_rollback_selection' });
+  if (['install', 'review', 'merge', 'rollback'].includes(action) && !/^[a-f0-9]{40}$/.test(selection ?? '')) {
+    throw new HttpError(HTTP.BAD_REQUEST, '請先確認要部署的版本。', { code: 'invalid_update_selection' });
   }
   return selection;
 }

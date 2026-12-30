@@ -7,7 +7,7 @@
     const idMatch = byId.get(entry.id);
     const versionMatch = byVersion.get(entry.version);
     if (idMatch && versionMatch && idMatch !== versionMatch) {
-      throw new TypeError('更新包的 ID 與版本分別對應不同網站紀錄：' + entry.version + '。請先編輯紀錄解決衝突。');
+      throw new TypeError('新版的 ID 與版本分別對應不同網站紀錄：' + entry.version + '。請先編輯紀錄解決衝突。');
     }
     return idMatch ?? versionMatch;
   }
@@ -24,7 +24,7 @@
     const paired = new Set();
     const rows = incoming.map(entry => {
       const match = matchingEntry({ entry, byId, byVersion });
-      if (match && paired.has(match.id)) throw new TypeError('多筆包內紀錄對應同一筆網站紀錄：' + match.version);
+      if (match && paired.has(match.id)) throw new TypeError('多筆新版紀錄對應同一筆網站紀錄：' + match.version);
       if (match) paired.add(match.id);
       return incomingRow({ entry, match });
     });

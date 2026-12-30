@@ -1,36 +1,58 @@
 'use strict';
 
 const { HttpError, HTTP } = require('./errors');
-const CONTROL_TIMEOUT_MS = 45000;
+const { releases } = require('./releases');
 
-function decode(response, resolve, reject) {
-  const chunks = [];
-  response.on('data', chunk => chunks.push(chunk));
-  response.on('error', reject);
-  response.on('end', () => {
+function createUpdateControl({ config, deployment, restart }) {
+  if (!deployment) return () => {
+    throw new HttpError(HTTP.UNAVAILABLE, '此環境未啟用網站更新。', { code: 'updates_disabled' });
+  };
+  const { root, state, save, finish } = deployment;
+  const source = releases({ root, repository: config.repository, assets: config.assets });
+  let busy = false;
+  let candidate = null;
+  let checkedAt = null;
+  const status = () => ({
+    current: state.current, checkedAt, available: Boolean(candidate),
+    candidate: candidate && { ...candidate, changelog: true },
+    canRollback: Boolean(state.previous), rollbackRevision: state.previous?.revision,
+    rollbackVersion: state.previous?.version, job: state.job, history: state.history,
+  });
+
+  return async ({ action, selection, userId }) => {
+    if (action === 'status') return status();
+    if (busy || state.job?.status === 'running') {
+      throw new HttpError(HTTP.CONFLICT, '目前有更新工作正在執行。', { code: 'update_busy' });
+    }
+    busy = true;
     try {
-      const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-      if (response.statusCode !== HTTP.OK) {
-        return reject(new HttpError(response.statusCode, value.error, { code: value.code }));
+      if (action === 'check') {
+        candidate = null;
+        candidate = await source.check(state.current.revision);
+        checkedAt = new Date().toISOString();
+        return status();
       }
-      resolve(value);
-    } catch (error) { reject(error); }
-  });
-}
-
-function createUpdateControl({ socketPath, request }) {
-  return command => new Promise((resolve, reject) => {
-    const outgoing = request({
-      socketPath, path: '/' + command.action, method: command.action === 'status' ? 'GET' : 'POST',
-      signal: AbortSignal.timeout(CONTROL_TIMEOUT_MS), headers: {
-        'X-Update-User': String(command.userId),
-        ...(command.selection ? { 'X-Update-Selection': command.selection } : {}),
-      },
-    }, response => decode(response, resolve, reject));
-    outgoing.on('error', error => reject(new HttpError(HTTP.UNAVAILABLE,
-      '無法連線至更新服務：' + error.code + '。請檢查更新服務與通訊路徑。', { code: 'updater_unavailable' })));
-    outgoing.end();
-  });
+      const selected = action === 'rollback' ? state.previous : candidate;
+      if (!selected || selection !== selected.revision) {
+        throw new HttpError(HTTP.CONFLICT, '所選版本已變更，請重新檢查。', { code: 'release_changed' });
+      }
+      if (action === 'review') return candidate;
+      const { version, revision } = selected;
+      const job = { action, target: { version, revision }, version, revision, userId,
+        status: 'running', stage: 'preparing', startedAt: new Date().toISOString() };
+      save({ ...state, job });
+      try {
+        if (action === 'install') await source.prepare(revision);
+        save({ ...state, job: { ...job, stage: 'switching' } });
+      } catch (error) {
+        finish('failed', '無法準備所選版本，網站仍使用原版本。');
+        throw error;
+      }
+      // Stop accepting new work after the response. PM2 restarts only this app.
+      setImmediate(restart);
+      return status();
+    } finally { busy = false; }
+  };
 }
 
 module.exports = { createUpdateControl };

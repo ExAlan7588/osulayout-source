@@ -32,7 +32,7 @@ async function readSubmission(request) {
 
 function createCloudSync({ store, sessions, config, digest, random, clock, policy }) {
   const current = async userId => {
-    const value = await store.readJson('cloud-sync:' + userId);
+    const value = store.read('cloud-sync:' + userId);
     return value === null ? { revision: null, updatedAt: null, snapshot: model.empty(), cleared: false } : model.validateEnvelope(value);
   };
   const route = async context => {
@@ -56,7 +56,7 @@ function createCloudSync({ store, sessions, config, digest, random, clock, polic
     const value = { revision: random(), updatedAt: clock(), snapshot: method === 'DELETE' ? model.empty() : submission.snapshot,
       cleared: method === 'DELETE' };
     await sessions.recheck(session);
-    const saved = await store.saveCloudSync({ userId, revision: submission.revision, value });
+    const saved = store.save({ name: 'cloud-sync:' + userId, revision: submission.revision, value });
     if (!saved) throw new HttpError(HTTP.CONFLICT, '雲端已有新版本，請再次同步以合併變更。', { code: 'sync_revision_conflict' });
     await sessions.recheck(session);
     return json(context.response, HTTP.OK, value);

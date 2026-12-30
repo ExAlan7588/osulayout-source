@@ -1,7 +1,8 @@
 (function (global) {
   'use strict';
 
-  const POLL_INTERVAL_MS = 4000;
+  const POLL_INTERVAL_MS = 2500;
+  const RECONNECT_MS = 90000;
   const l10n = global.OsuLocalization;
   const get = id => document.getElementById(id);
 
@@ -17,8 +18,8 @@
       get('systemSettingsClose').onclick = () => get('systemSettingsDialog').close();
       get('systemSettingsDialog').addEventListener('close', () => clearTimeout(this.timer));
       get('updateCheckBtn').onclick = () => this.perform('check');
-      get('updateRefreshBtn').onclick = () => this.perform('status');
-      get('updateInstallBtn').onclick = () => this.confirm('install');
+      get('updateInstallBtn').onclick = () => this.review.dirty
+        ? this.confirm('install') : this.perform('install', this.value.candidate.selection);
       get('updateRollbackBtn').onclick = () => this.confirm('rollback');
       get('updateCancelBtn').onclick = () => { get('updateConfirmation').hidden = true; };
       get('updateConfirmBtn').onclick = () => this.perform(this.confirmation.action, this.confirmation.selection);
@@ -31,20 +32,23 @@
       if (allowed) return;
       clearTimeout(this.timer);
       this.value = null;
+      this.reconnectUntil = null;
       this.review.reset();
       get('systemSettingsDialog').close();
       get('updateConfirmation').hidden = true;
     }
 
-    open() {
+    async open() {
       get('accountMenu').open = false;
       get('systemSettingsDialog').showModal();
       get('updateConfirmation').hidden = true;
-      this.perform('status');
+      if (await this.perform('status') && this.value.job?.status !== 'running' && get('systemSettingsDialog').open && !this.review.dirty) {
+        await this.perform('check');
+      }
     }
 
     confirm(action) {
-      const version = action === 'install' ? this.value.candidate.version : this.value.rollbackRevision;
+      const version = action === 'install' ? this.value.candidate.version : this.value.rollbackVersion + ' · ' + this.value.rollbackRevision.slice(0, 8);
       const selection = action === 'install' ? this.value.candidate.selection : this.value.rollbackRevision;
       this.confirmation = Object.freeze({ action, selection });
       l10n.text(get('updateConfirmationText'), () => l10n.t('system.confirm-' + action, [version]));
@@ -59,13 +63,16 @@
     render() {
       const value = this.value;
       const running = value.job?.status === 'running';
-      const pending = this.pending || this.review.pending;
+      const pending = this.pending || this.review.pending || this.reconnectUntil > Date.now();
       this.review.setCandidate({ candidate: value.candidate, busy: this.pending || running });
-      l10n.text(get('updateCurrent'), () => value.recoveryRequired ? l10n.t('system.current-uncertain', [value.current.version]) : value.current.version);
-      get('updateRevision').textContent = value.current.revision;
-      get('updateRecoveryWarning').hidden = !value.recoveryRequired;
-      l10n.text(get('updateRecoveryWarning'), () => l10n.t('system.recovery-warning', [value.servingRevision]));
-      l10n.text(get('updateCandidate'), () => value.candidate?.version ?? l10n.t('system.no-candidate'));
+      get('updateCurrent').textContent = value.current.version;
+      get('updateRevision').textContent = value.current.revision.slice(0, 8);
+      get('updateRevision').title = value.current.revision;
+      l10n.text(get('updateCandidate'), () => this.checking ? l10n.t('system.checking') :
+        value.candidate?.version ?? l10n.t(value.checkedAt ? 'system.no-candidate' : 'system.not-checked'));
+      get('updateCandidateRevision').textContent = value.candidate?.revision.slice(0, 8) ?? '';
+      get('updateNotesGroup').hidden = !value.candidate;
+      get('updateLogSection').hidden = !value.candidate && !this.review.value;
       get('updateNotes').textContent = value.candidate?.notes ?? '';
       l10n.text(get('updateChecked'), () => value.checkedAt ? l10n.date(value.checkedAt) : l10n.t('system.not-checked'));
       this.renderControls({ value, pending, running });
@@ -74,10 +81,10 @@
     }
 
     renderControls({ value, pending, running }) {
-      get('updateInstallBtn').disabled = pending || running || !value.available || value.recoveryRequired;
+      get('updateInstallBtn').disabled = pending || running || !value.available;
+      get('updateRollbackBtn').hidden = !value.canRollback;
       get('updateRollbackBtn').disabled = pending || running || !value.canRollback;
       get('updateCheckBtn').disabled = pending || running;
-      get('updateRefreshBtn').disabled = pending;
       get('updateConfirmBtn').disabled = pending || running;
     }
 
@@ -91,7 +98,7 @@
     }
 
     renderHistory(history) {
-      const entries = history.map(entry => {
+      const entries = history.slice().reverse().map(entry => {
         const item = document.createElement('li');
         l10n.text(item, () => l10n.date(entry.finishedAt) + ' · ' + (entry.version ?? '') + ' · ' +
           l10n.t('system.status-' + entry.status) + (entry.error ? ' · ' + entry.error : ''));
@@ -101,24 +108,40 @@
       get('updateHistoryEmpty').hidden = entries.length > 0;
     }
 
+    poll() {
+      if (get('systemSettingsDialog').open) this.timer = setTimeout(() => this.perform('status'), POLL_INTERVAL_MS);
+    }
+
     async perform(action, confirmedSelection) {
       if (this.pending) return;
       clearTimeout(this.timer);
       this.pending = true;
+      this.checking = action === 'check';
+      if (action === 'install' || action === 'rollback') this.reconnectUntil = Date.now() + RECONNECT_MS;
       get('updateError').hidden = true;
       get('updateConfirmation').hidden = true;
       if (this.value) this.render();
       try {
         this.value = await this.access.system(action, confirmedSelection);
-        this.render();
-        if (this.value.job?.status === 'running' && get('systemSettingsDialog').open) {
-          this.timer = setTimeout(() => this.perform('status'), POLL_INTERVAL_MS);
-        }
+        if (this.value.job?.status === 'running') {
+          this.reconnectUntil ??= Date.now() + RECONNECT_MS;
+          this.poll();
+        } else this.reconnectUntil = null;
+        return true;
       } catch (error) {
-        l10n.text(get('updateError'), () => error.message);
+        const offline = error instanceof TypeError || [502, 503, 504].includes(error.status);
+        if (offline && this.reconnectUntil > Date.now()) {
+          l10n.text(get('updateError'), () => l10n.t('system.reconnecting'));
+          this.poll();
+        } else {
+          this.reconnectUntil = null;
+          l10n.text(get('updateError'), () => error.message);
+        }
+        if (this.checking && this.value) this.value = { ...this.value, available: false, candidate: null, checkedAt: null };
         get('updateError').hidden = false;
       } finally {
         this.pending = false;
+        this.checking = false;
         if (this.value) this.render();
       }
     }

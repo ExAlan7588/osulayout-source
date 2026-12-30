@@ -4,8 +4,6 @@ const { HttpError, HTTP } = require('./errors');
 const { cookie, SESSION_COOKIE, TOKEN_PATTERN } = require('./http');
 const SECOND_MS = 1000;
 const REFRESH_MARGIN_MS = 30000;
-const LOCK_POLL_MS = 100;
-const LOCK_TIMEOUT_MULTIPLIER = 4;
 const expired = () => new HttpError(HTTP.UNAUTHORIZED, '登入已失效，請重新使用 osu! 登入。', { code: 'session_expired' });
 
 function validToken(value) {
@@ -26,9 +24,11 @@ function validateGrant(grant, clock) {
 }
 
 class Sessions {
-  constructor({ config, store, upstream, clock, random, digest, wait, policy, storage }) {
-    Object.assign(this, { config, store, upstream, clock, random, digest, wait, policy, storage });
+  constructor({ config, store, upstream, clock, random, digest, policy }) {
+    Object.assign(this, { config, store, upstream, clock, random, digest, policy });
   }
+
+  refreshing = new Map();
 
   validateGrant(grant) { return validateGrant(grant, this.clock); }
 
@@ -39,9 +39,9 @@ class Sessions {
   }
 
   async recheck(session, { identityOnly = false } = {}) {
-    const value = await this.store.session(session.id);
+    const value = this.store.session(session.id);
     if (!value) throw expired();
-    const generation = await this.storage.read('account-generation:' + value.user.id);
+    const generation = this.store.read('account-generation:' + value.user.id);
     if ((value.generation ?? null) !== generation) throw expired();
     const restriction = await this.policy.restriction(value.user.id);
     if (restriction && !identityOnly) throw new HttpError(HTTP.FORBIDDEN, '此帳號已被封鎖：' + restriction.reason,
@@ -55,47 +55,37 @@ class Sessions {
     const now = this.clock();
     const value = {
       ...this.validateGrant(grant), user, csrf: this.random(), revision: this.random(),
-      generation: await this.storage.read('account-generation:' + user.id),
+      generation: this.store.read('account-generation:' + user.id),
       absoluteAt: now + this.config.absoluteSeconds * SECOND_MS, idleAt: now + this.config.idleSeconds * SECOND_MS,
     };
-    await this.store.writeJson('session:' + id, value, this.config.idleSeconds);
+    this.store.set('session:' + id, value, this.config.idleSeconds);
     return raw;
   }
 
-  async refreshOwned(session, owner) {
+  async refresh(session) {
     const current = await this.recheck(session);
     if (current.value.expiresAt > this.clock() + REFRESH_MARGIN_MS) return current.value;
-    if (!await this.store.ownsLock('refresh:' + session.id, owner)) throw this.busy();
+    const { revision } = current.value;
     try {
       const grant = await this.upstream.token({ grant_type: 'refresh_token', refresh_token: current.value.refresh });
       const value = { ...current.value, ...this.validateGrant(grant), revision: this.random() };
-      const saved = await this.store.session(session.id, { revision: current.value.revision, value, owner });
+      const saved = this.store.session(session.id, { revision, value });
       if (!saved) throw expired();
       return saved;
     } catch (error) {
-      if (error.status !== HTTP.TOO_MANY_REQUESTS) await this.store.revoke({ id: session.id, revision: current.value.revision, owner });
+      if (error.status !== HTTP.TOO_MANY_REQUESTS) this.store.revoke({ id: session.id, revision });
       throw error;
     }
   }
 
-  busy() { return new HttpError(HTTP.UNAVAILABLE, '授權更新仍在處理中，請稍後重試。', { code: 'refresh_busy' }); }
-
   async access(session) {
     const current = await this.recheck(session);
     if (current.value.expiresAt > this.clock() + REFRESH_MARGIN_MS) return current.value;
-    const name = 'refresh:' + session.id;
-    const owner = this.random();
-    const lease = this.config.timeoutMs * LOCK_TIMEOUT_MULTIPLIER;
-    const deadline = this.clock() + lease;
-    while (this.clock() < deadline) {
-      if (await this.store.lock(name, owner, lease)) {
-        try { return await this.refreshOwned(session, owner); } finally { await this.store.unlock(name, owner); }
-      }
-      await this.wait(LOCK_POLL_MS);
-      const next = await this.recheck(session);
-      if (next.value.revision !== current.value.revision) return next.value;
-    }
-    throw this.busy();
+    const pending = this.refreshing.get(session.id);
+    if (pending) return pending;
+    const refresh = this.refresh(session);
+    this.refreshing.set(session.id, refresh);
+    try { return await refresh; } finally { this.refreshing.delete(session.id); }
   }
 
   async logout(request) {
@@ -104,7 +94,7 @@ class Sessions {
     if (!TOKEN_PATTERN.test(supplied ?? '') || this.digest(supplied) !== this.digest(session.value.csrf)) {
       throw new HttpError(HTTP.FORBIDDEN, '登出驗證失敗，請重新整理後再試。', { code: 'csrf_failed', userId: session.value.user.id });
     }
-    await this.store.remove('session:' + session.id);
+    this.store.remove('session:' + session.id);
     return session.value.user.id;
   }
 }

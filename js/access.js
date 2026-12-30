@@ -72,6 +72,11 @@
     }
 
     async error(response, epoch = this.epoch) {
+      if (!response.headers.get('content-type')?.includes('application/json')) {
+        const error = new Error('HTTP ' + response.status);
+        error.status = response.status;
+        throw error;
+      }
       const data = await response.json();
       if (epoch !== this.epoch) throw new DOMException(l10n.t("access.your-login-status-has-changed"), 'AbortError');
       const retry = response.headers.get('retry-after');

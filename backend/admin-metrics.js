@@ -36,11 +36,11 @@ function filterOf(params) {
 }
 
 function createMetrics({ storage }) {
-  const days = async () => (await storage.keys('audit:*')).map(name => input.date(name.slice('audit:'.length))).reverse();
+  const days = () => storage.auditDays();
   const daily = async (day, filter = {}) => {
     let totals = null;
     const users = new Set();
-    for await (const page of storage.auditPages(day)) {
+    for (const page of storage.auditPages(day)) {
       const events = page.filter(event => matches(event, filter));
       for (const event of events) if (Number.isSafeInteger(event.userId)) users.add(event.userId);
       const counts = summarize(events);
@@ -51,13 +51,13 @@ function createMetrics({ storage }) {
   const audit = async params => {
     const day = input.date(params.get('day'));
     const filter = filterOf(params);
-    const length = await storage.auditLength(day);
+    const length = storage.auditLength(day);
     let end = params.has('before') ? input.positive(params.get('before')) - 1 : length - 1;
     if (end >= length) throw input.invalid('操作紀錄分頁位置無效，請重新查詢。');
     const events = [];
     while (end >= 0 && events.length < PAGE_SIZE) {
       const start = Math.max(0, end - READ_SIZE + 1);
-      const page = await storage.auditRange({ day, start, end });
+      const page = storage.auditRange({ day, start, end });
       if (page.length !== end - start + 1) throw new HttpError(HTTP.CONFLICT, '紀錄在讀取期間已到期，請重新查詢。', { code: 'audit_expired' });
       for (let index = page.length - 1; index >= 0; index--) {
         end = start + index - 1;
@@ -69,7 +69,7 @@ function createMetrics({ storage }) {
   };
   const usage = async () => {
     const result = [];
-    for (const day of await days()) result.push(await daily(day));
+    for (const day of days()) result.push(await daily(day));
     return { days: result, timezone: 'UTC' };
   };
   return Object.freeze({ days, daily, audit, usage });

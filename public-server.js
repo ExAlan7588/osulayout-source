@@ -1,13 +1,13 @@
 'use strict';
 
-const { createServer, request } = require('node:http');
+const { createServer } = require('node:http');
 const { readFile } = require('node:fs/promises');
-const fs = require('node:fs/promises');
+const { once } = require('node:events');
 const { join } = require('node:path');
 const { randomBytes, createHash } = require('node:crypto');
-const { setTimeout: wait } = require('node:timers/promises');
 const { loadConfig } = require('./backend/config');
-const { createStore } = require('./backend/redis-store');
+const { openDatabase } = require('./backend/database');
+const { createStorage } = require('./backend/storage');
 const { Upstream } = require('./backend/upstream');
 const { Sessions } = require('./backend/sessions');
 const { OAuth } = require('./backend/oauth');
@@ -15,11 +15,10 @@ const { DataService } = require('./backend/data-service');
 const { Application } = require('./backend/application');
 const { createAssets } = require('./backend/assets');
 const { createTrace } = require('./backend/trace');
-const { createActivity, bindLifecycle } = require('./backend/server-lifecycle');
+const { manageServer } = require('./backend/server-lifecycle');
 const { createAdmin } = require('./backend/admin');
 const { createChangelog } = require('./backend/changelog');
 const { createCloudSync } = require('./backend/cloud-sync');
-const { createOperationsStore } = require('./backend/operations-store');
 const { createSitePolicy } = require('./backend/site-policy');
 const { createAccountAdmin } = require('./backend/admin-accounts');
 const { createMetrics } = require('./backend/admin-metrics');
@@ -27,8 +26,6 @@ const { createOfficialTemplates } = require('./backend/official-templates');
 const { createOperations } = require('./backend/admin-operations');
 const initialChangelog = require('./js/changelog-data');
 const { createUpdateControl } = require('./backend/update-control');
-const { createWorkerEvents } = require('./backend/worker-events');
-const release = require('./release.json');
 const { HTTP, HttpError } = require('./backend/errors');
 const { json, redirect, securityHeaders } = require('./backend/http');
 const RANDOM_BYTES = 32;
@@ -70,7 +67,7 @@ function requestHandler({ application, store, clock, random }) {
     } finally {
       if (context && trace.read().operation !== 'static') {
         try {
-          await store.audit({
+          store.audit({
             time: new Date(clock()).toISOString(), requestId, ...trace.read(), status: response.statusCode, outcome,
             method: request.method, durationMs: clock() - startedAt,
           });
@@ -80,61 +77,58 @@ function requestHandler({ application, store, clock, random }) {
   };
 }
 
-function createPublicServer({ application, store, clock, random, activity }) {
-  const handle = requestHandler({ application, store, clock, random });
-  return createServer((request, response) => activity.track(handle(request, response)));
-}
-
-async function start() {
-  const config = loadConfig(process.env);
-  const { createClient } = require('redis');
-  const client = createClient({ url: config.redisUrl, disableOfflineQueue: true, socket: { reconnectStrategy: false, connectTimeout: config.timeoutMs } });
-  client.on('error', error => logError(error, 'redis'));
-  await client.connect();
+async function start({ release, deployment } = {}) {
+  process.umask(0o077);
+  const config = loadConfig(process.env, release?.revision);
+  const clock = Date.now;
   const random = () => randomBytes(RANDOM_BYTES).toString('base64url');
   const digest = value => createHash('sha256').update(value).digest('hex');
-  const clock = Date.now;
-  const health = async () => { await client.ping(); return { status: 'ok', revision: release.revision, pid: process.pid }; };
-  const control = createUpdateControl({ socketPath: config.updateSocket, request });
-  const { store, application } = createApplication({ client, config, clock, random, digest, health, control });
-  const activity = createActivity();
-  const server = createPublicServer({ application, store, clock, random, activity });
-  const workerEvents = createWorkerEvents({ directory: config.workerEventsDirectory, fs, clock, runtime: process, revision: release.revision });
+  const store = createStorage({ db: openDatabase(config.database), config, clock });
+  const health = () => {
+    store.health();
+    return { status: 'ok', revision: config.revision ?? 'development', pid: process.pid };
+  };
+  const pending = new Set();
+  const server = createServer();
+  const restart = manageServer(server, store, pending);
+  const control = createUpdateControl({ config, deployment, restart });
+  const application = createApplication({ store, config, clock, random, digest, health, control });
+  const handle = requestHandler({ application, store, clock, random });
   server.requestTimeout = config.timeoutMs;
   server.headersTimeout = config.timeoutMs;
-  server.on('error', error => { logError(error, 'listen'); process.exitCode = 1; client.destroy(); });
-  bindLifecycle({ server, activity, client, runtime: process, workerEvents, onFailure: error => {
-    logError(error, 'shutdown'); process.exitCode = 1;
-  } });
-  server.listen(config.port, config.host, () => { void workerEvents.record('readyAt').then(() => {
-    console.log(JSON.stringify({ event: 'listening', origin: config.origin, revision: release.revision }));
-    if (process.send) process.send('ready');
-  }, error => { logError(error, 'ready'); process.exitCode = 1; server.close(); client.destroy(); }); });
+  server.on('request', (request, response) => {
+    const task = handle(request, response);
+    pending.add(task);
+    void task.finally(() => pending.delete(task));
+  });
+  server.listen(config.port, config.host);
+  await once(server, 'listening');
+  console.log(JSON.stringify({ event: 'listening', origin: config.origin, revision: config.revision }));
+  return config;
 }
 
-function createApplication({ client, config, clock, random, digest, health, control }) {
-  const store = createStore({ client, config, clock, random });
-  const storage = createOperationsStore({ client, config });
-  const policy = createSitePolicy({ storage, clock });
+function createApplication({ store, config, clock, random, digest, health, control }) {
+  const policy = createSitePolicy({ storage: store, clock });
   const upstream = new Upstream({ config, store, fetchPage: fetch, clock });
-  const sessions = new Sessions({ config, store, upstream, clock, random, digest, wait, policy, storage });
+  const sessions = new Sessions({ config, store, upstream, clock, random, digest, policy });
   const oauth = new OAuth({ config, store, upstream, sessions, random, digest });
-  const data = new DataService({ config, store, upstream, sessions, clock, random, wait });
-  const assets = createAssets({ config, read: file => readFile(join(__dirname, file)) });
+  const data = new DataService({ config, store, upstream, sessions });
+  const assets = createAssets({ config, read: file =>
+    readFile(join(file.endsWith('.ogg') && config.media ? config.media : __dirname, file)) });
   const changelog = createChangelog({ store, initial: initialChangelog, random });
-  const officialTemplates = createOfficialTemplates({ storage });
-  const accounts = createAccountAdmin({ storage, policy, config, clock, random });
-  const metrics = createMetrics({ storage });
+  const officialTemplates = createOfficialTemplates({ storage: store });
+  const accounts = createAccountAdmin({ storage: store, policy, config, clock, random });
+  const metrics = createMetrics({ storage: store });
   const authorize = async context => {
     const session = await sessions.requireSession(context.request);
     if (session.value.user.id !== config.adminUserId) throw new HttpError(HTTP.FORBIDDEN, '此帳號沒有系統管理權限。', { code: 'admin_required' });
     return session;
   };
-  const operations = createOperations({ storage, policy, templates: officialTemplates, accounts, metrics, health, control, clock, config, authorize });
-  const admin = createAdmin({ config, sessions, digest, control, revision: release.revision, changelog, operations });
+  const operations = createOperations({ storage: store, data, policy, templates: officialTemplates, accounts, metrics, health, clock, config, authorize });
+  const admin = createAdmin({ config, sessions, digest, control, revision: config.revision, changelog, operations });
   const cloudSync = createCloudSync({ store, sessions, config, digest, random, clock, policy });
   const application = new Application({ config, store, sessions, oauth, data, assets, digest, health, admin, changelog, cloudSync, policy, officialTemplates });
-  return { store, application };
+  return application;
 }
 
 if (require.main === module) start().catch(error => {
@@ -143,4 +137,4 @@ if (require.main === module) start().catch(error => {
   process.exitCode = 1;
 });
 
-module.exports = { createPublicServer };
+module.exports = { start };

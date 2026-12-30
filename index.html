@@ -1663,17 +1663,15 @@
         <p class="system-settings__intro" data-l10n="system.intro"></p>
         <dl class="system-settings__versions">
           <div><dt data-l10n="system.current"></dt><dd id="updateCurrent">—</dd><dd><code id="updateRevision"></code></dd></div>
-          <div><dt data-l10n="system.candidate"></dt><dd id="updateCandidate">—</dd></div>
-          <div><dt data-l10n="system.last-checked"></dt><dd id="updateChecked">—</dd></div>
+          <div><dt data-l10n="system.candidate"></dt><dd id="updateCandidate" role="status">—</dd><dd><code id="updateCandidateRevision"></code></dd></div>
         </dl>
+        <p class="system-settings__intro"><span data-l10n="system.last-checked"></span> · <time id="updateChecked">—</time></p>
         <div class="system-settings__buttons">
           <button type="button" class="btn" id="updateCheckBtn" data-l10n="system.check"></button>
-          <button type="button" class="btn" id="updateRefreshBtn" data-l10n="system.refresh"></button>
           <button type="button" class="btn btn--primary" id="updateInstallBtn" data-l10n="system.install" disabled></button>
-          <button type="button" class="btn btn--danger" id="updateRollbackBtn" data-l10n="system.rollback" disabled></button>
+          <button type="button" class="btn btn--danger" id="updateRollbackBtn" data-l10n="system.rollback" disabled hidden></button>
         </div>
         <p class="gen__help--error" id="updateError" role="alert" hidden></p>
-        <p class="gen__help--error" id="updateRecoveryWarning" role="status" hidden></p>
         <section class="system-settings__confirmation" id="updateConfirmation" hidden>
           <p id="updateConfirmationText"></p>
           <p id="updateLogUnsaved" lang="zh-Hant" translate="no" hidden>尚有未儲存的合併草稿。安裝程式不會發布這些文字；如需公開，請先儲存合併紀錄。</p>
@@ -1685,12 +1683,12 @@
         <section class="system-settings__job" id="updateJob" aria-live="polite" hidden>
           <h3 id="updateJobStatus"></h3><p id="updateJobStage"></p><pre id="updateJobError" hidden></pre>
         </section>
-        <h3 data-l10n="system.notes"></h3><pre class="system-settings__notes" id="updateNotes"></pre>
-        <section class="update-log" lang="zh-Hant" translate="no" aria-labelledby="updateLogHeading">
+        <section id="updateNotesGroup" hidden><h3 data-l10n="system.notes"></h3><pre class="system-settings__notes" id="updateNotes"></pre></section>
+        <section id="updateLogSection" hidden class="update-log" lang="zh-Hant" translate="no" aria-labelledby="updateLogHeading">
           <h3 id="updateLogHeading">更新紀錄比對與合併</h3>
-          <p>比對網站現有紀錄與所選更新包。預設保留網站內容，並加入包內新增紀錄；同一筆可改用包內內容或手動編輯。儲存後立即公開，程式安裝須另行確認。</p>
+          <p>預設保留網站內容並加入新版紀錄。儲存後立即公開，程式需另行更新。</p>
           <button type="button" class="btn" id="updateLogReviewBtn" disabled>比對／重新載入紀錄</button>
-          <p id="updateLogUnavailable" hidden>此更新包未附紀錄快照，或更新服務尚未支援比對。請使用新版工具打包，並更新獨立更新服務。</p>
+          <p id="updateLogUnavailable" hidden>新版沒有可比對的更新紀錄。</p>
           <p class="gen__help--error" id="updateLogChanged" hidden>所選版本已改變。請先下載草稿備份，再重新比對。</p>
           <p class="gen__help--error" id="updateLogError" role="alert" hidden></p>
           <p id="updateLogStatus" role="status" hidden></p>
@@ -1699,11 +1697,11 @@
             <label>選擇紀錄<select id="updateLogSelect"></select></label>
             <div class="update-log__comparison">
               <details open><summary>網站目前內容</summary><pre id="updateLogCurrent"></pre></details>
-              <details open><summary>更新包內內容</summary><pre id="updateLogIncoming"></pre></details>
+              <details open><summary>新版內容</summary><pre id="updateLogIncoming"></pre></details>
             </div>
             <div class="system-settings__buttons">
               <button type="button" class="btn" id="updateLogKeepBtn">保留網站這筆</button>
-              <button type="button" class="btn" id="updateLogTakeBtn">採用包內這筆</button>
+              <button type="button" class="btn" id="updateLogTakeBtn">採用新版這筆</button>
             </div>
             <fieldset id="updateLogFields">
               <legend>合併結果（可直接編輯）</legend>

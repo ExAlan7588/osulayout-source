@@ -7,3 +7,7 @@ gap-check-*/
 dist/
 Ciallo.ogg
 Meguru Ciallo.ogg
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*

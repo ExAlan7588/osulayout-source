@@ -2,45 +2,42 @@
 
 const { HttpError, HTTP } = require('./errors');
 const { publicBeatmapset, publicDescription } = require('./public-data');
-const POLL_MS = 100;
-const LOCK_TIMEOUT_MULTIPLIER = 4;
 const COVER_FILES = Object.freeze({ card: 'card@2x.jpg', fullsize: 'fullsize.jpg' });
 
 class DataService {
-  constructor({ config, store, upstream, sessions, clock, random, wait }) {
-    Object.assign(this, { config, store, upstream, sessions, clock, random, wait });
+  constructor({ config, store, upstream, sessions }) {
+    Object.assign(this, { config, store, upstream, sessions });
+  }
+
+  loading = new Map();
+
+  clearCache(names) {
+    if (names.some(name => this.loading.has(name))) {
+      throw new HttpError(HTTP.CONFLICT, '此譜面正有查詢進行中，請待查詢完成後再清除快取。', { code: 'cache_in_use' });
+    }
+    return this.store.clearCache(names);
   }
 
   async cached({ name, seconds, load, context }) {
-    const saved = await this.store.readJson(name);
+    const saved = this.store.read(name);
     if (saved !== null) { context.trace.record({ cache: 'hit' }); return saved; }
-    const token = this.random();
-    const lockMs = this.config.timeoutMs * LOCK_TIMEOUT_MULTIPLIER;
-    if (!await this.store.lock(name, token, lockMs)) return this.waitForCache(name, context);
-    try {
-      const current = await this.store.readJson(name);
-      if (current !== null) { context.trace.record({ cache: 'hit' }); return current; }
-      context.trace.record({ cache: 'miss' });
-      const value = await load();
-      if (!await this.store.commit({ name, token, value, seconds })) {
-        throw new HttpError(HTTP.UNAVAILABLE, '資料讀取逾時，請稍後重試。', { code: 'cache_lock_expired' });
+    const pending = this.loading.get(name);
+    if (pending) {
+      context.trace.record({ cache: 'coalesced' });
+      // A shared lookup may fail because the initiating session expired or was restricted.
+      // Never forward that player's identity, restriction or login status to other callers.
+      try { return await pending; } catch (cause) {
+        if (!cause.restriction && !cause.userId && ![HTTP.UNAUTHORIZED, HTTP.FORBIDDEN].includes(cause.status)) throw cause;
+        throw new HttpError(HTTP.UNAVAILABLE, '同一份資料的查詢未完成，請稍後重試。', { code: 'shared_query_failed', cause });
       }
+    }
+    context.trace.record({ cache: 'miss' });
+    const query = load().then(value => {
+      this.store.set(name, value, seconds);
       return value;
-    } finally {
-      await this.store.unlock(name, token);
-    }
-  }
-
-  async waitForCache(name, context) {
-    const deadline = this.clock() + this.config.timeoutMs * LOCK_TIMEOUT_MULTIPLIER;
-    context.trace.record({ cache: 'coalesced' });
-    while (this.clock() < deadline) {
-      await this.wait(POLL_MS);
-      const value = await this.store.readJson(name);
-      if (value !== null) return value;
-      if (!await this.store.locked(name)) break;
-    }
-    throw new HttpError(HTTP.UNAVAILABLE, '同一份資料的查詢未完成，請稍後重試。', { code: 'shared_query_failed' });
+    });
+    this.loading.set(name, query);
+    try { return await query; } finally { this.loading.delete(name); }
   }
 
   async beatmapset(id, context) {
@@ -53,7 +50,7 @@ class DataService {
           await this.sessions.recheck(context.session);
           return publicBeatmapset(raw, id);
         } catch (error) {
-          if (error.code === 'upstream_unauthorized') await this.store.revoke({ id: context.session.id, revision: authorized.revision });
+          if (error.code === 'upstream_unauthorized') this.store.revoke({ id: context.session.id, revision: authorized.revision });
           throw error;
         }
       },

@@ -19,7 +19,7 @@ function cacheNames(id) {
 }
 
 async function cloudInfo({ storage, userId, metrics, clock }) {
-  const raw = await storage.raw('cloud-sync:' + userId);
+  const raw = storage.raw('cloud-sync:' + userId);
   const value = raw === null ? null : cloudModel.validateEnvelope(JSON.parse(raw));
   const records = value?.snapshot.records ?? [];
   const counts = Object.fromEntries(['drafts', 'templates', 'players'].map(group =>
@@ -35,9 +35,9 @@ async function serviceResult(action) {
   }
 }
 
-function createReadOperations({ storage, policy, templates, accounts, metrics, health, control, clock, config }) {
+function createReadOperations({ storage, policy, templates, accounts, metrics, health, clock, config }) {
   return Object.freeze({
-    overview: async () => ({ website: await serviceResult(health), updater: await serviceResult(() => control({ action: 'status', userId: config.adminUserId })),
+    overview: async () => ({ website: await serviceResult(health),
       today: await metrics.daily(new Date(clock()).toISOString().slice(0, 'YYYY-MM-DD'.length)), retentionDays: config.auditDays }),
     audit: context => metrics.audit(context.url.searchParams),
     usage: () => metrics.usage(),
@@ -47,28 +47,26 @@ function createReadOperations({ storage, policy, templates, accounts, metrics, h
     cloud: context => cloudInfo({ storage, userId: input.positive(context.url.searchParams.get('userId')), metrics, clock }),
     cache: async context => {
       const id = input.positive(context.url.searchParams.get('id'));
-      return { id, entries: await Promise.all(cacheNames(id).map(name => storage.cacheInfo(name))) };
+      return { id, entries: cacheNames(id).map(storage.cacheInfo) };
     },
   });
 }
 
-function createWriteOperations({ storage, templates, accounts }) {
+function createWriteOperations({ storage, templates, accounts, data }) {
   return Object.freeze({
     accounts: ({ value, actorId, trace }) => accounts.change({ value, actorId, trace }),
     templates: ({ value }) => templates.save(value),
     settings: async ({ value }) => {
       const command = validateSettings(value);
       const next = { ...command, revision: command.revision + 1 };
-      if (!await storage.save({ name: 'site-settings', revision: command.revision, value: next })) {
+      if (!storage.save({ name: 'site-settings', revision: command.revision, value: next })) {
         throw new HttpError(HTTP.CONFLICT, '網站設定已被其他頁面修改，請重新載入後確認。', { code: 'settings_conflict' });
       }
       return next;
     },
     cache: async ({ value }) => {
       const id = input.positive(input.object(value).id);
-      const removed = await storage.clearCache(cacheNames(id));
-      if (removed < 0) throw new HttpError(HTTP.CONFLICT, '此譜面正有查詢進行中，請待查詢完成後再清除快取。', { code: 'cache_in_use' });
-      return { id, removed };
+      return { id, removed: data.clearCache(cacheNames(id)) };
     },
   });
 }
