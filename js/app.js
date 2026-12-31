@@ -138,12 +138,15 @@
   const dialogs = new window.OsuActionDialog($('#actionDialog'));
   const blockMode = () => app.dataset.view === 'blocks';
   const homeMode = () => app.dataset.view === 'home';
+  let editorView = 'blocks';
 
   function showView(view) {
     const raw = view === 'source';
     const home = view === 'home';
     app.dataset.view = view;
-    $('.nav-current').setAttribute('aria-current', home ? 'false' : 'page');
+    if (!home) editorView = view;
+    for (const editor of $$('.nav-current, #navEditor')) editor.setAttribute('aria-current', home ? 'false' : 'page');
+    $('#navHome').setAttribute('aria-current', home ? 'page' : 'false');
     el.workspace.hidden = home;
     el.emptyState.hidden = !home;
     el.toolbar.hidden = el.editorWrap.hidden = !raw;
@@ -307,6 +310,8 @@
 
   $('#libraryBtn').onclick = openLibrary;
   $('#homeBtn').onclick = goHome;
+  $('#navHome').onclick = () => { if (!homeMode()) goHome(); };
+  $('#navEditor').onclick = () => { if (homeMode()) showView(editorView); };
   $('#draftName').onclick = openLibrary;
   window.addEventListener('pagehide', saveDraftNow);
 

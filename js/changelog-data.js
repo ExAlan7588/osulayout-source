@@ -4,6 +4,13 @@
   // Keep existing IDs unchanged. Website imports are reviewed before writing this file.
   const entries = Object.freeze([
   {
+    "id": "release-1-3",
+    "version": "1.3",
+    "date": "2026-12-31",
+    "title": "手機側欄、頁首動畫與帳號封面",
+    "content": "手機導覽\n點左上角的選單，在首頁和編輯器之間切換，或開啟「我的作品」、範本和使用說明。語言和帳號保留在頂端，編輯時也能直接複製 BBCode。\n\n頁首動畫\n上下滑動時，頁首的三角形會跟著手勢改變方向和速度。瀏覽器網址列收合時，圖案會保持原本的排列。\n\n帳號與隱私\n修正手機上的帳號和語言選單超出畫面的問題。帳號選單會自動更新 osu! 個人封面，換圖後無須重新登入。「隱私與使用限制」頁面也會沿用編輯器的配色與語言。"
+  },
+  {
     "id": "HoKN-_kuN289dBHNlCeK6hf80jtvdasxjt1llZ7KJNE",
     "version": "1.2.0",
     "date": "2026-12-29",

@@ -54,7 +54,6 @@ body:has(.app[data-view=home]) { overflow: auto; }
 .brand img { display: block; width: 100%; height: auto; }
 .brand:is(:hover, :focus-visible) { background: hsl(var(--theme-hue) 75% 80% / 12%); }
 .topbar__actions { display: flex; align-items: center; flex: 1; min-width: 0; flex-wrap: wrap; gap: 4px 21px; }
-.topbar__tools { display: flex; align-items: center; position: relative; margin-left: auto; column-gap: inherit; }
 .topbar__actions .btn:not(.btn--primary), .nav-current {
   position: relative;
   color: white;
@@ -78,16 +77,13 @@ body:has(.app[data-view=home]) { overflow: auto; }
 }
 .nav-current[aria-current=page]::after, .topbar__actions .btn:not(.btn--primary):hover::after,
 :is(.edit-modes,.preview-modes,.panel-pages) [aria-pressed=true]::after { transform: scaleX(1); }
-#helpBtn .icon { width: 19px; height: 19px; }
-#copyBtn { padding: 11px 17px; font-size: 14px; gap: 9px; }
 
 /* Start page */
-.auth-controls { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .auth-message { margin: 12px 24px; color: var(--muted); font-size: 14px; }
 .start-options button:disabled, .start-options button:disabled:hover { opacity: .5; cursor: default; background: transparent; }
 .start-options button:disabled::after { display: none; }
 .start-options button:disabled:is(:hover,:focus-visible) .icon { color: var(--muted); }
-.start-footer a { color: inherit; }
+.start-footer a { display: inline-block; color: inherit; }
 .start:has(#startForm[hidden]) #optionsTitle { color: var(--text); font-size: 26px; margin-bottom: 18px; }
 .start {
   --inset: 36px;
@@ -446,31 +442,19 @@ body:has(.app[data-view=home]) { overflow: auto; }
   .workspace .pane--editor { min-height: 440px; height: 64dvh; }
   .workspace.preview-hidden .pane--editor { height: 80dvh; }
   .preview-scroll { max-height: 80dvh; }
-  .app:not([data-view=home]) #helpBtn span, #copyBtn .btn__label { display: none; }
-  #copyBtn { padding: 10px 13px; font-size: 13px; }
 }
 @media (max-width: 760px) {
-  .app, .app[data-view=home] { --page-width: 100%; --nav-height: 74px; }
+  .app, .app[data-view=home] { --page-width: 100%; --nav-height: 64px; }
   .topbar { padding: 10px 14px; }
-  .topbar__tools .btn { min-width: 34px; }
-  .topbar__actions .btn:not(.btn--primary), .nav-current { font-size: 13px; }
-  .app:not([data-view=home]) { --nav-height: 105px; }
-  .app:not([data-view=home]) .topbar { position: relative; padding-block: 58px 7px; }
-  .app:not([data-view=home]) .brand { position: absolute; top: 9px; }
-  .app:not([data-view=home]) .topbar__actions { flex-wrap: nowrap; justify-content: space-between; }
-  .app:not([data-view=home]) .topbar__actions > .btn { white-space: normal; text-wrap: balance; }
-  .app:not([data-view=home]) .nav-current { position: absolute; top: 15px; left: 75px; }
-  .app:not([data-view=home]) .topbar__tools { position: absolute; top: 13px; right: 14px; }
+  .topbar__actions .btn:not(.btn--primary) { font-size: 13px; }
   .start { --inset: 24px; margin-top: 40px; }
   .start-trail { width: 166px; }
   .start-title { font-size: 23px; }
   .start-hint { max-width: 75%; font-size: 14px; }
   .start-options button { grid-template-columns: 22px 104px 1fr auto; gap: 12px; }
+  .start-footer { text-wrap: balance; line-height: 1.8; }
 }
 @media (max-width: 560px) {
-  .topbar, .topbar__actions { column-gap: 10px; }
-  .app:not([data-view=home]) .topbar__actions .btn:not(.btn--primary) { font-size: 12px; }
-  .app[data-view=home] { --nav-height: 62px; }
   .app[data-view=home] .brand { width: 39px; }
   .start { --inset: 20px; width: calc(100% - 28px); margin-top: 26px; }
   .start-panel { padding-block: 22px; }
@@ -493,8 +477,7 @@ body:has(.app[data-view=home]) { overflow: auto; }
 @media (max-width: 380px) {
   .start { --inset: 16px; }
   .topbar, .topbar__actions { column-gap: 8px; }
-  .app:not([data-view=home]) .nav-current { display: none; }
-  .topbar__actions .btn:not(.btn--primary), .nav-current { font-size: 12px; }
+  .topbar__actions .btn:not(.btn--primary) { font-size: 12px; }
   .start-trail { width: 95px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -101,7 +101,6 @@
     global.OsuChangelog.changed(state);
     global.OsuChangelogEditor.changed(state);
     const allowed = state.authenticated;
-    get('authControls').hidden = false;
     get('privacyLink').hidden = Boolean(state.local);
     get('loginBtn').hidden = allowed || Boolean(state.local);
     get('logoutBtn').hidden = !allowed || Boolean(state.local);

@@ -1,6 +1,4 @@
 /* Release notes share the editor's dialog and color tokens. */
-#changelogBtn { gap: 7px; }
-#changelogBtn .icon { width: 19px; height: 19px; flex: none; }
 .changelog-version {
   padding: 2px 6px;
   border-radius: 4px;
@@ -44,12 +42,6 @@
 .changelog-editor__preview { margin: 22px 0; padding: 16px; border: 1px solid var(--border-soft); border-radius: 9px; }
 .changelog-editor__preview summary { cursor: pointer; margin-bottom: 16px; }
 .changelog-editor #changelogEditorStatus { color: var(--accent-hover); line-height: 1.7; }
-@media (max-width: 1200px) {
-  .app:not([data-view=home]) #changelogBtn span { display: none; }
-}
-@media (max-width: 760px) {
-  #changelogBtn .changelog-label, #changelogBtn .changelog-version { display: none; }
-}
 @media (max-width: 560px) {
   .changelog-editor__row { grid-template-columns: 1fr; }
   #changelogDialog .dialog__head { padding-left: 18px; }

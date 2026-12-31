@@ -18,7 +18,9 @@ Start from a blank draft or a layout template. Add your introduction, images, di
 3. Arrange your text, images, colors, and block order. Switch between **Full**, **Website**, and **Mobile** previews, or use **BBCode** to edit the source.
 4. Run **Pre-publish check**, choose **Copy BBCode**, and paste the result into your beatmap description on osu!. Check the result there before saving.
 
-The editor does not publish descriptions or upload images for you. Click the **logo** to save your current draft and return home.
+Select the **osu! Layout logo** to save your draft and return home. On mobile, tap **☰** at the top left to switch between **Home** and **Editor** or open **My work**. You can copy BBCode directly from the top bar while editing.
+
+The editor does not publish descriptions or upload images for you.
 
 ## What you can do
 

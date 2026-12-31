@@ -43,7 +43,9 @@
 .account-options button .icon { width: 18px; height: 18px; flex: none; color: var(--accent-hover); }
 .account-options hr { margin: 8px 4px; border: 0; border-top: 1px solid var(--border-soft); }
 .account-options #logoutBtn { font-weight: 600; color: var(--muted); }
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .language-control { position: static; }
-  .language-control summary, .account-control summary { width: 34px; height: 34px; }
+  .language-control summary { width: 44px; height: 44px; }
+  .account-control summary { width: 38px; height: 38px; }
+  .language-options, .account-options { max-height: calc(100dvh - 86px); }
 }
