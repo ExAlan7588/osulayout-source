@@ -49,6 +49,16 @@ class Application {
     }
   }
 
+  async profile(context) {
+    requireMethod(context.request, 'GET');
+    const session = await this.sessions.requireSession(context.request);
+    context.trace.record({ operation: 'profile', userId: session.value.user.id });
+    if (context.url.search) throw new HttpError(HTTP.BAD_REQUEST, '個人資料不接受查詢參數。', { code: 'invalid_profile_path' });
+    await enforceLimit(this.store, 'user:' + session.value.user.id, this.config.userLimit);
+    const user = await this.sessions.refreshProfile(session);
+    return json(context.response, HTTP.OK, user);
+  }
+
   async logout(context) {
     requireMethod(context.request, 'POST');
     if (context.request.headers.origin !== this.config.origin) {
@@ -100,6 +110,7 @@ class Application {
   dynamicRoute(context) {
     const path = context.url.pathname;
     if (path === '/api/session') return this.session(context);
+    if (path === '/api/profile') return this.profile(context);
     if (path === '/api/site-status') return this.policy.route(context);
     if (path === '/api/official-templates') return this.officialTemplates.route(context);
     if (path === '/api/cloud-sync') return this.cloudSync.route(context);

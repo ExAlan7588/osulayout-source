@@ -37,7 +37,7 @@ function createStorage({ db, config, clock }) {
       const current = read(name);
       if (!current || current.absoluteAt <= now || current.idleAt <= now) return null;
       if (update && current.revision !== update.revision) return null;
-      const value = update ? update.value : current;
+      const value = update ? { ...current, ...update.patch } : current;
       value.idleAt = Math.min(value.absoluteAt, now + config.idleSeconds * SECOND);
       put.run(name, JSON.stringify(value), value.idleAt);
       return value;

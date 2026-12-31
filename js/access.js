@@ -4,14 +4,17 @@
   const l10n = typeof module !== 'undefined' ? require('./localization') : globalThis.OsuLocalization;
 
   const REQUEST_TIMEOUT_MS = 45000;
+  const PROFILE_FRESH_MS = 60000;
   const TOKEN = /^[A-Za-z0-9_-]{43}$/;
   const CHANNEL = 'osu-description-editor:session';
   const HTTP_UNAUTHORIZED = 401;
 
-  function validateSessionUser(value) {
-    if (!Number.isSafeInteger(value.user?.id) || value.user.id <= 0 || typeof value.user.username !== 'string' || !TOKEN.test(value.csrfToken)) {
-      throw l10n.error(() => (l10n.t("access.invalid-player-identity-data")));
+  function validateUser(user, expectedId) {
+    const profile = global.OsuAccountProfile;
+    if (!profile.hasIdentity(user) || (expectedId !== undefined && user.id !== expectedId)) {
+      throw l10n.error(() => l10n.t('access.invalid-player-identity-data'));
     }
+    if (expectedId !== undefined || Object.hasOwn(user, 'coverUrl')) profile.coverUrl(user.coverUrl);
   }
 
   class Access {
@@ -19,6 +22,7 @@
       this.state = Object.freeze({ authenticated: false, checking: true });
       this.pending = new Set();
       this.epoch = 0;
+      this.profileFreshUntil = 0;
       this.channel = new BroadcastChannel(CHANNEL);
       this.channel.onmessage = event => {
         if (event.data === 'session_changed') { this.invalidate(l10n.t("access.checking-login-status")); this.check(false); }
@@ -56,6 +60,7 @@
 
     cancelRequests() {
       this.epoch++;
+      this.profileFreshUntil = 0;
       for (const controller of this.pending) controller.abort();
       this.pending.clear();
     }
@@ -115,6 +120,23 @@
         this.acceptSession(value, announce);
       } catch (error) {
         if (epoch === this.epoch) this.invalidate(l10n.t("access.unable-to-check-login-status-you", [error.message]));
+      }
+    }
+
+    async refreshProfile() {
+      const epoch = this.epoch;
+      if (this.pendingProfileEpoch === epoch || Date.now() < this.profileFreshUntil) return;
+      this.pendingProfileEpoch = epoch;
+      try {
+        const user = await this.siteRequest({ path: '/api/profile' });
+        // A session check started before this read can still contain the previous cover.
+        if (this.refreshing) await this.refreshing.promise;
+        if (epoch !== this.epoch) return;
+        validateUser(user, this.state.user.id);
+        this.profileFreshUntil = Date.now() + PROFILE_FRESH_MS;
+        this.update({ ...this.state, user });
+      } finally {
+        if (this.pendingProfileEpoch === epoch) this.pendingProfileEpoch = null;
       }
     }
 
@@ -210,11 +232,11 @@
     acceptSession(value, announce) {
       if (typeof value.authenticated !== 'boolean') throw l10n.error(() => (l10n.t("access.invalid-login-status-data")));
       if (!value.authenticated) return this.invalidate();
-      validateSessionUser(value);
+      validateUser(value.user);
+      if (!TOKEN.test(value.csrfToken)) throw l10n.error(() => l10n.t('access.invalid-player-identity-data'));
       if (value.restriction !== null && (!value.restriction || typeof value.restriction.reason !== 'string')) throw new Error('Invalid account restriction response.');
-      if (JSON.stringify(value.restriction) !== JSON.stringify(this.state.restriction ?? null)) this.cancelRequests();
-      if (Object.hasOwn(value.user, 'coverUrl')) global.OsuAccountProfile.coverUrl(value.user.coverUrl);
       const changed = value.csrfToken !== this.lastCsrf;
+      if ((this.available() && changed) || JSON.stringify(value.restriction) !== JSON.stringify(this.state.restriction ?? null)) this.cancelRequests();
       this.lastCsrf = value.csrfToken;
       this.update({ ...value, checking: false });
       if (changed && announce) this.channel.postMessage('session_changed');
@@ -245,8 +267,9 @@
     start(changed) {
       this.changed = changed;
       changed(this.state);
-      window.addEventListener('focus', () => this.check());
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) this.check(); });
+      const resume = () => { this.profileFreshUntil = 0; this.check(); };
+      window.addEventListener('focus', resume);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) resume(); });
       return this.check();
     }
 

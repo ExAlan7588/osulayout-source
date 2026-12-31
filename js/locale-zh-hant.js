@@ -338,7 +338,7 @@
   "access-ui.open-profile": "開啟 osu! 個人檔案",
   "access-ui.osu-profile": "osu! 個人檔案 ↗",
   "access-ui.no-cover": "尚未設定個人封面",
-  "access-ui.cover-sign-in-again": "重新登入以取得個人封面",
+  "access-ui.cover-refresh-failed": "無法更新個人封面。{0}",
   "access-ui.cover-loading": "正在載入個人封面…",
   "access-ui.cover-failed": "個人封面載入失敗",
   "access.checking-login-status": "正在確認登入狀態…",

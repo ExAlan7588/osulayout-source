@@ -44,15 +44,8 @@ class DataService {
     return this.cached({
       name: 'public:v1:set:' + id, seconds: this.config.cacheSeconds, context,
       load: async () => {
-        const authorized = await this.sessions.access(context.session);
-        try {
-          const raw = await this.upstream.api('/beatmapsets/' + id, authorized.access);
-          await this.sessions.recheck(context.session);
-          return publicBeatmapset(raw, id);
-        } catch (error) {
-          if (error.code === 'upstream_unauthorized') this.store.revoke({ id: context.session.id, revision: authorized.revision });
-          throw error;
-        }
+        const { data } = await this.sessions.withAccess(context.session, token => this.upstream.api('/beatmapsets/' + id, token));
+        return publicBeatmapset(data, id);
       },
     });
   }

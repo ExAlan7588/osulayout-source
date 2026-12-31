@@ -2,6 +2,7 @@
 
 const { HttpError, HTTP } = require('./errors');
 const { enforceLimit, readBody, retrySeconds } = require('./http');
+const { hasIdentity, coverUrl } = require('../js/account-profile');
 const OSU_ORIGIN = 'https://osu.ppy.sh';
 const MINUTE_SECONDS = 60;
 
@@ -29,7 +30,10 @@ class Upstream {
     }
     if (response.status === HTTP.UNAUTHORIZED) throw new HttpError(HTTP.UNAUTHORIZED, 'osu! 授權已失效，請重新登入。', { code: 'upstream_unauthorized' });
     if (response.status === HTTP.FORBIDDEN) throw new HttpError(HTTP.FORBIDDEN, 'osu! 不允許讀取這份資料。', { code: 'upstream_forbidden' });
-    if (response.status === HTTP.NOT_FOUND) throw new HttpError(HTTP.NOT_FOUND, '找不到這張公開譜面。', { code: 'upstream_not_found' });
+    if (response.status === HTTP.NOT_FOUND) {
+      const message = response.url === OSU_ORIGIN + '/api/v2/me' ? '找不到你的 osu! 個人檔案。' : '找不到這張公開譜面。';
+      throw new HttpError(HTTP.NOT_FOUND, message, { code: 'upstream_not_found' });
+    }
     throw new HttpError(HTTP.UPSTREAM_FAILURE, 'osu! 回應 HTTP ' + response.status + '，請稍後重試。', { code: 'upstream_http_' + response.status });
   }
 
@@ -65,6 +69,19 @@ class Upstream {
     return this.json({ path: '/api/v2' + path, kind: 'api', options: {
       headers: { Accept: 'application/json', Authorization: 'Bearer ' + accessToken },
     } });
+  }
+
+  async profile(accessToken) {
+    const value = await this.api('/me', accessToken);
+    if (!hasIdentity(value)) {
+      throw new HttpError(HTTP.UPSTREAM_FAILURE, 'osu! 沒有回傳有效的玩家身分。', { code: 'invalid_identity' });
+    }
+    try {
+      return { id: value.id, username: value.username, coverUrl: coverUrl(value.cover?.url) };
+    } catch (cause) {
+      if (!(cause instanceof TypeError)) throw cause;
+      throw new HttpError(HTTP.UPSTREAM_FAILURE, 'osu! 回傳的個人封面網址無效。', { code: 'invalid_profile_cover', cause });
+    }
   }
 
   cover(id, file) {

@@ -17,26 +17,36 @@
     l10n.text(get('authStatus'), () => '');
   }
 
-  function coverStatus(key) {
-    l10n.text(get('accountCoverStatus'), () => l10n.t(key));
-    get('accountCoverStatus').hidden = false;
+  function coverStatus(key, params) {
+    const status = get('accountCoverStatus');
+    l10n.text(status, () => l10n.t(key, params));
+    status.hidden = false;
+    status.dataset.message = key;
   }
 
-  function renderCover(user) {
+  function renderCover(state) {
     const image = get('accountCover');
-    const url = user.coverUrl;
+    const url = state.user.coverUrl;
     if (url === undefined || url === null) {
       image.onload = null;
       image.onerror = null;
       image.removeAttribute('src');
       image.hidden = true;
-      coverStatus(url === undefined ? 'access-ui.cover-sign-in-again' : 'access-ui.no-cover');
+      if (url === null) coverStatus('access-ui.no-cover');
+      else coverStatus(state.restriction ? 'access-ui.cover-failed' : 'access-ui.cover-loading');
       return;
     }
-    if (image.getAttribute('src') === url) return;
+    if (image.getAttribute('src') === url && (!image.complete || image.naturalWidth)) {
+      if (!image.hidden) get('accountCoverStatus').hidden = true;
+      return;
+    }
     image.hidden = true;
     coverStatus('access-ui.cover-loading');
-    image.onload = () => { image.hidden = false; get('accountCoverStatus').hidden = true; };
+    image.onload = () => {
+      image.hidden = false;
+      const status = get('accountCoverStatus');
+      if (status.dataset.message === 'access-ui.cover-loading') status.hidden = true;
+    };
     image.onerror = () => { image.hidden = true; coverStatus('access-ui.cover-failed'); };
     image.setAttribute('src', url);
   }
@@ -72,7 +82,6 @@
     const menuAvatar = get('accountMenuAvatar');
     if (menuAvatar.getAttribute('src') !== url) menuAvatar.setAttribute('src', url);
     get('accountProfile').href = 'https://osu.ppy.sh/users/' + state.user.id;
-    renderCover(state.user);
     l10n.attr(get('accountToggle'), 'aria-label', () => l10n.t('access-ui.account-menu-value', [state.user.username]));
     l10n.attr(get('accountToggle'), 'title', () => state.user.username);
     l10n.text(get('authStatus'), () => state.user.username);
@@ -119,9 +128,21 @@
     update();
   }
 
-  function bindAccountMenu() {
+  async function refreshOpenProfile(access) {
+    const state = access.state;
+    if (!get('accountMenu').open || document.hidden || !state?.authenticated) return;
+    renderCover(state);
+    if (state.restriction) return;
+    const epoch = access.version();
+    try { await access.refreshProfile(); } catch (error) {
+      if (epoch === access.version()) coverStatus('access-ui.cover-refresh-failed', [error.message]);
+    }
+  }
+
+  function bindAccountMenu(access) {
     bindAvatar();
     const menu = get('accountMenu');
+    menu.addEventListener('toggle', () => refreshOpenProfile(access));
     document.addEventListener('click', event => { if (!menu.contains(event.target)) menu.open = false; });
     menu.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
@@ -152,7 +173,7 @@
   }
 
   function bind({ access, save, changed, actions }) {
-    bindAccountMenu();
+    bindAccountMenu(access);
     bindFeatureAccess({ access, actions });
     const denied = error => actions.notice(() => l10n.t(error.code === 'account_restricted' ? 'access.blocked-title' : 'access.maintenance-title'), () => error.message);
     get('loginBtn').onclick = () => { if (save(true)) access.login(); };
@@ -163,7 +184,12 @@
         get('authMessage').hidden = false;
       }
     };
-    return access.start(state => { if (!state.local) access.denied = denied; render(state); changed(state); });
+    return access.start(state => {
+      if (!state.local) access.denied = denied;
+      render(state);
+      changed(state);
+      void refreshOpenProfile(access);
+    });
   }
 
   global.OsuAccessUI = Object.freeze({ bind });

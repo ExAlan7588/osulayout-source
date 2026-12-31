@@ -3,20 +3,6 @@
 const { HttpError, HTTP } = require('./errors');
 const { cookie, setCookies, redirect, enforceLimit, TOKEN_PATTERN, SESSION_COOKIE, FLOW_COOKIE } = require('./http');
 const AUTHORIZE_URL = 'https://osu.ppy.sh/oauth/authorize';
-const { coverUrl } = require('../js/account-profile');
-
-function profileCover(value) {
-  try { return coverUrl(value.cover?.url); } catch (error) {
-    throw new HttpError(HTTP.UPSTREAM_FAILURE, 'osu! 回傳的個人封面資料無效：' + error.message, { code: 'invalid_profile_cover' });
-  }
-}
-
-function validUser(value) {
-  if (!Number.isSafeInteger(value?.id) || value.id <= 0 || typeof value.username !== 'string' || !value.username.trim()) {
-    throw new HttpError(HTTP.UPSTREAM_FAILURE, 'osu! 沒有回傳有效的玩家身分。', { code: 'invalid_identity' });
-  }
-  return { id: value.id, username: value.username, coverUrl: profileCover(value) };
-}
 
 class OAuth {
   constructor({ config, store, upstream, sessions, random, digest }) {
@@ -57,7 +43,7 @@ class OAuth {
     }
     const grant = await this.upstream.token({ grant_type: 'authorization_code', code, redirect_uri: this.config.callback });
     const credentials = this.sessions.validateGrant(grant);
-    const user = validUser(await this.upstream.api('/me', credentials.access));
+    const user = await this.upstream.profile(credentials.access);
     context.trace.record({ userId: user.id });
     const session = await this.sessions.create(grant, user);
     const previous = cookie(context.request, SESSION_COOKIE);

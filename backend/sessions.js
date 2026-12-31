@@ -23,12 +23,21 @@ function validateGrant(grant, clock) {
   return { access: grant.access_token, refresh: grant.refresh_token, expiresAt: clock() + grant.expires_in * SECOND_MS };
 }
 
+async function oncePerSession(requests, id, load) {
+  const pending = requests.get(id);
+  if (pending) return pending;
+  const request = load();
+  requests.set(id, request);
+  try { return await request; } finally { requests.delete(id); }
+}
+
 class Sessions {
   constructor({ config, store, upstream, clock, random, digest, policy }) {
     Object.assign(this, { config, store, upstream, clock, random, digest, policy });
   }
 
-  refreshing = new Map();
+  tokenRequests = new Map();
+  profileRequests = new Map();
 
   validateGrant(grant) { return validateGrant(grant, this.clock); }
 
@@ -68,8 +77,8 @@ class Sessions {
     const { revision } = current.value;
     try {
       const grant = await this.upstream.token({ grant_type: 'refresh_token', refresh_token: current.value.refresh });
-      const value = { ...current.value, ...this.validateGrant(grant), revision: this.random() };
-      const saved = this.store.session(session.id, { revision, value });
+      const patch = { ...this.validateGrant(grant), revision: this.random() };
+      const saved = this.store.session(session.id, { revision, patch });
       if (!saved) throw expired();
       return saved;
     } catch (error) {
@@ -81,11 +90,31 @@ class Sessions {
   async access(session) {
     const current = await this.recheck(session);
     if (current.value.expiresAt > this.clock() + REFRESH_MARGIN_MS) return current.value;
-    const pending = this.refreshing.get(session.id);
-    if (pending) return pending;
-    const refresh = this.refresh(session);
-    this.refreshing.set(session.id, refresh);
-    try { return await refresh; } finally { this.refreshing.delete(session.id); }
+    return oncePerSession(this.tokenRequests, session.id, () => this.refresh(session));
+  }
+
+  async withAccess(session, read) {
+    const { access, revision } = await this.access(session);
+    try {
+      const data = await read(access);
+      const current = await this.recheck(session);
+      return { data, current };
+    } catch (error) {
+      if (error.code === 'upstream_unauthorized') this.store.revoke({ id: session.id, revision });
+      throw error;
+    }
+  }
+
+  refreshProfile(session) {
+    return oncePerSession(this.profileRequests, session.id, async () => {
+      const { data: user, current } = await this.withAccess(session, token => this.upstream.profile(token));
+      if (user.id !== current.value.user.id) {
+        throw new HttpError(HTTP.UPSTREAM_FAILURE, 'osu! 回傳的玩家與登入帳號不符。', { code: 'identity_mismatch' });
+      }
+      const saved = this.store.session(session.id, { revision: current.value.revision, patch: { user } });
+      if (!saved) throw expired();
+      return saved.user;
+    });
   }
 
   async logout(request) {

@@ -338,7 +338,7 @@
   "access-ui.open-profile": "Open osu! profile",
   "access-ui.osu-profile": "osu! profile ↗",
   "access-ui.no-cover": "No profile cover set",
-  "access-ui.cover-sign-in-again": "Sign in again to load your profile cover",
+  "access-ui.cover-refresh-failed": "Could not refresh your profile cover. {0}",
   "access-ui.cover-loading": "Loading profile cover…",
   "access-ui.cover-failed": "Profile cover failed to load",
   "access.checking-login-status": "Checking login status…",
