@@ -107,44 +107,46 @@
         <button type="button" class="btn" id="officialTemplatesEditorBtn" aria-haspopup="dialog" aria-controls="officialTemplatesDialog" data-l10n="official.title" hidden></button>
         <button type="button" class="btn editing-only" id="materialsBtn" data-help-topic="materials" data-l10n="interface.materials"></button>
         <button type="button" class="btn editing-only" id="importBtn" data-online-feature="lookup" data-help-topic="import" title="" data-l10n-title="interface.import-a-public-osu-description-or" data-l10n="interface.import-description"></button>
-        <details class="language-control" id="languagePicker">
-          <summary id="languageToggle" aria-label="" data-l10n-aria-label="language.label" title="" data-l10n-title="language.label">
-            <svg class="language-flag" aria-hidden="true"><use id="languageFlag" href="#flag-tw"/></svg>
-          </summary>
-          <div class="language-options" role="group" aria-label="" data-l10n-aria-label="language.label">
-            <button type="button" data-language="zh-Hant" lang="zh-Hant" aria-pressed="true"><svg class="language-flag" aria-hidden="true"><use href="#flag-tw"/></svg><span data-language-name>繁體中文（台灣）</span><span class="language-completion" data-language-completion="zh-Hant"></span></button>
-            <button type="button" data-language="en" lang="en" aria-pressed="false"><svg class="language-flag" aria-hidden="true"><use href="#flag-gb"/></svg><span data-language-name>English</span><span class="language-completion" data-language-completion="en"></span></button>
-            <button type="button" class="language-help" id="translationHelpBtn" aria-haspopup="dialog" aria-controls="translationDialog" data-l10n="translation.help"></button>
-          </div>
-        </details>
-        <button type="button" class="btn" id="changelogBtn" aria-haspopup="dialog" aria-controls="changelogDialog" aria-label="更新紀錄" data-l10n-aria-label="changelog.button" title="更新紀錄" data-l10n-title="changelog.button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span class="changelog-label" data-l10n="changelog.button">更新紀錄</span><span class="changelog-version" aria-hidden="true"></span></button>
-        <button type="button" class="btn" id="helpBtn" aria-label="" data-l10n-aria-label="interface.help-and-syntax-reference" title="" data-l10n-title="interface.help-and-syntax-reference"><svg class="icon"><use href="#i-help"/></svg><span data-l10n="interface.help"></span></button>
-        <button type="button" class="btn btn--primary editing-only" id="copyBtn" title="" data-l10n-title="interface.copy-all-bbcode"><svg class="icon"><use href="#i-copy"/></svg><span class="btn__label" data-l10n="interface.copy-bbcode"></span></button>
-        <div id="authControls" class="auth-controls" hidden>
-          <details class="account-control" id="accountMenu" hidden>
-            <summary id="accountToggle" data-help-topic="account">
-              <img class="guest-avatar" id="accountAvatar" src="guest-avatar.png" alt="" referrerpolicy="no-referrer" draggable="false">
+        <div class="topbar__tools">
+          <details class="language-control" id="languagePicker">
+            <summary id="languageToggle" aria-label="" data-l10n-aria-label="language.label" title="" data-l10n-title="language.label">
+              <svg class="language-flag" aria-hidden="true"><use id="languageFlag" href="#flag-tw"/></svg>
             </summary>
-            <div class="account-options" id="accountOptions">
-              <a class="account-profile" id="accountProfile" data-help-topic="account" target="_blank" rel="noopener noreferrer" data-l10n-aria-label="access-ui.open-profile">
-                <img class="account-cover" id="accountCover" alt="" referrerpolicy="no-referrer" hidden>
-                <span class="account-profile__content">
-                  <img class="account-profile__avatar" id="accountMenuAvatar" alt="" referrerpolicy="no-referrer" draggable="false">
-                  <span class="account-name" id="authStatus"></span>
-                  <span class="account-profile__label" data-l10n="access-ui.osu-profile"></span>
-                </span>
-                <span class="account-cover-status" id="accountCoverStatus" role="status" hidden></span>
-              </a>
-              <button type="button" id="preferencesBtn" aria-haspopup="dialog" aria-controls="preferencesDialog"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span data-l10n="preferences.title"></span></button>
-              <button type="button" id="cloudSyncBtn" data-online-feature="sync" aria-haspopup="dialog" aria-controls="cloudSyncDialog"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg><span data-l10n="cloud.title"></span></button>
-              <button type="button" id="systemSettingsBtn" aria-haspopup="dialog" aria-controls="systemSettingsDialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-cog"/></svg><span data-l10n="system.title"></span></button>
-              <button type="button" id="adminConsoleBtn" lang="zh-Hant" translate="no" aria-haspopup="dialog" aria-controls="adminConsoleDialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>管理中心</span></button>
-              <button type="button" id="changelogManageBtn" lang="zh-Hant" translate="no" aria-haspopup="dialog" aria-controls="changelogEditorDialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg><span>撰寫更新紀錄</span></button>
-              <hr id="accountSessionDivider">
-              <button type="button" id="loginBtn" disabled aria-label="" data-l10n-aria-label="access-ui.checking-login" title="" data-l10n-title="access-ui.checking-login"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span id="loginLabel" data-l10n="access-ui.checking-login"></span></button>
-              <button type="button" id="logoutBtn" data-l10n="access-ui.sign-out"></button>
+            <div class="language-options" role="group" aria-label="" data-l10n-aria-label="language.label">
+              <button type="button" data-language="zh-Hant" lang="zh-Hant" aria-pressed="true"><svg class="language-flag" aria-hidden="true"><use href="#flag-tw"/></svg><span data-language-name>繁體中文（台灣）</span><span class="language-completion" data-language-completion="zh-Hant"></span></button>
+              <button type="button" data-language="en" lang="en" aria-pressed="false"><svg class="language-flag" aria-hidden="true"><use href="#flag-gb"/></svg><span data-language-name>English</span><span class="language-completion" data-language-completion="en"></span></button>
+              <button type="button" class="language-help" id="translationHelpBtn" aria-haspopup="dialog" aria-controls="translationDialog" data-l10n="translation.help"></button>
             </div>
           </details>
+          <button type="button" class="btn" id="changelogBtn" aria-haspopup="dialog" aria-controls="changelogDialog" aria-label="更新紀錄" data-l10n-aria-label="changelog.button" title="更新紀錄" data-l10n-title="changelog.button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span class="changelog-label" data-l10n="changelog.button">更新紀錄</span><span class="changelog-version" aria-hidden="true"></span></button>
+          <button type="button" class="btn" id="helpBtn" aria-label="" data-l10n-aria-label="interface.help-and-syntax-reference" title="" data-l10n-title="interface.help-and-syntax-reference"><svg class="icon"><use href="#i-help"/></svg><span data-l10n="interface.help"></span></button>
+          <button type="button" class="btn btn--primary editing-only" id="copyBtn" title="" data-l10n-title="interface.copy-all-bbcode"><svg class="icon"><use href="#i-copy"/></svg><span class="btn__label" data-l10n="interface.copy-bbcode"></span></button>
+          <div id="authControls" class="auth-controls" hidden>
+            <details class="account-control" id="accountMenu" hidden>
+              <summary id="accountToggle" data-help-topic="account">
+                <img class="guest-avatar" id="accountAvatar" src="guest-avatar.png" alt="" referrerpolicy="no-referrer" draggable="false">
+              </summary>
+              <div class="account-options" id="accountOptions">
+                <a class="account-profile" id="accountProfile" data-help-topic="account" target="_blank" rel="noopener noreferrer" data-l10n-aria-label="access-ui.open-profile">
+                  <img class="account-cover" id="accountCover" alt="" referrerpolicy="no-referrer" hidden>
+                  <span class="account-cover-status" id="accountCoverStatus" role="status" hidden></span>
+                  <span class="account-profile__content">
+                    <img class="account-profile__avatar" id="accountMenuAvatar" alt="" referrerpolicy="no-referrer" draggable="false">
+                    <span class="account-name" id="authStatus"></span>
+                    <span class="account-profile__label" data-l10n="access-ui.osu-profile"></span>
+                  </span>
+                </a>
+                <button type="button" id="preferencesBtn" aria-haspopup="dialog" aria-controls="preferencesDialog"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span data-l10n="preferences.title"></span></button>
+                <button type="button" id="cloudSyncBtn" data-online-feature="sync" aria-haspopup="dialog" aria-controls="cloudSyncDialog"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg><span data-l10n="cloud.title"></span></button>
+                <button type="button" id="systemSettingsBtn" aria-haspopup="dialog" aria-controls="systemSettingsDialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-cog"/></svg><span data-l10n="system.title"></span></button>
+                <button type="button" id="adminConsoleBtn" lang="zh-Hant" translate="no" aria-haspopup="dialog" aria-controls="adminConsoleDialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>管理中心</span></button>
+                <button type="button" id="changelogManageBtn" lang="zh-Hant" translate="no" aria-haspopup="dialog" aria-controls="changelogEditorDialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg><span>撰寫更新紀錄</span></button>
+                <hr id="accountSessionDivider">
+                <button type="button" id="loginBtn" disabled aria-label="" data-l10n-aria-label="access-ui.checking-login" title="" data-l10n-title="access-ui.checking-login"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span id="loginLabel" data-l10n="access-ui.checking-login"></span></button>
+                <button type="button" id="logoutBtn" data-l10n="access-ui.sign-out"></button>
+              </div>
+            </details>
+          </div>
         </div>
       </nav>
       <input type="file" id="importInput" accept=".txt,text/plain" hidden>

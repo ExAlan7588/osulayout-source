@@ -10,11 +10,6 @@
 #source { font-size: var(--editor-source-size); }
 #blockPane :is(.gen__input, .gen__textarea) { font-size: var(--editor-text-size); }
 
-.account-options button { display: flex; align-items: center; gap: 12px; }
-.account-options button .icon { width: 18px; height: 18px; flex: none; color: var(--accent-hover); }
-.account-options hr { margin: 8px 4px; border: 0; border-top: 1px solid var(--border-soft); }
-.account-options #logoutBtn { font-weight: 600; color: var(--muted); }
-
 .preferences { width: min(660px, calc(100vw - 28px)); }
 .preferences .dialog__head { padding: 20px 24px; border-bottom: 0; }
 .preferences__heading { display: flex; align-items: center; gap: 12px; }

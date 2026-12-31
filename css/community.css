@@ -1,7 +1,6 @@
-.language-options { width: min(290px, calc(100vw - 32px)); }
 .language-options [data-language-name] { flex: 1; min-width: 0; }
-.language-completion { flex: none; padding: 3px 7px; border-radius: 12px; background: #66ccff1c; color: #91d9ff; font-size: 10px; }
-.language-options .language-help { margin-top: 7px; border-top: 1px solid var(--border-soft); border-radius: 0 0 7px 7px; color: var(--accent); }
+.language-completion { flex: none; padding: 3px 7px; border-radius: 12px; background: hsl(var(--theme-hue) 100% 70% / 11%); color: var(--muted); font-size: 10px; }
+.language-options .language-help { margin-top: 7px; border-top: 1px solid var(--border-soft); border-radius: 0 0 7px 7px; color: var(--accent-hover); }
 .translation-dialog { width: min(980px, calc(100vw - 28px)); }
 .translation-intro { margin: 0 0 10px; color: var(--muted); line-height: 1.8; }
 .translation-summary { margin: 0 0 24px; font-size: 13px; color: var(--muted); }
