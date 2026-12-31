@@ -33,7 +33,7 @@ Copyright 2014 The Nunito Project Authors ([googlefonts/nunito](https://github.c
 
 ### 工具列的 SVG 圖示
 
-[index.html](index.html) 將圖示整合為行內 SVG 符號，調整部分路徑寫法、大小與筆畫。以下按可核對的圖形列出來源與授權。這些聲明不涵蓋獨立的 [beatmark.svg](beatmark.svg) 專案標誌。
+[編輯器](index.html)與[隱私頁](backend/privacy.js)使用行內 SVG 圖示，調整部分路徑寫法、大小與筆畫。以下按可核對的圖形列出來源與授權。這些聲明不涵蓋獨立的 [beatmark.svg](beatmark.svg) 專案標誌。
 
 | 來源 | 對照範例 | 授權與隨附原文 |
 | --- | --- | --- |

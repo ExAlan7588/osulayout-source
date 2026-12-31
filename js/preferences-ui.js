@@ -6,7 +6,7 @@
       Object.assign(this, { document, environment, preferences, localization, defaultHue });
       this.get = id => document.getElementById(id);
       this.dialog = this.get('preferencesDialog');
-      this.systemMotion = environment.matchMedia('(prefers-reduced-motion: reduce)');
+      preferences.bindAppearance(document.documentElement, environment);
       this.controls = [...this.dialog.querySelectorAll('[data-preference]')];
       this.bind();
       this.render();
@@ -27,17 +27,15 @@
       this.dialog.addEventListener('close', () => this.get('accountToggle').focus());
       for (const control of this.controls) control.onchange = () => this.save(control);
       this.preferences.onChange(() => this.render());
-      this.systemMotion.addEventListener('change', () => this.render());
       this.environment.addEventListener('storage', event => this.reload(event));
     }
 
     render() {
       const { value } = this.preferences;
       const root = this.document.documentElement;
-      this.previewHue(value.hue);
+      this.get('preferencesResetHue').disabled = value.hue === this.defaultHue;
       root.dataset.editorFont = value.fontSize;
       root.dataset.avatarShape = value.avatarShape;
-      root.dataset.motion = this.preferences.reduceMotion(this.systemMotion.matches) ? 'reduce' : 'full';
       for (const control of this.controls) {
         if (control.type === 'checkbox') control.checked = value[control.dataset.preference];
         else control.value = value[control.dataset.preference];
@@ -66,6 +64,7 @@
         this.localization.text(this.get('preferencesStatus'), () => this.localization.t('preferences.saved'));
         this.get('preferencesStatus').hidden = false;
       } catch (error) {
+        this.previewHue(this.preferences.value.hue);
         this.render();
         this.report(error);
       }

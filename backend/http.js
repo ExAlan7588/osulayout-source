@@ -6,6 +6,10 @@ const SESSION_COOKIE = '__Host-osu_session';
 const FLOW_COOKIE = '__Host-osu_flow';
 const SECOND_MS = 1000;
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, letter => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[letter]);
+}
+
 function json(response, status, value) {
   response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
   response.end(JSON.stringify(value));
@@ -81,6 +85,6 @@ function retrySeconds(value, clock) {
 }
 
 module.exports = {
-  json, redirect, cookie, setCookies, securityHeaders, requireMethod, requireEmptyBody, enforceLimit, readBody,
+  escapeHtml, json, redirect, cookie, setCookies, securityHeaders, requireMethod, requireEmptyBody, enforceLimit, readBody,
   retrySeconds, TOKEN_PATTERN, SESSION_COOKIE, FLOW_COOKIE,
 };

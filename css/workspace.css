@@ -94,7 +94,7 @@ body:has(.app[data-view=home]) { overflow: auto; }
   width: min(760px, 100% - 40px);
   margin: clamp(32px, 10vh, 112px) auto 0;
 }
-#startForm {
+.start-panel {
   --form-bg: hsl(var(--theme-hue), 22%, 20%);
   position: relative;
   isolation: isolate;
@@ -114,8 +114,8 @@ body:has(.app[data-view=home]) { overflow: auto; }
   mask-image: linear-gradient(90deg, transparent, black 35%, #0008);
 }
 .trail-track { stroke: var(--form-bg); }
-#startTitle { font-size: 26px; line-height: 1.35; margin: 0; font-weight: 700; }
-#startHint { margin: 8px 0 22px; color: hsl(var(--theme-hue), 29%, 82%); font-size: 15px; line-height: 1.65; }
+.start-title { font-size: 26px; line-height: 1.35; margin: 0; font-weight: 700; }
+.start-hint { margin: 8px 0 22px; color: hsl(var(--theme-hue), 29%, 82%); font-size: 15px; line-height: 1.65; }
 .start-search, .start-input { display: flex; gap: 12px; }
 .start-input {
   align-items: center;
@@ -463,8 +463,8 @@ body:has(.app[data-view=home]) { overflow: auto; }
   .app:not([data-view=home]) .topbar__tools { position: absolute; top: 13px; right: 14px; }
   .start { --inset: 24px; margin-top: 40px; }
   .start-trail { width: 166px; }
-  #startTitle { font-size: 23px; }
-  #startHint { max-width: 75%; font-size: 14px; }
+  .start-title { font-size: 23px; }
+  .start-hint { max-width: 75%; font-size: 14px; }
   .start-options button { grid-template-columns: 22px 104px 1fr auto; gap: 12px; }
 }
 @media (max-width: 560px) {
@@ -473,9 +473,9 @@ body:has(.app[data-view=home]) { overflow: auto; }
   .app[data-view=home] { --nav-height: 62px; }
   .app[data-view=home] .brand { width: 39px; }
   .start { --inset: 20px; width: calc(100% - 28px); margin-top: 26px; }
-  #startForm { padding-block: 22px; }
-  #startTitle { font-size: 22px; }
-  #startHint { max-width: none; margin-bottom: 16px; }
+  .start-panel { padding-block: 22px; }
+  .start-title { font-size: 22px; }
+  .start-hint { max-width: none; margin-bottom: 16px; }
   .start-trail { width: 115px; }
   .start-search { flex-direction: column; gap: 10px; }
   .start-input { padding-inline: 12px; gap: 9px; }

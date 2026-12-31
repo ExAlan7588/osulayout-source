@@ -14,9 +14,9 @@
   const MAX_OPACITY = 0.28;
   const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
   const LAYERS = Object.freeze([
-    Object.freeze({ name: 'far', depth: 0.45, minSize: 32, maxSize: 110, areaPerTriangle: 6800 }),
-    Object.freeze({ name: 'near', depth: 0.75, minSize: 24, maxSize: 96, areaPerTriangle: 9500 }),
-    Object.freeze({ name: 'drift', depth: 1, minSize: 10, maxSize: 44, areaPerTriangle: 13000 }),
+    Object.freeze({ name: 'far', period: 360, depth: 0.45, minSize: 32, maxSize: 110, areaPerTriangle: 6800 }),
+    Object.freeze({ name: 'near', period: 420, depth: 0.75, minSize: 24, maxSize: 96, areaPerTriangle: 9500 }),
+    Object.freeze({ name: 'drift', period: 480, depth: 1, minSize: 10, maxSize: 44, areaPerTriangle: 13000 }),
   ]);
 
   function trianglePath({ x, y, width, height }) {
@@ -35,6 +35,7 @@
     constructor({ document, environment, random, preferences }) {
       Object.assign(this, { document, environment, random, preferences });
       this.layers = Object.freeze(LAYERS.map(layer => this.layer(layer)));
+      document.querySelector('.masthead').replaceChildren(...this.layers.map(layer => layer.node));
       this.scatter();
       this.preference = environment.matchMedia('(prefers-reduced-motion: reduce)');
       this.direction = 1;
@@ -53,11 +54,18 @@
     }
 
     layer(layer) {
-      const node = this.document.querySelector('.masthead__' + layer.name);
-      const pattern = this.document.getElementById('triangles-' + layer.name);
-      const period = Number(pattern.getAttribute('height'));
-      node.style.setProperty('--triangle-period', period + 'px');
-      return Object.freeze({ ...layer, node, pattern, period });
+      const node = this.document.createElementNS(SVG_NAMESPACE, 'svg');
+      node.style.setProperty('--triangle-period', layer.period + 'px');
+      const pattern = this.document.createElementNS(SVG_NAMESPACE, 'pattern');
+      pattern.id = 'triangles-' + layer.name;
+      pattern.setAttribute('height', layer.period);
+      pattern.setAttribute('patternUnits', 'userSpaceOnUse');
+      const field = this.document.createElementNS(SVG_NAMESPACE, 'rect');
+      field.setAttribute('width', '100%');
+      field.setAttribute('height', '100%');
+      field.setAttribute('fill', 'url(#' + pattern.id + ')');
+      node.append(pattern, field);
+      return Object.freeze({ ...layer, node, pattern });
     }
 
     scatter() {

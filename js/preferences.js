@@ -66,6 +66,17 @@
       return this.value.motion === 'reduce' || (this.value.motion === 'system' && systemReduced);
     }
 
+    bindAppearance(root, environment) {
+      const motion = environment.matchMedia('(prefers-reduced-motion: reduce)');
+      const apply = () => {
+        root.style.setProperty('--theme-hue', this.value.hue);
+        root.dataset.motion = this.reduceMotion(motion.matches) ? 'reduce' : 'full';
+      };
+      this.onChange(apply);
+      motion.addEventListener('change', apply);
+      apply();
+    }
+
     onChange(listener) { this.listeners.add(listener); }
   }
 

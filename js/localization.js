@@ -83,7 +83,7 @@
       try { return { value: resolve(render), keys: [...capture] }; } finally { this.capture = previous; }
     }
 
-    display(key) { return this.evaluate(() => this.t(key)).value; }
+    display(key, params) { return this.evaluate(() => this.t(key, params)).value; }
 
     references(node) {
       const bindings = this.referenceBindings.get(node);
@@ -134,7 +134,10 @@
     applyElement(node) {
       const bindings = this.bindings.get(node);
       const textKey = node.getAttribute('data-l10n');
-      if (textKey && !bindings?.has('textContent')) node.textContent = this.display(textKey);
+      if (textKey && !bindings?.has('textContent')) {
+        const params = node.getAttribute('data-l10n-params');
+        node.textContent = this.display(textKey, params === null ? [] : JSON.parse(params));
+      }
       for (const property of ATTRIBUTES) {
         const key = node.getAttribute('data-l10n-' + property);
         if (key && !bindings?.has(property)) node.setAttribute(property, this.display(key));
@@ -210,5 +213,5 @@
   global.OsuLocalization = localization;
   document.documentElement.lang = localization.language;
   localization.apply();
-  bindSelector(localization, { document, storage: localStorage });
+  if (document.getElementById('languagePicker')) bindSelector(localization, { document, storage: localStorage });
 })(globalThis);

@@ -1,0 +1,50 @@
+.privacy-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.privacy-brand + .topbar__actions { justify-content: flex-end; }
+.privacy-brand + .topbar__actions a { text-decoration: none; }
+.privacy { margin-top: clamp(28px, 5vh, 60px); }
+.privacy .start-hint { margin-bottom: 0; max-width: 85%; }
+.privacy-sections {
+  margin-top: 24px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: hsl(var(--theme-hue), 19%, 80%);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.privacy-sections section { padding: 24px var(--inset); }
+.privacy-sections section + section { border-top: 1px solid var(--border-soft); }
+.privacy-sections h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.privacy-sections .icon { flex: none; width: 21px; height: 21px; color: var(--accent-hover); }
+.privacy-sections p { margin: 8px 0 0 33px; }
+.privacy-sections dl { margin: 14px 0 0 33px; background: var(--editor-bg); border-radius: 6px; }
+.privacy-sections dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 16px; }
+.privacy-sections dl > div + div { border-top: 1px solid var(--border-soft); }
+.privacy-sections dd { margin: 0; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.privacy-sections a, .privacy a:hover { color: var(--accent-hover); }
+.privacy a { text-underline-offset: 3px; }
+@media (max-width: 560px) {
+  .privacy-brand { gap: 9px; font-size: 16px; }
+  .privacy .start-hint { max-width: none; }
+  .privacy-sections { margin-top: 18px; }
+  .privacy-sections section { padding-block: 20px; }
+  .privacy-sections h2 { gap: 9px; font-size: 16px; }
+  .privacy-sections p, .privacy-sections dl { margin-left: 0; }
+  .privacy-sections dl > div { padding: 9px 12px; }
+}
