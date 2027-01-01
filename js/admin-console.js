@@ -141,7 +141,7 @@
     async audit(before) {
       const fields = { day: this.get('opsAuditDay').value, userId: this.get('opsAuditUser').value.trim(),
         requestId: this.get('opsAuditRequest').value.trim(), operation: this.get('opsAuditOperation').value.trim(),
-        errorsOnly: String(this.get('opsAuditErrors').checked) };
+        errorsOnly: String(this.get('opsAuditErrors').checked), excludeAdmin: String(this.get('opsAuditExcludeAdmin').checked) };
       const query = { ...(before === undefined ? fields : this.auditQuery), before };
       const value = await this.read('audit', query);
       this.auditQuery = query;

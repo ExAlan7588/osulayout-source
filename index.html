@@ -1776,7 +1776,10 @@
             <label>玩家 ID<input id="opsAuditUser" inputmode="numeric" pattern="[1-9][0-9]*"></label>
             <label>請求編號<input id="opsAuditRequest" type="text"></label>
             <label>操作名稱<input id="opsAuditOperation" type="text" placeholder="例如 cloud_sync"></label>
-            <label class="ops-check"><input id="opsAuditErrors" type="checkbox">只看失敗紀錄</label>
+            <div class="ops-inline">
+              <label class="ops-check"><input id="opsAuditErrors" type="checkbox">只看失敗紀錄</label>
+              <label class="ops-check"><input id="opsAuditExcludeAdmin" type="checkbox">隱藏管理員的操作</label>
+            </div>
             <button type="submit" class="btn btn--primary">查詢紀錄</button>
           </form>
           <div id="opsAuditResults" class="ops-table-wrap"></div><button type="button" class="btn" id="opsAuditNext" hidden>較早的紀錄</button>

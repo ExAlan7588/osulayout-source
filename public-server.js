@@ -118,7 +118,7 @@ function createApplication({ store, config, clock, random, digest, health, contr
   const changelog = createChangelog({ store, initial: initialChangelog, random });
   const officialTemplates = createOfficialTemplates({ storage: store });
   const accounts = createAccountAdmin({ storage: store, policy, config, clock, random });
-  const metrics = createMetrics({ storage: store });
+  const metrics = createMetrics({ storage: store, adminUserId: config.adminUserId });
   const authorize = async context => {
     const session = await sessions.requireSession(context.request);
     if (session.value.user.id !== config.adminUserId) throw new HttpError(HTTP.FORBIDDEN, '此帳號沒有系統管理權限。', { code: 'admin_required' });

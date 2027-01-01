@@ -24,18 +24,29 @@ function summarize(events) {
 }
 
 function matches(event, filter) {
-  return (!filter.userId || event.userId === filter.userId) && (!filter.requestId || event.requestId === filter.requestId) &&
-    (!filter.operation || event.operation === filter.operation) && (!filter.errorsOnly || event.status >= FAILED_STATUS);
+  return (!filter.userId || event.userId === filter.userId) &&
+    (!filter.excludedUserId || event.userId !== filter.excludedUserId) &&
+    (!filter.requestId || event.requestId === filter.requestId) &&
+    (!filter.operation || event.operation === filter.operation) &&
+    (!filter.errorsOnly || event.status >= FAILED_STATUS);
 }
 
-function filterOf(params) {
-  const errors = params.get('errorsOnly');
-  if (errors !== null && !['true', 'false'].includes(errors)) throw input.invalid('錯誤篩選值無效。');
-  return { userId: params.has('userId') ? input.positive(params.get('userId')) : null,
-    requestId: params.get('requestId') ?? '', operation: params.get('operation') ?? '', errorsOnly: errors === 'true' };
+function filterFlag(value, label) {
+  if (value !== null && !['true', 'false'].includes(value)) throw input.invalid(label + '篩選值無效。');
+  return value === 'true';
 }
 
-function createMetrics({ storage }) {
+function filterOf(params, adminUserId) {
+  return {
+    userId: params.has('userId') ? input.positive(params.get('userId')) : null,
+    excludedUserId: filterFlag(params.get('excludeAdmin'), '管理員') ? adminUserId : null,
+    requestId: params.get('requestId') ?? '',
+    operation: params.get('operation') ?? '',
+    errorsOnly: filterFlag(params.get('errorsOnly'), '錯誤'),
+  };
+}
+
+function createMetrics({ storage, adminUserId }) {
   const days = () => storage.auditDays();
   const daily = async (day, filter = {}) => {
     let totals = null;
@@ -50,22 +61,28 @@ function createMetrics({ storage }) {
   };
   const audit = async params => {
     const day = input.date(params.get('day'));
-    const filter = filterOf(params);
+    const filter = filterOf(params, adminUserId);
     const length = storage.auditLength(day);
     let end = params.has('before') ? input.positive(params.get('before')) - 1 : length - 1;
     if (end >= length) throw input.invalid('操作紀錄分頁位置無效，請重新查詢。');
     const events = [];
-    while (end >= 0 && events.length < PAGE_SIZE) {
+    let next = null;
+    while (end >= 0 && next === null) {
       const start = Math.max(0, end - READ_SIZE + 1);
       const page = storage.auditRange({ day, start, end });
       if (page.length !== end - start + 1) throw new HttpError(HTTP.CONFLICT, '紀錄在讀取期間已到期，請重新查詢。', { code: 'audit_expired' });
       for (let index = page.length - 1; index >= 0; index--) {
-        end = start + index - 1;
-        if (matches(page[index], filter)) events.push(page[index]);
-        if (events.length === PAGE_SIZE) break;
+        if (!matches(page[index], filter)) continue;
+        if (events.length === PAGE_SIZE) {
+          // before 是原始紀錄中的位置，下一頁需包含這筆符合條件的紀錄。
+          next = start + index + 1;
+          break;
+        }
+        events.push(page[index]);
       }
+      end = start - 1;
     }
-    return { day, events, next: end >= 0 ? end + 1 : null, pageSize: PAGE_SIZE };
+    return { day, events, next, pageSize: PAGE_SIZE };
   };
   const usage = async () => {
     const result = [];

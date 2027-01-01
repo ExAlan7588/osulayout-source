@@ -6,7 +6,7 @@ const input = require('./admin-input');
 const { validateSettings } = require('./site-policy');
 const cloudModel = require('../js/cloud-sync-model');
 const QUERY_FIELDS = Object.freeze({ overview: [], usage: [], settings: [], templates: [], accounts: ['userId'],
-  cloud: ['userId'], cache: ['id'], audit: ['day', 'userId', 'requestId', 'operation', 'errorsOnly', 'before'] });
+  cloud: ['userId'], cache: ['id'], audit: ['day', 'userId', 'requestId', 'operation', 'errorsOnly', 'excludeAdmin', 'before'] });
 
 function validateQuery({ name, params }) {
   for (const field of params.keys()) {
