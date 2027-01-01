@@ -2,7 +2,7 @@
   'use strict';
 
   const MENU_EDGE = 8;
-  const IGNORE = '[data-translation-ignore], input, textarea, [contenteditable]:not([contenteditable="false"]), .bbcode';
+  const IGNORE = '[translate="no"], [data-translation-ignore], input, textarea, [contenteditable]:not([contenteditable="false"]), .bbcode';
 
   class TranslationTargets {
     constructor({ document, localization, viewport, active, edit }) {

@@ -3,7 +3,11 @@
 
   const POLL_INTERVAL_MS = 2500;
   const RECONNECT_MS = 90000;
-  const l10n = global.OsuLocalization;
+  const JOB_STATUS = Object.freeze({ running: '正在執行', complete: '執行完成', failed: '執行失敗', interrupted: '已中斷' });
+  const JOB_STAGE = Object.freeze({
+    preparing: '正在準備新版檔案', switching: '正在重新啟動網站', health: '正在確認網站狀態', complete: '已啟用所選版本',
+  });
+  const stamp = value => new Date(value).toLocaleString('zh-Hant');
   const get = id => document.getElementById(id);
 
   class SystemSettings {
@@ -23,7 +27,6 @@
       get('updateRollbackBtn').onclick = () => this.confirm('rollback');
       get('updateCancelBtn').onclick = () => { get('updateConfirmation').hidden = true; };
       get('updateConfirmBtn').onclick = () => this.perform(this.confirmation.action, this.confirmation.selection);
-      l10n.onChange(() => { if (this.value) this.render(); });
     }
 
     changed(state) {
@@ -51,7 +54,8 @@
       const version = action === 'install' ? this.value.candidate.version : this.value.rollbackVersion + ' · ' + this.value.rollbackRevision.slice(0, 8);
       const selection = action === 'install' ? this.value.candidate.selection : this.value.rollbackRevision;
       this.confirmation = Object.freeze({ action, selection });
-      l10n.text(get('updateConfirmationText'), () => l10n.t('system.confirm-' + action, [version]));
+      get('updateConfirmationText').textContent = action === 'install' ? '確定更新至 ' + version + '？' :
+        '確定切回版本 ' + version + '？登入與草稿資料會保留。';
       get('updateConfirmBtn').classList.toggle('btn--danger', action === 'rollback');
       get('updateConfirmBtn').classList.toggle('btn--primary', action !== 'rollback');
       get('updateConfirmation').classList.toggle('system-settings__confirmation--danger', action === 'rollback');
@@ -68,13 +72,13 @@
       get('updateCurrent').textContent = value.current.version;
       get('updateRevision').textContent = value.current.revision.slice(0, 8);
       get('updateRevision').title = value.current.revision;
-      l10n.text(get('updateCandidate'), () => this.checking ? l10n.t('system.checking') :
-        value.candidate?.version ?? l10n.t(value.checkedAt ? 'system.no-candidate' : 'system.not-checked'));
+      get('updateCandidate').textContent = this.checking ? '檢查中…' :
+        value.candidate?.version ?? (value.checkedAt ? '已是最新版本' : '尚未檢查');
       get('updateCandidateRevision').textContent = value.candidate?.revision.slice(0, 8) ?? '';
       get('updateNotesGroup').hidden = !value.candidate;
       get('updateLogSection').hidden = !value.candidate && !this.review.value;
       get('updateNotes').textContent = value.candidate?.notes ?? '';
-      l10n.text(get('updateChecked'), () => value.checkedAt ? l10n.date(value.checkedAt) : l10n.t('system.not-checked'));
+      get('updateChecked').textContent = value.checkedAt ? stamp(value.checkedAt) : '尚未檢查';
       this.renderControls({ value, pending, running });
       this.renderJob(value.job);
       this.renderHistory(value.history);
@@ -91,8 +95,8 @@
     renderJob(job) {
       get('updateJob').hidden = !job;
       if (!job) return;
-      l10n.text(get('updateJobStatus'), () => l10n.t('system.status-' + job.status));
-      l10n.text(get('updateJobStage'), () => l10n.t('system.stage-' + job.stage));
+      get('updateJobStatus').textContent = JOB_STATUS[job.status];
+      get('updateJobStage').textContent = JOB_STAGE[job.stage];
       get('updateJobError').textContent = job.error ?? '';
       get('updateJobError').hidden = !job.error;
     }
@@ -100,8 +104,8 @@
     renderHistory(history) {
       const entries = history.slice().reverse().map(entry => {
         const item = document.createElement('li');
-        l10n.text(item, () => l10n.date(entry.finishedAt) + ' · ' + (entry.version ?? '') + ' · ' +
-          l10n.t('system.status-' + entry.status) + (entry.error ? ' · ' + entry.error : ''));
+        item.textContent = stamp(entry.finishedAt) + ' · ' + (entry.version ?? '') + ' · ' +
+          JOB_STATUS[entry.status] + (entry.error ? ' · ' + entry.error : '');
         return item;
       });
       get('updateHistory').replaceChildren(...entries);
@@ -131,11 +135,11 @@
       } catch (error) {
         const offline = error instanceof TypeError || [502, 503, 504].includes(error.status);
         if (offline && this.reconnectUntil > Date.now()) {
-          l10n.text(get('updateError'), () => l10n.t('system.reconnecting'));
+          get('updateError').textContent = '網站正在重新啟動，正在恢復連線…';
           this.poll();
         } else {
           this.reconnectUntil = null;
-          l10n.text(get('updateError'), () => error.message);
+          get('updateError').textContent = error.message;
         }
         if (this.checking && this.value) this.value = { ...this.value, available: false, candidate: null, checkedAt: null };
         get('updateError').hidden = false;

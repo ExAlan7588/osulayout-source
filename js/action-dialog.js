@@ -8,9 +8,10 @@
       this.dialog = dialog;
       this.get = id => dialog.querySelector('#' + id);
       this.input = this.get('actionName');
+      this.close = dialog.querySelector('.dialog__close');
       this.cancel = this.get('actionCancel');
       this.accept = this.get('actionAccept');
-      this.cancel.onclick = dialog.querySelector('.dialog__close').onclick = () => dialog.close('');
+      this.cancel.onclick = this.close.onclick = () => dialog.close('');
       this.input.oninput = () => this.showError(false);
       dialog.querySelector('form').onsubmit = event => {
         event.preventDefault();
@@ -44,11 +45,16 @@
       return this.queue;
     }
 
-    present({ title, message = '', action, mode, danger = false, label = '', value = '' }) {
+    present({ title, message = '', action, mode, danger = false, label = '', value = '', fixedLabels }) {
       const naming = mode === 'name';
       const notice = mode === 'notice';
       this.dialog.returnValue = '';
       this.dialog.classList.toggle('is-danger', danger);
+      this.dialog.translate = !fixedLabels;
+      if (fixedLabels) this.dialog.lang = fixedLabels.lang;
+      else this.dialog.removeAttribute('lang');
+      l10n.attr(this.close, 'aria-label', () => fixedLabels?.close ?? l10n.t('interface.close'));
+      l10n.text(this.cancel, () => fixedLabels?.cancel ?? l10n.t('interface.cancel'));
       l10n.text(this.get('actionTitle'), () => (title));
       l10n.text(this.get('actionMessage'), () => (message));
       this.get('actionMessage').hidden = !message;

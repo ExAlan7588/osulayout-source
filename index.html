@@ -153,7 +153,7 @@
               </a>
               <button type="button" id="preferencesBtn" aria-haspopup="dialog" aria-controls="preferencesDialog"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span data-l10n="preferences.title"></span></button>
               <button type="button" id="cloudSyncBtn" data-online-feature="sync" aria-haspopup="dialog" aria-controls="cloudSyncDialog"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg><span data-l10n="cloud.title"></span></button>
-              <button type="button" id="systemSettingsBtn" aria-haspopup="dialog" aria-controls="systemSettingsDialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-cog"/></svg><span data-l10n="system.title"></span></button>
+              <button type="button" id="systemSettingsBtn" lang="zh-Hant" translate="no" aria-haspopup="dialog" aria-controls="systemSettingsDialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-cog"/></svg><span>系統設定</span></button>
               <button type="button" id="adminConsoleBtn" lang="zh-Hant" translate="no" aria-haspopup="dialog" aria-controls="adminConsoleDialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>管理中心</span></button>
               <button type="button" id="changelogManageBtn" lang="zh-Hant" translate="no" aria-haspopup="dialog" aria-controls="changelogEditorDialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg><span>撰寫更新紀錄</span></button>
               <hr id="accountSessionDivider">
@@ -886,7 +886,7 @@
     <form class="dialog__panel" method="dialog" novalidate>
       <header class="dialog__head">
         <h2 class="dialog__title" id="actionTitle"></h2>
-        <button type="button" class="dialog__close" aria-label="" data-l10n-aria-label="interface.close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <button type="button" class="dialog__close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
       </header>
       <div class="dialog__body studio-stack">
         <p id="actionMessage"></p>
@@ -897,7 +897,7 @@
         </label>
       </div>
       <footer class="dialog__actions">
-        <button class="btn btn--ghost" type="button" id="actionCancel" data-l10n="interface.cancel"></button>
+        <button class="btn btn--ghost" type="button" id="actionCancel"></button>
         <button class="btn btn--primary" type="submit" id="actionAccept" value="accept"></button>
       </footer>
     </form>
@@ -1683,38 +1683,38 @@
       </footer>
     </div>
   </dialog>
-  <dialog class="dialog system-settings" id="systemSettingsDialog" aria-labelledby="systemSettingsTitle">
+  <dialog class="dialog system-settings" id="systemSettingsDialog" lang="zh-Hant" translate="no" aria-labelledby="systemSettingsTitle">
     <div class="dialog__panel">
       <header class="dialog__head">
-        <h2 class="dialog__title" id="systemSettingsTitle" data-l10n="system.title"></h2>
-        <button type="button" class="dialog__close" id="systemSettingsClose" data-l10n-aria-label="system.close">×</button>
+        <h2 class="dialog__title" id="systemSettingsTitle">系統設定</h2>
+        <button type="button" class="dialog__close" id="systemSettingsClose" aria-label="關閉系統設定">×</button>
       </header>
       <div class="dialog__body system-settings__body">
-        <p class="system-settings__intro" data-l10n="system.intro"></p>
+        <p class="system-settings__intro">更新時網站會短暫中斷。已開啟的草稿會保留，重新整理後即可使用新版。</p>
         <dl class="system-settings__versions">
-          <div><dt data-l10n="system.current"></dt><dd id="updateCurrent">—</dd><dd><code id="updateRevision"></code></dd></div>
-          <div><dt data-l10n="system.candidate"></dt><dd id="updateCandidate" role="status">—</dd><dd><code id="updateCandidateRevision"></code></dd></div>
+          <div><dt>目前版本</dt><dd id="updateCurrent">—</dd><dd><code id="updateRevision"></code></dd></div>
+          <div><dt>可更新版本</dt><dd id="updateCandidate" role="status">—</dd><dd><code id="updateCandidateRevision"></code></dd></div>
         </dl>
-        <p class="system-settings__intro"><span data-l10n="system.last-checked"></span> · <time id="updateChecked">—</time></p>
+        <p class="system-settings__intro">上次檢查 · <time id="updateChecked">—</time></p>
         <div class="system-settings__buttons">
-          <button type="button" class="btn" id="updateCheckBtn" data-l10n="system.check"></button>
-          <button type="button" class="btn btn--primary" id="updateInstallBtn" data-l10n="system.install" disabled></button>
-          <button type="button" class="btn btn--danger" id="updateRollbackBtn" data-l10n="system.rollback" disabled hidden></button>
+          <button type="button" class="btn" id="updateCheckBtn">檢查更新</button>
+          <button type="button" class="btn btn--primary" id="updateInstallBtn" disabled>立即更新</button>
+          <button type="button" class="btn btn--danger" id="updateRollbackBtn" disabled hidden>切回上一版</button>
         </div>
         <p class="gen__help--error" id="updateError" role="alert" hidden></p>
         <section class="system-settings__confirmation" id="updateConfirmation" hidden>
           <p id="updateConfirmationText"></p>
-          <p id="updateLogUnsaved" lang="zh-Hant" translate="no" hidden>尚有未儲存的合併草稿。安裝程式不會發布這些文字；如需公開，請先儲存合併紀錄。</p>
+          <p id="updateLogUnsaved" hidden>尚有未儲存的合併草稿。安裝程式不會發布這些文字。如需公開，請先儲存合併紀錄。</p>
           <div class="system-settings__buttons">
-            <button type="button" class="btn btn--primary" id="updateConfirmBtn" data-l10n="system.confirm"></button>
-            <button type="button" class="btn" id="updateCancelBtn" data-l10n="interface.cancel"></button>
+            <button type="button" class="btn btn--primary" id="updateConfirmBtn">確認執行</button>
+            <button type="button" class="btn" id="updateCancelBtn">取消</button>
           </div>
         </section>
         <section class="system-settings__job" id="updateJob" aria-live="polite" hidden>
           <h3 id="updateJobStatus"></h3><p id="updateJobStage"></p><pre id="updateJobError" hidden></pre>
         </section>
-        <section id="updateNotesGroup" hidden><h3 data-l10n="system.notes"></h3><pre class="system-settings__notes" id="updateNotes"></pre></section>
-        <section id="updateLogSection" hidden class="update-log" lang="zh-Hant" translate="no" aria-labelledby="updateLogHeading">
+        <section id="updateNotesGroup" hidden><h3>更新內容</h3><pre class="system-settings__notes" id="updateNotes"></pre></section>
+        <section id="updateLogSection" hidden class="update-log" aria-labelledby="updateLogHeading">
           <h3 id="updateLogHeading">更新紀錄比對與合併</h3>
           <p>預設保留網站內容並加入新版紀錄。儲存後立即公開，程式需另行更新。</p>
           <button type="button" class="btn" id="updateLogReviewBtn" disabled>比對／重新載入紀錄</button>
@@ -1747,7 +1747,7 @@
             </div>
           </div>
         </section>
-        <h3 data-l10n="system.history"></h3><p id="updateHistoryEmpty" data-l10n="system.no-history"></p><ol class="system-settings__history" id="updateHistory"></ol>
+        <h3>執行紀錄</h3><p id="updateHistoryEmpty">尚無更新紀錄。</p><ol class="system-settings__history" id="updateHistory"></ol>
       </div>
     </div>
   </dialog>

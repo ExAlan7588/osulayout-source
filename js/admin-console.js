@@ -2,7 +2,6 @@
   'use strict';
 
   const PERCENT = 100;
-  const stamp = value => value == null ? '—' : new Date(value).toLocaleString();
   const ratio = value => value.cacheHits + value.cacheMisses ?
     (value.cacheHits / (value.cacheHits + value.cacheMisses) * PERCENT).toFixed(1) + '%' : '—';
 
@@ -55,6 +54,10 @@
 
     read(name, query) { return this.access.operations({ name, query }); }
     write(name, value) { return this.access.operations({ name, value }); }
+    ask(options) {
+      return this.actions.ask({ ...options, fixedLabels: { lang: this.dialog.lang, close: '關閉', cancel: '取消' } });
+    }
+    stamp(value) { return value == null ? '—' : new Date(value).toLocaleString(this.dialog.lang); }
     click(id, action) { this.get(id).onclick = () => this.run(action); }
     submit(id, action) {
       this.get(id).onsubmit = event => { event.preventDefault(); if (this.get(id).reportValidity()) this.run(action); };
@@ -148,7 +151,7 @@
       this.auditNext = value.next;
       this.get('opsAuditNext').hidden = value.next === null;
       this.table('opsAuditResults', [
-        { label: '時間', value: row => stamp(row.time) }, { label: '玩家 ID', value: row => row.userId },
+        { label: '時間', value: row => this.stamp(row.time) }, { label: '玩家 ID', value: row => row.userId },
         { label: '操作／目標', value: row => row.operation + (row.targetUserId ? ' → ' + row.targetUserId : '') },
         { label: '結果', value: row => row.status + ' · ' + row.outcome }, { label: '快取', value: row => row.cache },
         { label: '耗時 ms', value: row => row.durationMs }, { label: '請求編號', value: row => row.requestId },
@@ -176,7 +179,7 @@
     async clearCache() {
       if (!this.get('opsCacheForm').reportValidity()) return;
       const id = this.get('opsCacheId').value.trim();
-      if (!await this.actions.ask({ title: '清除譜面快取', message: '清除譜面組 #' + id + ' 的資料與封面快取？', action: '清除快取', danger: true })) return;
+      if (!await this.ask({ title: '清除譜面快取', message: '清除譜面組 #' + id + ' 的資料與封面快取？', action: '清除快取', danger: true })) return;
       const value = await this.write('cache', { id });
       this.get('opsCacheResults').textContent = '已清除 ' + value.removed + ' 筆快取。';
     }
@@ -184,7 +187,7 @@
     async cloud() {
       const value = await this.read('cloud', { userId: this.get('opsCloudId').value.trim() });
       this.facts('opsCloudResults', [['玩家 ID', value.userId], ['雲端資料', value.exists ? value.cleared ? '已清除，保留修訂標記' : '已保存' : '尚無資料'],
-        ['最後更新', stamp(value.updatedAt)], ['儲存大小（bytes）', value.bytes], ['草稿數', value.counts.drafts],
+        ['最後更新', this.stamp(value.updatedAt)], ['儲存大小（bytes）', value.bytes], ['草稿數', value.counts.drafts],
         ['個人範本數', value.counts.templates], ['玩家名單群組', value.counts.players], ['保存的記錄版本數', value.versions], ['今日同步失敗（UTC）', value.todaySyncErrors]]);
     }
   }

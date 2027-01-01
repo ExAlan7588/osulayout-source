@@ -42,7 +42,7 @@
     }
 
     async reloadSettings() {
-      if (this.settingsDirty && !await this.view.actions.ask({ title: '重新載入網站設定', message: '這會捨棄尚未儲存的設定。', action: '重新載入' })) return;
+      if (this.settingsDirty && !await this.view.ask({ title: '重新載入網站設定', message: '這會捨棄尚未儲存的設定。', action: '重新載入' })) return;
       await this.settings();
     }
 
@@ -67,14 +67,14 @@
           startsAt: timestamp('opsAnnouncementStart'), endsAt: timestamp('opsAnnouncementEnd') },
         maintenance: { lookup: this.get('opsMaintenanceLookup').checked, sync: this.get('opsMaintenanceSync').checked,
           reason: this.get('opsMaintenanceReason').value } };
-      if (!await this.view.actions.ask({ title: '儲存公告與維護設定', message: '設定儲存後立即供網站使用，確認發布？', action: '儲存並套用' })) return;
+      if (!await this.view.ask({ title: '儲存公告與維護設定', message: '設定儲存後立即供網站使用，確認發布？', action: '儲存並套用' })) return;
       this.settingsValue = await this.view.write('settings', value);
       this.settingsDirty = false;
       await this.published('settings');
     }
 
     async discardTemplate() {
-      return !this.templateDirty || await this.view.actions.ask({ title: '捨棄範本編輯', message: '目前範本有尚未儲存的內容，確定捨棄？', action: '捨棄編輯', danger: true });
+      return !this.templateDirty || await this.view.ask({ title: '捨棄範本編輯', message: '目前範本有尚未儲存的內容，確定捨棄？', action: '捨棄編輯', danger: true });
     }
 
     async reloadTemplates() { if (await this.discardTemplate()) await this.templates(); }
@@ -144,7 +144,7 @@
 
     async deleteTemplate() {
       if (!this.editing) throw new Error('請先選擇已儲存的範本。');
-      if (!await this.view.actions.ask({ title: '刪除官方範本', message: '刪除後會從網站移除，已套用到使用者草稿的內容仍會保留。確定刪除？', action: '刪除', danger: true })) return;
+      if (!await this.view.ask({ title: '刪除官方範本', message: '刪除後會從網站移除，已套用到使用者草稿的內容仍會保留。確定刪除？', action: '刪除', danger: true })) return;
       await this.commit(this.catalog.entries.filter(entry => entry.id !== this.editing), null);
     }
 

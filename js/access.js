@@ -140,11 +140,14 @@
       }
     }
 
-    async system(action, selection) {
+    requireAdmin(permission) {
       this.require('admin');
-      if (!this.state.permissions?.systemSettings || !['status', 'check', 'review', 'install', 'rollback'].includes(action)) {
-        throw l10n.error(() => l10n.t('system.not-authorized'));
-      }
+      if (!this.state.permissions?.[permission]) throw new Error('此帳號沒有系統管理權限。');
+    }
+
+    async system(action, selection) {
+      this.requireAdmin('systemSettings');
+      if (!['status', 'check', 'review', 'install', 'rollback'].includes(action)) throw new Error('無效的系統更新操作。');
       return this.siteRequest({
         path: '/api/admin/updates' + (action === 'status' ? '' : '/' + action),
         method: action === 'status' ? 'GET' : 'POST',
@@ -153,8 +156,7 @@
     }
 
     mergeChangelog({ selection, revision, entries }) {
-      this.require('admin');
-      if (!this.state.permissions?.systemSettings) throw l10n.error(() => l10n.t('system.not-authorized'));
+      this.requireAdmin('systemSettings');
       return this.siteRequest({
         path: '/api/admin/updates/changelog', method: 'POST',
         headers: { 'X-CSRF-Token': this.state.csrfToken, 'X-Update-Selection': selection, 'Content-Type': 'application/json' },
@@ -164,8 +166,7 @@
 
     changelog(options) {
       if (options === undefined) return this.readChangelog();
-      this.require('admin');
-      if (!this.state.permissions?.changelog) throw new Error('此帳號沒有更新紀錄管理權限。');
+      this.requireAdmin('changelog');
       return this.siteRequest({
         path: '/api/admin/changelog', method: 'POST',
         headers: { 'X-CSRF-Token': this.state.csrfToken, 'Content-Type': 'application/json' },
@@ -193,9 +194,8 @@
     }
 
     operations({ name, query = {}, value } = {}) {
-      this.require('admin');
-      if (!this.state.permissions?.operations) throw l10n.error(() => l10n.t('system.not-authorized'));
-      if (!['overview', 'audit', 'usage', 'settings', 'templates', 'accounts', 'cloud', 'cache'].includes(name)) throw new Error('Invalid administration operation.');
+      this.requireAdmin('operations');
+      if (!['overview', 'audit', 'usage', 'settings', 'templates', 'accounts', 'cloud', 'cache'].includes(name)) throw new Error('無效的管理操作。');
       const params = new URLSearchParams(Object.entries(query).filter(([, item]) => item !== '' && item !== null && item !== undefined));
       return this.siteRequest({ path: '/api/admin/operations/' + name + (params.size ? '?' + params : ''),
         method: value === undefined ? 'GET' : 'POST',
